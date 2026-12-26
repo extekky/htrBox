@@ -1,0 +1,18 @@
+.garland {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  fill: var(--color-weekend-dot);
+}
+
+.garland g:nth-of-type(3n + 2) circle {
+  fill: var(--color-planned-hover);
+}
+
+.garland g:nth-of-type(4n + 3) circle {
+  fill: var(--color-button-primary-bg);
+}

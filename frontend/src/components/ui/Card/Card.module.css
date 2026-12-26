@@ -1,0 +1,33 @@
+@layer base, patterns;
+@layer base {
+  :where(.root) {
+    min-width: 0;
+    background: var(--color-surface-card);
+    border-radius: var(--radius-card);
+    --field-bg: var(--color-surface-control);
+  }
+  :where(.header) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--pad);
+  }
+  :where(.content),
+  :where(.footer) {
+    padding: 0 var(--pad) var(--pad);
+  }
+  .title {
+    font-size: var(--font-size-title);
+  }
+  .description {
+    font-size: var(--font-size-secondary);
+    color: var(--color-text-muted);
+    margin-top: var(--space-xs);
+  }
+  .action,
+  .footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+}

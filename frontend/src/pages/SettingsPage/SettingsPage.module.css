@@ -1,0 +1,53 @@
+.action,
+.help {
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-period-block);
+  padding: var(--space-md) var(--panel-padding);
+}
+.action,
+.help a,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.action {
+  min-height: 64px;
+  text-align: left;
+  font-weight: var(--font-weight-button);
+}
+.action svg,
+.help svg {
+  color: var(--color-text-muted);
+}
+.action:hover {
+  background: var(--color-surface-period);
+}
+.help h2 {
+  font-size: var(--font-size-summary);
+  font-weight: var(--font-weight-button);
+  margin: var(--space-sm) 0 var(--space-12);
+}
+.help a {
+  min-height: 44px;
+  font-size: var(--font-size-secondary);
+}
+.help a + a {
+  border-top: 1px solid var(--color-surface-cell-free);
+}
+.help a:hover {
+  color: var(--color-focus);
+}
+.accountForm {
+  composes: stack from "../../styles/patterns.module.css";
+}
+.actions {
+  flex-wrap: wrap;
+}
+.togglePasswordButton {
+  composes: row from "../../styles/patterns.module.css";
+  font-size: var(--font-size-label);
+  gap: var(--space-6);
+  min-height: 44px;
+}

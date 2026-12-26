@@ -1,0 +1,121 @@
+.root {
+  composes: workspace from "../../styles/patterns.module.css";
+}
+.central {
+  composes: central from "../../styles/patterns.module.css";
+}
+.detailGrid {
+  composes: side from "../../styles/patterns.module.css";
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: minmax(0, 1fr);
+}
+.section {
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-period-block);
+  padding: var(--panel-padding);
+}
+.kpiSectionTitle {
+  font-weight: var(--font-weight-title);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-12);
+  margin-bottom: var(--space-12);
+}
+.kpiUsers,
+.kpiInfra {
+  display: grid;
+  gap: var(--space-12);
+}
+.loadingWrap,
+.errorWrap {
+  display: grid;
+  place-items: center;
+  min-height: 45svh;
+}
+.errorInner {
+  composes: stack from "../../styles/patterns.module.css";
+  align-items: center;
+  text-align: center;
+}
+.errorIconWrap {
+  composes: icon from "../../styles/patterns.module.css";
+}
+.errorIcon {
+  color: var(--color-error);
+}
+.errorTitle {
+  font-weight: var(--font-weight-title);
+}
+.errorHint {
+  composes: hint from "../../styles/patterns.module.css";
+}
+.expiringAlert {
+  composes: row from "../../styles/patterns.module.css";
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-radius: var(--radius-period-block);
+  padding: var(--space-md);
+}
+.expiringAlertIconWrap {
+  flex: none;
+}
+.expiringAlertText {
+  flex: 1;
+  font-size: var(--font-size-secondary);
+}
+.expiringAlertCount {
+  font-weight: var(--font-weight-title);
+}
+.expiringAlertChevron {
+  margin-left: auto;
+}
+.onlineBadge,
+.expiringBadge,
+.expiringStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--space-xs) 9px;
+  border-radius: var(--radius-badge);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-button);
+  flex: none;
+}
+.onlineBadgeOn {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.onlineBadgeOff {
+  background: var(--color-surface-modal);
+}
+.onlineBadgeDot {
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+}
+.sectionAction {
+  composes: row from "../../styles/patterns.module.css";
+  font-size: var(--font-size-label);
+  color: var(--color-planned-text);
+  gap: var(--space-xs);
+}
+.sectionRowMain {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sectionRowName {
+  font-weight: var(--font-weight-button);
+}
+.sectionRowMeta {
+  composes: hint from "../../styles/patterns.module.css";
+}
+.expiringStatusUrgent {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+}
+.expiringBadge,
+.expiringStatusWarning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}

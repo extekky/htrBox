@@ -1,0 +1,9 @@
+.root {
+  composes: row from "../../../styles/patterns.module.css";
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+.icon {
+  width: 15px;
+  height: 15px;
+}

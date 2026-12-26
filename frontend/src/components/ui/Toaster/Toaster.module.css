@@ -1,0 +1,72 @@
+.viewport {
+  position: fixed;
+  z-index: 100;
+  inset: max(12px, env(safe-area-inset-top)) 12px auto auto;
+  width: min(360px, 100% - 24px);
+  display: grid;
+  gap: var(--space-sm);
+  outline: none;
+}
+.root {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-modal);
+  box-shadow: var(--shadow-toast);
+  border-radius: var(--radius-badge);
+  padding: var(--space-14) var(--space-12) var(--space-14) 18px;
+}
+.animate[data-state="open"] {
+  animation: var(--motion-appear) 0.18s;
+}
+.animate[data-state="closed"] {
+  animation: var(--motion-appear) 0.18s reverse;
+}
+.header {
+  composes: between from "../../../styles/patterns.module.css";
+}
+.body {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.title {
+  font-weight: var(--font-weight-title);
+}
+.description {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.closeBtn {
+  composes: icon from "../../../styles/patterns.module.css";
+}
+.closeIcon {
+  width: 18px;
+}
+.variantDefault {
+  color: var(--color-text-primary);
+}
+.variantSuccess {
+  color: var(--color-success);
+}
+.variantDestructive {
+  color: var(--color-error);
+}
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  transform-origin: left;
+  animation: shrink var(--toast-duration) linear forwards;
+}
+.progressDefault {
+  background: var(--color-button-primary-bg);
+}
+.progressSuccess {
+  background: var(--color-success);
+}
+.progressDestructive {
+  background: var(--color-error);
+}
+@keyframes shrink {
+  to {
+    transform: scaleX(0);
+  }
+}

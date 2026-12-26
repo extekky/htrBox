@@ -1,0 +1,41 @@
+.form {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+.hyWrap {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-sm);
+}
+.hyTop {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.hyLabel {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.tlsButton {
+  font-size: var(--font-size-label);
+  border-radius: var(--radius-cell);
+  padding: var(--space-sm) var(--space-12);
+  min-height: 40px;
+}
+.tlsButtonOn {
+  background: var(--color-planned-bg);
+  color: var(--color-planned-text);
+}
+.tlsButtonOff {
+  background: var(--color-surface-card);
+}
+.hyInput {
+  font-family: var(--font-family-mono);
+  color: var(--color-text-muted);
+}
+@media (max-width: 440px) {
+  .gridTwo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

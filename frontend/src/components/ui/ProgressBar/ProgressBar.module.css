@@ -1,0 +1,23 @@
+.root {
+  height: 6px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-cell-free);
+  overflow: hidden;
+}
+.track {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+.fillDanger {
+  background: var(--color-error);
+}
+.fillWarning {
+  background: var(--color-weekend-dot);
+}
+.fillPrimary {
+  background: var(--color-button-primary-bg);
+}
+.fillMuted {
+  background: var(--color-text-muted);
+}

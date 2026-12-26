@@ -1,0 +1,122 @@
+.root {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.header {
+  composes: row from "../../../styles/patterns.module.css";
+  gap: var(--space-14);
+}
+.avatarWrap {
+  --avatar-size: 44px;
+}
+.avatarInner {
+  display: flex;
+}
+.headerContent {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+  flex: 1;
+}
+.userMeta {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-6);
+}
+.userNameRow {
+  composes: row from "../../../styles/patterns.module.css";
+}
+.userName {
+  font-weight: var(--font-weight-title);
+}
+.badges {
+  composes: row from "../../../styles/patterns.module.css";
+  gap: var(--space-xs);
+}
+.expiryText {
+  font-size: var(--font-size-label);
+}
+.expiryDanger {
+  color: var(--color-error);
+}
+.expiryWarning {
+  color: var(--color-warning);
+}
+.expiryDefault {
+  color: var(--color-text-muted);
+}
+.trafficCard {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-sm);
+  padding: var(--space-14);
+  background: var(--color-surface-card);
+  border-radius: var(--radius-panel);
+}
+.trafficHead {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.trafficLabel {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.trafficValue {
+  font-size: var(--font-size-secondary);
+  font-variant-numeric: var(--font-numbers);
+}
+.details {
+  font-size: var(--font-size-secondary);
+}
+.infoRow {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+  padding: var(--space-10) 0;
+}
+.infoRow + .infoRow {
+  border-top: 1px solid var(--color-surface-cell-free);
+}
+.infoLabel {
+  color: var(--color-text-muted);
+}
+.infoValue {
+  font-weight: var(--font-weight-button);
+  min-width: 0;
+}
+.noteBox {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-sm);
+}
+.noteHead {
+  composes: between from "../../../styles/patterns.module.css";
+}
+.noteLabel {
+  font-weight: var(--font-weight-button);
+}
+.noteCounter {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.noteInput {
+  resize: vertical;
+  border-radius: var(--radius-cell);
+  background: var(--color-surface-card);
+  padding: var(--space-12);
+  min-height: 96px;
+}
+.noteSaveButton {
+  composes: primary from "../../../styles/patterns.module.css";
+  align-self: end;
+}
+.allowedTrue,
+.allowedFalse,
+.activeTrue,
+.activeFalse {
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+}
+.allowedTrue,
+.activeTrue {
+  color: var(--color-success);
+}
+.allowedFalse {
+  color: var(--color-error);
+}
+.activeFalse {
+  color: var(--color-text-muted);
+}

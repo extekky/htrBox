@@ -1,0 +1,88 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  gap: var(--space-10);
+}
+.item {
+  composes: row from "../../../styles/patterns.module.css";
+  border-radius: var(--radius-period-block);
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+}
+.itemSelected {
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+}
+.itemDefault {
+  background: var(--color-surface-period);
+}
+.itemDefault:hover {
+  background: var(--color-surface-cell-free);
+}
+.itemBody {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.itemNameSelected,
+.itemNameDefault {
+  font-weight: var(--font-weight-regular);
+}
+.itemCity {
+  font-size: var(--font-size-label);
+  opacity: 0.8;
+}
+.empty {
+  composes: center from "../../../styles/patterns.module.css";
+}
+.emptyIcon {
+  composes: icon from "../../../styles/patterns.module.css";
+}
+.emptyTitle {
+  font-weight: var(--font-weight-title);
+}
+.emptyHint {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+
+.compact {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .list {
+    display: none;
+  }
+  .compact {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    position: relative;
+    padding: var(--space-sm) 40px var(--space-sm) var(--space-md);
+    min-height: 56px;
+    font-weight: var(--font-weight-button);
+  }
+  .current {
+    margin-left: auto;
+    text-align: right;
+    font-weight: var(--font-weight-regular);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .compact:focus-within {
+    outline: 2px solid var(--color-focus);
+    border-radius: var(--radius-card);
+  }
+  .compact select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .compact svg {
+    position: absolute;
+    right: 16px;
+    pointer-events: none;
+    color: var(--color-text-muted);
+  }
+}

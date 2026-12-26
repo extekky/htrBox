@@ -1,0 +1,132 @@
+.root {
+  min-width: 0;
+}
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--radius-badge);
+}
+.table {
+  font-size: var(--font-size-secondary);
+}
+.th {
+  font-weight: var(--font-weight-button);
+  color: var(--color-text-muted);
+  padding: var(--space-12);
+  font-size: var(--font-size-label);
+}
+.thActions {
+  text-align: right;
+  padding-right: var(--space-20);
+}
+.skeletonRow {
+  animation: var(--motion-pulse) var(--duration-pulse) ease infinite;
+}
+.skeletonTd {
+  padding: var(--space-12);
+}
+.skeletonTd div:empty {
+  height: 16px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-cell-free);
+  max-width: 100%;
+}
+.emptyWrap {
+  composes: center from "../../../styles/patterns.module.css";
+  flex-direction: column;
+  text-align: center;
+  padding: 56px var(--space-10);
+}
+.emptyIconWrap {
+  composes: icon from "../../../styles/patterns.module.css";
+}
+.emptyIcon {
+  color: var(--color-text-muted);
+}
+.emptyTitle {
+  font-weight: var(--font-weight-title);
+}
+.emptyHint {
+  composes: hint from "../../../styles/patterns.module.css";
+  margin-top: var(--space-xs);
+}
+@media (max-width: 899px) {
+  .table,
+  .table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+  .skeletonRow {
+    display: block;
+    overflow: hidden;
+    height: 108px;
+    background: var(--color-surface-modal);
+    border-radius: var(--radius-panel);
+  }
+  .skeletonTd {
+    display: none;
+  }
+}
+.toolbar {
+  padding: var(--space-sm);
+}
+.head {
+  vertical-align: middle;
+}
+.thCheck,
+.skeletonTdCheck {
+  padding: var(--space-12);
+  width: 42px;
+}
+.thStatus {
+  text-align: left;
+}
+.body {
+  vertical-align: middle;
+}
+.skeletonCheck {
+  width: 20px;
+  height: 20px;
+  background: var(--color-surface-cell-free);
+}
+.skeletonUserWrap,
+.skeletonStatusWrap {
+  display: flex;
+  gap: var(--space-6);
+}
+.skeletonAvatar {
+  width: 24px;
+}
+.skeletonName,
+.skeletonTrafficBar {
+  width: 85%;
+}
+.skeletonTrafficWrap {
+  display: grid;
+  gap: var(--space-xs);
+}
+.skeletonTrafficText,
+.skeletonDate {
+  width: 60%;
+}
+.skeletonStatus {
+  width: 40px;
+}
+@media (max-width: 899px) {
+  .head tr {
+    display: flex;
+    align-items: center;
+  }
+  .thCheck {
+    padding: var(--space-sm) var(--space-10) var(--space-12) var(--space-14);
+  }
+  .th {
+    padding: var(--space-sm) 0 var(--space-12);
+  }
+  .th:nth-child(n + 3) {
+    display: none;
+  }
+  .skeletonTdCheck {
+    display: none;
+  }
+}

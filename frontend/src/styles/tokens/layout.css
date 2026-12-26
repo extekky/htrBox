@@ -1,0 +1,44 @@
+:root {
+  --space-2: 2px;
+  --space-xs: 4px;
+  --space-6: 6px;
+  --space-sm: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-md: 16px;
+  --space-20: 20px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --gap: var(--space-md);
+  --pad: clamp(var(--space-md), 3vw, var(--space-lg));
+
+  --radius-small: 6px;
+  --radius-control: 10px;
+  --radius-cell: 12px;
+  --radius-field: 14px;
+  --radius-panel: 16px;
+  --radius-badge: 18px;
+  --radius-period-block: 20px;
+  --radius-card: 24px;
+  --radius-round: 50%;
+
+  --app-shell-padding: var(--space-xl);
+  --account-form-width: 344px;
+  --layout-left-sidebar-width: 240px;
+  --content-width: 510px;
+  --page-width: var(--content-width);
+  --rules-page-width: 720px;
+  --wide-width: 1000px;
+  --tab-gap: var(--space-10);
+  --tab-height: 36px;
+  --round-button-size: calc(var(--tab-height) + 2 * var(--space-sm));
+  --input-height: 44px;
+  --auth-input-height: 48px;
+}
+
+@media (max-width: 339px) {
+  :root {
+    --round-button-size: 44px;
+  }
+}

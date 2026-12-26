@@ -1,0 +1,71 @@
+.root {
+  composes: row from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.searchWrap {
+  position: relative;
+  flex: 1 1 210px;
+  max-width: 360px;
+}
+.searchIcon {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: var(--color-text-muted);
+}
+.searchInput {
+  border-radius: var(--radius-cell);
+  width: 100%;
+  height: 44px;
+  background: var(--color-surface-modal);
+  padding: 0 var(--space-14) 0 40px;
+}
+.filterTrigger {
+  composes: between from "../../../styles/patterns.module.css";
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-cell);
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-14);
+  font-size: var(--font-size-secondary);
+  min-width: 160px;
+}
+.filterChevron {
+  color: var(--color-text-muted);
+}
+.filterContent {
+  min-width: 190px;
+}
+.filterItemActive[data-active="true"] {
+  background: var(--color-planned-bg);
+  color: var(--color-planned-text);
+}
+.right {
+  composes: row from "../../../styles/patterns.module.css";
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.kickButton {
+  composes: button from "../../../styles/patterns.module.css";
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--font-size-secondary);
+}
+.kickSpinner {
+  color: var(--color-error);
+}
+.counter {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+@media (max-width: 620px) {
+  .searchWrap {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .filterTrigger {
+    flex: 1;
+    min-width: 120px;
+  }
+  .right {
+    justify-content: space-between;
+  }
+}

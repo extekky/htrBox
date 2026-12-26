@@ -1,0 +1,68 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100svh;
+  padding: var(--space-lg);
+  gap: var(--space-lg);
+}
+.root:before {
+  content: "";
+  height: 32px;
+}
+.inner {
+  width: min(100%, var(--account-form-width));
+  margin: auto;
+  animation: var(--motion-appear) var(--duration-base);
+}
+.header {
+  text-align: center;
+  margin-bottom: var(--space-lg);
+}
+.title {
+  font-size: var(--font-size-title);
+  margin-top: var(--space-md);
+}
+.footer {
+  text-align: center;
+  margin-top: var(--space-20);
+  font-size: var(--font-size-secondary);
+}
+.link {
+  font-weight: var(--font-weight-button);
+  color: var(--color-text-primary);
+  display: inline-block;
+  padding-block: var(--space-6);
+}
+.support {
+  composes: center from "../../../styles/patterns.module.css";
+  color: var(--color-text-muted);
+  font-size: var(--font-size-secondary);
+  min-height: 40px;
+  margin-top: var(--space-xs);
+}
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+.legal a {
+  padding: var(--space-sm) 0;
+}
+.root a:hover {
+  text-decoration: underline;
+}
+@media (max-height: 700px) {
+  .root:before {
+    display: none;
+  }
+  .root {
+    padding-block: var(--space-20);
+  }
+  .header {
+    margin-bottom: 18px;
+  }
+}

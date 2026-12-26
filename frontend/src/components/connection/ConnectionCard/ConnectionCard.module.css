@@ -1,0 +1,51 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.header {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+  gap: 0;
+}
+.show,
+.refreshBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--font-size-label);
+  min-height: 40px;
+  color: var(--color-text-muted);
+}
+.show[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.show:hover,
+.refreshBtn:hover {
+  color: var(--color-text-primary);
+}
+.refreshLabel {
+  font-weight: var(--font-weight-regular);
+}
+.spin {
+  composes: spin from "../../../styles/patterns.module.css";
+}
+.urlBox {
+  padding: var(--space-12);
+  background: var(--color-surface-card);
+  border-radius: var(--radius-cell);
+}
+.urlCode {
+  display: block;
+  font-size: var(--font-size-label);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.statePlaceholder,
+.stateLoading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-secondary);
+}

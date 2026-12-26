@@ -1,4 +1,9 @@
-import type { TrafficPoint } from "@/hooks/useTraffic";
+export interface TrafficPoint {
+  /** Unix timestamp (ms) */
+  ts: number;
+  /** Трафик за интервал в GB */
+  delta_gb: number;
+}
 
 const MIN_POINT_BUDGET = 96;
 const MAX_POINT_BUDGET = 1400;

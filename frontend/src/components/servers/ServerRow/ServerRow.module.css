@@ -1,0 +1,96 @@
+.root {
+  background: var(--color-surface-modal);
+}
+.root + .root {
+  border-top: 1px solid var(--color-surface-card);
+}
+.tdCell,
+.tdActions {
+  padding: var(--space-12);
+}
+.actionsWrap {
+  composes: row from "../../../styles/patterns.module.css";
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.actionEdit:hover {
+  background: var(--color-surface-card);
+  color: var(--color-text-primary);
+}
+.actionDelete:hover {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+.locationWrap {
+  composes: row from "../../../styles/patterns.module.css";
+  overflow-wrap: anywhere;
+}
+.locationIconWrap {
+  composes: icon from "../../../styles/patterns.module.css";
+  background: var(--color-planned-bg);
+}
+.locationIcon {
+  color: var(--color-planned-text);
+}
+.locationTitle {
+  font-weight: var(--font-weight-title);
+}
+.locationMeta {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.hostWrap {
+  composes: row from "../../../styles/patterns.module.css";
+}
+.hostIcon {
+  color: var(--color-text-muted);
+}
+.hostCode {
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-label);
+}
+.updatedAt {
+  composes: hint from "../../../styles/patterns.module.css";
+  white-space: nowrap;
+  font-variant-numeric: var(--font-numbers);
+}
+.tdCenter {
+  text-align: center;
+  padding: var(--space-12);
+}
+.cellInlineCenter {
+  composes: center from "../../../styles/patterns.module.css";
+}
+.actionButton {
+  composes: icon from "../../../styles/patterns.module.css";
+}
+@media (max-width: 899px) {
+  .root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-10);
+    align-items: center;
+    border-radius: var(--radius-panel);
+    padding: var(--space-14);
+  }
+  .root td {
+    padding: 0;
+  }
+  .tdCenter {
+    grid-area: 1/2;
+  }
+  .cellInlineCenter {
+    justify-content: end;
+  }
+  .tdCell:nth-child(2) {
+    grid-column: span 2;
+  }
+  .updatedAt {
+    white-space: normal;
+  }
+  .actionButton {
+    background: var(--color-surface-card);
+  }
+  .actionsWrap {
+    gap: var(--space-6);
+  }
+}

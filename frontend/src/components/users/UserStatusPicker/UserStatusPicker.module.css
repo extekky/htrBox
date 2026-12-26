@@ -1,0 +1,45 @@
+.root {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.header {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-xs);
+}
+.title {
+  font-weight: var(--font-weight-title);
+}
+.hint {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.optionBase {
+  composes: row from "../../../styles/patterns.module.css";
+  padding: var(--space-12);
+  border-radius: var(--radius-field);
+  text-align: left;
+}
+.optionDefault {
+  background: var(--color-surface-card);
+}
+.optionDefault:hover {
+  background: var(--color-surface-cell-free);
+}
+.optionSelected {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.optionIcon {
+  width: 18px;
+  height: 18px;
+}
+.optionLabel {
+  font-weight: var(--font-weight-title);
+  font-size: var(--font-size-secondary);
+}
+.optionMeta {
+  font-size: var(--font-size-label);
+  margin-top: 3px;
+}

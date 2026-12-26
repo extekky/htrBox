@@ -1,0 +1,71 @@
+.dots {
+  display: grid;
+  grid-template-columns: repeat(7, 10px);
+  gap: var(--space-6);
+  place-items: center;
+  width: max-content;
+  height: 10px;
+  margin-inline: auto;
+  color: var(--color-focus);
+  pointer-events: none;
+}
+
+.dots > span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  --dot-base: var(--color-border);
+  background: var(--dot-base);
+}
+
+.dots > span:nth-child(n + 6) {
+  --dot-base: var(--color-weekend-dot);
+}
+
+.dots > span:nth-child(4) {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dots[data-mode="loading"] > span:nth-child(4) {
+    width: 6px;
+    height: 6px;
+  }
+
+  .dots[data-mode="loading"] > span {
+    background: color-mix(
+      in srgb,
+      currentColor var(--wave, 0%),
+      var(--dot-base)
+    );
+  }
+
+  /* Линейная ось времени кривой даёт 1 − (1 − t)³ по оси движения. */
+  .dots[data-mode="intro"] > span {
+    animation:
+      dot-arrive 420ms cubic-bezier(0.333333, 1, 0.666667, 1) var(--delay)
+        backwards,
+      dot-appear 210ms linear var(--delay) backwards;
+  }
+
+  @keyframes dot-arrive {
+    from {
+      transform: translate(clamp(-24vw, var(--origin-x), 24vw), var(--origin-y))
+        scale(0.25);
+    }
+    to {
+      transform: translate(0, 0) scale(1);
+    }
+  }
+
+  @keyframes dot-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

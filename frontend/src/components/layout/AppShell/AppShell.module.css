@@ -1,0 +1,18 @@
+.root {
+  min-height: 100dvh;
+  padding: var(--app-shell-padding);
+}
+.main {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .root {
+    padding: var(--space-md)
+      max(
+        var(--space-sm),
+        env(safe-area-inset-left),
+        env(safe-area-inset-right)
+      )
+      max(var(--space-md), env(safe-area-inset-bottom));
+  }
+}

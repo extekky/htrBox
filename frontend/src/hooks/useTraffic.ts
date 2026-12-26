@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import type { TrafficPoint } from "@/lib/trafficModel";
 import type { TrafficBucketResponse } from "@/api/types";
 import { fetchMyTraffic, fetchUserTraffic } from "@/api/traffic";
 
@@ -14,13 +15,6 @@ const BUCKET_MS = 5 * 60 * 1000;
 // -------------------------------------------------------------
 // Типы
 // -------------------------------------------------------------
-
-export interface TrafficPoint {
-  /** Unix timestamp (ms) */
-  ts: number;
-  /** Трафик за интервал в GB */
-  delta_gb: number;
-}
 
 export interface UseTrafficResult {
   data: TrafficPoint[];

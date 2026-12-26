@@ -1,0 +1,30 @@
+:root {
+  --font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --font-size-title: 18px;
+  --font-weight-title: 600;
+  --font-size-button: 15px;
+  --font-weight-button: 500;
+  --font-size-input: 16px;
+  --font-size-label: 13px;
+  --font-size-summary: 15px;
+  --font-weight-regular: 400;
+
+  /* Оси графика, плотные таблицы, код ошибки и мобильная навигация */
+  --font-size-micro: 11px;
+  --font-size-secondary: 14px;
+  --font-size-display: 36px;
+  --font-size-tab: clamp(
+    var(--font-size-label),
+    3.8vw,
+    var(--font-size-summary)
+  );
+  --font-numbers: tabular-nums;
+
+  --leading-tight: 1.25;
+  --leading-body: 1.35;
+  --leading-prose: 1.5;
+  --tracking-tight: -0.03em;
+  --tracking-normal: 0;
+}

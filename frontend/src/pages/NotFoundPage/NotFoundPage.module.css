@@ -1,0 +1,43 @@
+.root {
+  composes: center from "../../styles/patterns.module.css";
+  min-height: 80svh;
+}
+.inner {
+  composes: stack from "../../styles/patterns.module.css";
+  max-width: 420px;
+  text-align: center;
+}
+.title {
+  margin-bottom: var(--space-sm);
+}
+.subtitle {
+  color: var(--color-text-muted);
+}
+.card {
+  composes: stack from "../../styles/patterns.module.css";
+  padding: var(--pad);
+  align-items: center;
+}
+.iconWrap,
+.iconInner {
+  display: grid;
+  place-items: center;
+}
+.icon {
+  color: var(--color-warning);
+}
+.codeWrap {
+  max-width: 32ch;
+}
+.code {
+  font-size: var(--font-size-display);
+  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-title);
+}
+.description {
+  font-size: var(--font-size-secondary);
+  color: var(--color-text-muted);
+}
+.backButton {
+  composes: primary from "../../styles/patterns.module.css";
+}

@@ -14,11 +14,6 @@ interface AuthState {
   // Профиль и данные сессии авторизованного пользователя
   user: UserSessionInfo | null;
 
-  // Временная метка последнего логина.
-  // Выставляется при setAuth, НЕ персистируется — сбрасывается при refresh страницы.
-  // Используется для привязки баннеров к конкретной сессии логина.
-  loginTimestamp: number | null;
-
   // Текущий in-flight запрос на обновление токена.
   // Хранится чтобы не дублировать параллельные refresh-запросы.
   _refreshPromise: Promise<string | null> | null;
@@ -37,15 +32,13 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   user: null,
-  loginTimestamp: null,
   _refreshPromise: null,
 
   /**
    * Установить токен и пользователя одновременно.
    * Вызывается после успешного логина.
-   * Фиксирует loginTimestamp — метку новой сессии для баннеров.
    */
-  setAuth: (token, user) => set({ token, user, loginTimestamp: Date.now() }),
+  setAuth: (token, user) => set({ token, user }),
 
   /**
    * Обновить только access-токен (например после refresh).
@@ -65,7 +58,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({
       token: null,
       user: null,
-      loginTimestamp: null,
       _refreshPromise: null,
     });
     useServerStore.getState().clearServer();
@@ -110,4 +102,3 @@ export const selectRole = (s: AuthState) => s.user?.role ?? null;
 export const selectIsAdmin = (s: AuthState) => s.user?.role === "admin";
 export const selectIsAuthenticated = (s: AuthState) =>
   s.token !== null && s.user !== null;
-export const selectLoginTimestamp = (s: AuthState) => s.loginTimestamp;

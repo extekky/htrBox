@@ -1,0 +1,44 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border-radius: var(--radius-period-block);
+  padding: var(--space-xs) 9px;
+  font-size: var(--font-size-label);
+  line-height: var(--leading-body);
+  font-weight: var(--font-weight-button);
+}
+.iconOnly {
+  padding: 5px;
+}
+.compact {
+  padding: 3px var(--space-6);
+}
+.interactive {
+  min-height: 30px;
+}
+.interactive:hover {
+  filter: brightness(0.94);
+}
+.allowed {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.primary {
+  background: var(--color-planned-bg);
+  color: var(--color-planned-text);
+}
+.admin,
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.danger {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+.neutral {
+  background: var(--color-surface-cell-free);
+  color: var(--color-text-muted);
+}

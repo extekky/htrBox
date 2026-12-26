@@ -15,8 +15,6 @@ import type {
  * - список ID серверов, к которым подключён пользователь
  *
  * Офлайн или недоступные серверы пропускаются.
- * Данные быстро устаревают — рекомендуется инвалидировать кэш
- * при получении WebSocket-события 'online_changed'.
  */
 export function getOnlineUsers(): Promise<OnlineUsersResponse> {
   return get<OnlineUsersResponse>("/online");

@@ -1,0 +1,58 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: var(--gap);
+}
+.heroCard,
+.sectionCard,
+.perkCard {
+  padding: var(--panel-padding);
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-period-block);
+  font-size: var(--font-size-secondary);
+}
+.heroCard {
+  background: var(--color-planned-bg);
+  color: var(--color-planned-text);
+}
+.heroText,
+.sectionText,
+.perkText {
+  line-height: var(--leading-prose);
+}
+.sectionText + .sectionText,
+.heroText + .heroText {
+  margin-top: var(--space-sm);
+}
+.sectionHead,
+.perkHead,
+.bulletItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+.sectionHead,
+.perkHead {
+  margin-bottom: var(--space-14);
+}
+.sectionIconWrap,
+.perkIconWrap {
+  padding: var(--space-10);
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-cell);
+}
+.sectionTitle,
+.perkTitle {
+  font-size: var(--font-size-summary);
+}
+.bulletList {
+  composes: stack from "../../styles/patterns.module.css";
+  gap: var(--space-sm);
+}
+.bulletItem {
+  align-items: flex-start;
+}
+.bulletIcon {
+  margin-top: var(--space-xs);
+  color: var(--color-focus);
+}

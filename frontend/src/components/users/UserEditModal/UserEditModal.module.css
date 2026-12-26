@@ -1,0 +1,213 @@
+.tabs {
+  composes: tabs from "../../../styles/patterns.module.css";
+}
+.tabButton {
+  composes: tab from "../../../styles/patterns.module.css";
+}
+.tabButtonActive {
+  composes: selected from "../../../styles/patterns.module.css";
+}
+.tabButtonDefault {
+  composes: idle from "../../../styles/patterns.module.css";
+}
+.subscriptionQuick {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-sm);
+}
+.subscriptionActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.subscriptionButton {
+  composes: accent from "../../../styles/patterns.module.css";
+  font-size: var(--font-size-secondary);
+  padding-inline: var(--space-xs);
+}
+.subscriptionHint {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.divider {
+  height: 1px;
+  background: var(--color-surface-cell-free);
+}
+@media (max-width: 480px) {
+  .tabButton {
+    font-size: var(--font-size-label);
+    padding: var(--space-6) var(--space-2);
+  }
+  .tabButton svg {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.root {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.closeButton {
+  composes: button from "../../../styles/patterns.module.css";
+  margin-left: auto;
+}
+.summary {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.summaryInfo {
+  min-width: 0;
+}
+.summaryName {
+  font-weight: var(--font-weight-title);
+}
+.summaryRole {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.summaryTraffic {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-xs);
+}
+.summaryTrafficText {
+  composes: hint from "../../../styles/patterns.module.css";
+  font-variant-numeric: var(--font-numbers);
+}
+.summaryTrafficTrack {
+  height: 5px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface-cell-free);
+  overflow: hidden;
+}
+.summaryTrafficFill {
+  height: 100%;
+}
+.summaryTrafficFillDanger {
+  background: var(--color-error);
+}
+.summaryTrafficFillWarning {
+  background: var(--color-weekend-dot);
+}
+.summaryTrafficFillPrimary {
+  background: var(--color-button-primary-bg);
+}
+.mainForm {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.mainToggles {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-sm);
+}
+.accessRoot,
+.trafficRoot {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: minmax(0, 1fr);
+}
+.accessRoleCard,
+.accessHyCard,
+.trafficResetCard {
+  background: var(--color-surface-card);
+  border-radius: var(--radius-period-block);
+  padding: var(--space-14);
+}
+.accessRoleCard,
+.accessHyTop,
+.trafficResetCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  flex-wrap: wrap;
+}
+.accessRoleHead,
+.accessHyHead,
+.trafficResetHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  flex: 1 1 190px;
+}
+.accessRoleIconWrap,
+.accessHyIconWrap,
+.trafficResetIconWrap {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-modal);
+}
+.accessRoleIconAdmin,
+.accessRoleValueAdmin {
+  color: var(--color-warning);
+}
+.accessRoleIconDefault,
+.accessRoleValueDefault {
+  color: var(--color-text-muted);
+}
+.accessRoleTitle,
+.accessHyTitle,
+.trafficResetTitle {
+  font-size: var(--font-size-secondary);
+  font-weight: var(--font-weight-title);
+}
+.accessRoleHint,
+.accessHyHint,
+.trafficResetHint {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+  margin-top: var(--space-xs);
+}
+.accessRoleButton {
+  composes: accent from "../../../styles/patterns.module.css";
+  font-size: var(--font-size-secondary);
+}
+.accessHyButton {
+  composes: accent from "../../../styles/patterns.module.css";
+  font-size: var(--font-size-secondary);
+}
+.accessHyCard {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.accessNewPassWrap {
+  composes: row from "../../../styles/patterns.module.css";
+  padding: var(--space-10);
+  border-radius: var(--radius-cell);
+  background: var(--color-surface-modal);
+}
+.accessNewPassCode {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.accessNewPassHint {
+  composes: row from "../../../styles/patterns.module.css";
+  font-size: var(--font-size-label);
+  color: var(--color-warning);
+}
+.accessCopyButton {
+  composes: icon from "../../../styles/patterns.module.css";
+}
+.accessCopyDoneIcon {
+  color: var(--color-success);
+}
+.trafficResetIconWrap {
+  color: var(--color-error);
+}
+.trafficResetButton {
+  composes: button from "../../../styles/patterns.module.css";
+  color: var(--color-error);
+  background: var(--color-error-bg);
+}
+.spinner {
+  composes: spin from "../../../styles/patterns.module.css";
+}
+@media (max-width: 420px) {
+  .accessRoleButton,
+  .accessHyButton,
+  .trafficResetButton {
+    width: 100%;
+  }
+}

@@ -3,8 +3,8 @@ import { useLocation } from "wouter";
 
 import { refreshToken, getMe } from "@/api/auth";
 import { useAuthStore } from "@/stores/authStore";
-import { initServerData } from "@/hooks/useServers";
-import { queryClient } from "@/queryClient";
+import { initServerData } from "@/app/initServerData";
+import { queryClient } from "@/app/queryClient";
 import { USER_KEYS } from "@/hooks/useUsers";
 
 // Максимальное время ожидания восстановления сессии перед тем, как показать экран логина

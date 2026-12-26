@@ -1,0 +1,28 @@
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.danger {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.info {
+  background: var(--color-planned-bg);
+  color: var(--color-planned-text);
+}
+.purple {
+  background: var(--color-purple-bg);
+  color: var(--color-purple);
+}
+.cyan {
+  background: var(--color-cyan-bg);
+  color: var(--color-cyan);
+}
+.rose {
+  background: var(--color-rose-bg);
+  color: var(--color-rose);
+}

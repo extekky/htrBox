@@ -1,0 +1,7 @@
+.confirm {
+  gap: var(--space-md);
+}
+.confirm p {
+  font-size: var(--font-size-label);
+  margin-top: var(--space-md);
+}

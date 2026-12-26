@@ -1,0 +1,42 @@
+.root {
+  composes: between from "../../../styles/patterns.module.css";
+  background: transparent;
+}
+.header {
+  composes: row from "../../../styles/patterns.module.css";
+  flex-direction: row-reverse;
+  gap: var(--space-sm);
+}
+.label {
+  font-size: var(--font-size-summary);
+}
+.iconWrap {
+  color: var(--color-text-muted);
+}
+.value {
+  font-size: var(--font-size-summary);
+  font-weight: var(--font-weight-title);
+  font-variant-numeric: var(--font-numbers);
+}
+.sub {
+  composes: hint from "../../../styles/patterns.module.css";
+}
+.blue .iconWrap,
+.purple .iconWrap {
+  color: var(--color-planned-text);
+}
+.green .iconWrap,
+.default .iconWrap {
+  color: var(--color-text-muted);
+}
+.red .iconWrap {
+  color: var(--color-error);
+}
+.amber .iconWrap {
+  color: var(--color-weekend-dot);
+}
+.data {
+  composes: row from "../../../styles/patterns.module.css";
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+}

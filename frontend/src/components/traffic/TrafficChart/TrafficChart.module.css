@@ -1,0 +1,85 @@
+.root {
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-period-block);
+  composes: stack from "../../../styles/patterns.module.css";
+  padding: var(--pad);
+}
+.header {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.headerBody {
+  flex: 1 1 96px;
+}
+.title {
+  font-size: var(--font-size-secondary);
+  color: var(--color-text-muted);
+}
+.total {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+  font-variant-numeric: var(--font-numbers);
+}
+.totalPlaceholder,
+.subtitle,
+.stateText,
+.spinner {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-secondary);
+}
+.tabs {
+  composes: tabs from "../../../styles/patterns.module.css";
+}
+.tabButton {
+  composes: tab from "../../../styles/patterns.module.css";
+  min-width: 38px;
+  min-height: 36px;
+}
+.tabButtonActive {
+  composes: selected from "../../../styles/patterns.module.css";
+}
+.tabButtonDefault {
+  composes: idle from "../../../styles/patterns.module.css";
+}
+.chartSurface {
+  height: clamp(176px, 40vw, 236px);
+  position: relative;
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-period-block);
+}
+.chartSvg,
+.chartOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.axisLabel {
+  fill: var(--color-text-muted);
+  font-size: var(--font-size-micro);
+}
+.stateWrap {
+  composes: center from "../../../styles/patterns.module.css";
+  height: 100%;
+}
+.tooltipRoot {
+  position: absolute;
+  pointer-events: none;
+  width: 150px;
+  padding: var(--space-10);
+  border-radius: var(--radius-cell);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+}
+.tooltipLabel {
+  font-size: var(--font-size-label);
+}
+.tooltipValue {
+  font-weight: var(--font-weight-title);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    transition: d 220ms ease-out;
+  }
+}

@@ -1,0 +1,233 @@
+.stateWrap {
+  composes: center from "../../styles/patterns.module.css";
+  min-height: 45svh;
+}
+.stateInner {
+  composes: stack from "../../styles/patterns.module.css";
+  align-items: center;
+  text-align: center;
+}
+.stateIconWrap {
+  composes: icon from "../../styles/patterns.module.css";
+  background: var(--color-error-bg);
+}
+.stateIcon {
+  color: var(--color-error);
+}
+.stateTitle {
+  font-weight: var(--font-weight-title);
+}
+.stateHint {
+  composes: hint from "../../styles/patterns.module.css";
+}
+
+.workspace {
+  composes: workspace from "../../styles/patterns.module.css";
+}
+.center {
+  composes: central from "../../styles/patterns.module.css";
+}
+.servers {
+  composes: side from "../../styles/patterns.module.css";
+  background: var(--color-surface-card);
+  border-radius: var(--radius-card);
+  padding: var(--space-md);
+}
+.summary,
+.connectionCard,
+.paymentCard {
+  padding: var(--panel-padding);
+  border-radius: var(--radius-period-block);
+  background: var(--color-surface-modal);
+}
+.connectionCard {
+  padding-block: var(--space-12) var(--space-20);
+}
+.expiry {
+  composes: between from "../../styles/patterns.module.css";
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-14);
+  margin-top: var(--space-md);
+  flex-wrap: wrap;
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+.expiry span:last-child {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-button);
+}
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.statCard {
+  composes: stack from "../../styles/patterns.module.css";
+  gap: var(--space-6);
+  background: var(--color-surface-modal);
+}
+.statLabel {
+  font-size: var(--font-size-summary);
+  font-weight: var(--font-weight-title);
+}
+.statBody {
+  flex: 1;
+}
+.statPrimaryRow,
+.subValueWrap {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+.statValue,
+.subValue {
+  font-weight: var(--font-weight-title);
+  font-size: var(--font-size-title);
+  font-variant-numeric: var(--font-numbers);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+.statUnit,
+.subUnit {
+  font-size: var(--font-size-secondary);
+  letter-spacing: var(--tracking-normal);
+  font-weight: var(--font-weight-regular);
+}
+.statUnit {
+  margin-left: var(--space-xs);
+}
+.statSecondaryRow {
+  margin: var(--space-xs) 0;
+}
+.statSub,
+.subValueSub {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+.subValueToneDefault {
+  color: var(--color-text-primary);
+}
+.subValueToneWarning {
+  color: var(--color-warning);
+}
+.subValueToneDanger {
+  color: var(--color-error);
+}
+
+.paymentCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-12);
+  align-items: center;
+}
+.paymentMain {
+  composes: row from "../../styles/patterns.module.css";
+}
+.paymentLogo {
+  flex: none;
+}
+.paymentLogoImg {
+  width: 26px;
+  height: 26px;
+}
+.paymentText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.paymentTitle {
+  font-weight: var(--font-weight-title);
+}
+.paymentHint,
+.paymentOrder,
+.paymentNotice {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+  margin-top: var(--space-xs);
+}
+.paymentNotice {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.paymentAction {
+  composes: accent from "../../styles/patterns.module.css";
+}
+.paymentActionIcon {
+  composes: spin from "../../styles/patterns.module.css";
+}
+.serverSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+.serverHeader {
+  composes: between from "../../styles/patterns.module.css";
+  margin: var(--space-xs) var(--space-sm) var(--space-6);
+}
+.serverLabel {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-title);
+}
+.serverCount {
+  composes: hint from "../../styles/patterns.module.css";
+}
+.emptyState {
+  composes: center from "../../styles/patterns.module.css";
+  text-align: center;
+  flex-direction: column;
+  padding: var(--space-md);
+}
+.emptyIcon {
+  composes: icon from "../../styles/patterns.module.css";
+}
+.emptyText {
+  max-width: 260px;
+}
+.emptyTitle {
+  font-weight: var(--font-weight-title);
+}
+.emptyHint {
+  composes: hint from "../../styles/patterns.module.css";
+}
+.statusModalBody {
+  composes: stack from "../../styles/patterns.module.css";
+}
+.statusModalStatus {
+  justify-content: center;
+}
+.statusModalText {
+  line-height: var(--leading-prose);
+}
+@media (max-width: 1099px) {
+  .servers {
+    grid-row: 1;
+    padding: 0;
+  }
+  .serverHeader {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .statsGrid {
+    gap: var(--space-md);
+  }
+  .paymentLogo {
+    display: none;
+  }
+  .paymentAction {
+    padding-inline: var(--space-10);
+    font-size: var(--font-size-secondary);
+  }
+  .paymentTitle {
+    font-size: var(--font-size-secondary);
+  }
+}
+@media (max-width: 360px) {
+  .subValueWrap svg {
+    display: none;
+  }
+  .paymentCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,11 +1,10 @@
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
-import { App } from "./App";
-import { queryClient } from "./queryClient";
+import { App } from "./app/App";
+import { queryClient } from "./app/queryClient";
 
-import "./styles/index.css";
+import "./styles/main.css";
 
 const rootElement = document.getElementById("root");
 
@@ -13,7 +12,6 @@ if (rootElement) {
   createRoot(rootElement).render(
     <QueryClientProvider client={queryClient}>
       <App />
-      {/* {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />} */}
     </QueryClientProvider>,
   );
 } else {

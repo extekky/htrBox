@@ -1,0 +1,60 @@
+:global(#root[inert]),
+.screen[inert] {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  overflow: clip;
+}
+.screen {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(var(--space-lg), env(safe-area-inset-top)) var(--space-md)
+    max(var(--space-lg), env(safe-area-inset-bottom));
+  background: var(--color-surface-modal);
+}
+.content {
+  composes: stack from "../../../styles/patterns.module.css";
+  gap: var(--space-md);
+  animation: var(--motion-appear) 0.22s ease-in-out;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.sm {
+  max-width: var(--account-form-width);
+}
+.md {
+  max-width: 440px;
+}
+.lg {
+  max-width: 520px;
+}
+.header {
+  composes: between from "../../../styles/patterns.module.css";
+}
+.title {
+  font-size: var(--font-size-title);
+  outline: none;
+}
+.description {
+  font-size: var(--font-size-label);
+  margin-top: var(--space-6);
+  color: var(--color-text-muted);
+}
+.closeBtn {
+  composes: icon from "../../../styles/patterns.module.css";
+  background: var(--color-surface-card);
+}
+.footer {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .content {
+    gap: var(--space-12);
+  }
+  .footer {
+    padding-top: var(--space-sm);
+  }
+}

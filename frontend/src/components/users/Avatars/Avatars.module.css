@@ -1,0 +1,9 @@
+.avatar {
+  width: var(--avatar-size, 56px);
+  height: var(--avatar-size, 56px);
+  flex: none;
+}
+.avatar svg {
+  width: 100%;
+  height: 100%;
+}

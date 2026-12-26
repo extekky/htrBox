@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { logout } from "@/api/auth";
 import { useAuthStore } from "@/stores/authStore";
-import { queryClient } from "@/queryClient";
+import { queryClient } from "@/app/queryClient";
 
 // -------------------------------------------------------------
 // useLogout — мутация выхода из системы

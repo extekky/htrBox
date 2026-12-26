@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { colorScheme } from "@/styles";
+import tones from "@/styles/tones.module.css";
 import type {
   Role,
   UserResponse,
@@ -59,7 +59,7 @@ export function getUserStatusDefinition(
         label: "Админ",
         description:
           "У пользователя есть полный доступ к панели администратора и служебным функциям сервиса.",
-        tone: `${colorScheme.warning.bg} ${colorScheme.warning.border} text-amber-700`,
+        tone: tones.warning,
         Icon: Crown,
       };
     case "paid":
@@ -68,7 +68,7 @@ export function getUserStatusDefinition(
         label: "Оплачивает",
         description:
           "Пользователь оплачивает подписку и имеет доступ к платным функциям сервиса.",
-        tone: `${colorScheme.cyan.bg} ${colorScheme.cyan.border} ${colorScheme.cyan.text}`,
+        tone: tones.cyan,
         Icon: Wallet,
       };
     case "school":
@@ -77,7 +77,7 @@ export function getUserStatusDefinition(
         label: "Школьник",
         description:
           "Школьники до 8 класса включительно могут пользоваться сервисом бесплатно.",
-        tone: `${colorScheme.purple.bg} ${colorScheme.purple.border} ${colorScheme.purple.text}`,
+        tone: tones.purple,
         Icon: GraduationCap,
       };
     case "trial":
@@ -85,7 +85,7 @@ export function getUserStatusDefinition(
         key,
         label: "Пробный период",
         description: "Пробный период доступа к сервису.",
-        tone: `${colorScheme.info.bg} ${colorScheme.info.border} ${colorScheme.info.text}`,
+        tone: tones.info,
         Icon: Sparkles,
       };
     case "friend":
@@ -94,7 +94,7 @@ export function getUserStatusDefinition(
         label: "Друг",
         description:
           "Неформальный статус для друзей проекта. Спасибо, что вы с нами!",
-        tone: `${colorScheme.rose.bg} ${colorScheme.rose.border} ${colorScheme.rose.text}`,
+        tone: tones.rose,
         Icon: HeartHandshake,
       };
   }

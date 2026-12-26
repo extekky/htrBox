@@ -1,0 +1,196 @@
+.bar {
+  --tab-radius: calc(var(--radius-card) - var(--space-sm));
+  --logout-gap: var(--space-sm);
+  overflow-x: clip;
+  margin-bottom: var(--space-xl);
+}
+
+.group {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.group[data-profile="true"] {
+  transform: translateX(
+    calc((var(--round-button-size) + var(--logout-gap)) / -2)
+  );
+}
+
+.logout {
+  position: absolute;
+  left: calc(100% + var(--logout-gap));
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.logout[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-25%, -50%) scale(0.65);
+}
+
+.tabs {
+  overflow: clip;
+  padding: var(--space-sm);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-card);
+}
+
+.nav {
+  position: relative;
+}
+
+.nav,
+.labels {
+  display: flex;
+  align-items: center;
+  gap: var(--tab-gap);
+}
+
+.item {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--tab-height);
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--tab-radius);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-summary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Два края плашки движутся независимо, а подписи компенсируют оба сдвига. */
+.highlight,
+.end,
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.highlight {
+  overflow: hidden;
+  border-radius: var(--tab-radius) 0 0 var(--tab-radius);
+  transform: translateX(var(--tab-left, 0px));
+}
+
+.end {
+  overflow: hidden;
+  border-radius: 0 var(--tab-radius) var(--tab-radius) 0;
+  background: var(--color-button-primary-bg);
+  transform: translateX(
+    calc(0px - var(--tab-left, 0px) - var(--tab-right, 100%))
+  );
+}
+
+.labels {
+  transform: translateX(var(--tab-right, 100%));
+}
+
+.highlight .item {
+  color: var(--color-button-primary-text);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .nav a:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group {
+    transition: transform var(--tab-motion);
+  }
+
+  .logout {
+    transition:
+      transform 260ms ease-out 80ms,
+      opacity 210ms ease 80ms,
+      background-color 160ms ease;
+  }
+
+  .logout[inert] {
+    transition:
+      transform var(--duration-base) ease,
+      opacity 160ms ease,
+      visibility 0s var(--duration-base);
+  }
+
+  .highlight,
+  .end,
+  .labels {
+    will-change: transform;
+    transition: transform var(--tab-motion);
+  }
+}
+
+@media (max-width: 700px) {
+  .nav,
+  .labels {
+    gap: var(--space-xs);
+  }
+
+  .item {
+    padding: 0 clamp(var(--space-xs), calc((100vw - 336px) / 8), var(--space-10));
+    font-size: var(--font-size-tab);
+  }
+
+  .item svg {
+    display: none;
+  }
+}
+
+@media (max-width: 339px) {
+  .bar {
+    --logout-gap: var(--space-xs);
+  }
+}
+
+.logout {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  width: var(--round-button-size);
+  height: var(--round-button-size);
+  background: var(--color-surface-card);
+  color: var(--color-error);
+}
+.logout:hover {
+  background: var(--color-surface-cell-free);
+}
+.short {
+  display: none;
+}
+@media (max-width: 700px) {
+  .short {
+    display: inline;
+  }
+  .long {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .item {
+    font-size: var(--font-size-label);
+    padding-inline: var(--space-xs);
+  }
+  .nav,
+  .labels {
+    gap: var(--space-2);
+  }
+  .tabs {
+    padding-inline: var(--space-6);
+  }
+}

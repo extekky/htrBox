@@ -1,0 +1,23 @@
+.iconRoot {
+  composes: icon from "../../../styles/patterns.module.css";
+}
+.iconCopied {
+  color: var(--color-success);
+}
+.blockRoot {
+  width: 100%;
+}
+.blockDefault {
+  composes: primary from "../../../styles/patterns.module.css";
+}
+.blockCopied {
+  composes: button from "../../../styles/patterns.module.css";
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.clipboard {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+}

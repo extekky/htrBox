@@ -1,15 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import path from "path";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   // плагины которые использует Vite
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   resolve: {
     // алиасы для импортов — @ означает папку src
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
 
@@ -19,13 +18,6 @@ export default defineConfig({
 
     // Настройка прокси — перенаправляет запросы на бэкенд
     proxy: {
-      // WebSocket прокси для реального времени (например, уведомления, чат)
-      "/api/ws": {
-        target: "ws://backend:8000", // адрес бэкенда внутри Docker
-        ws: true, // включить поддержку WebSocket
-        rewrite: (path) => path.replace(/^\/api/, ""),
-      },
-
       // Основной HTTP прокси для всех API запросов
       "/api": {
         target: "http://backend:8000", // адрес бэкенда (имя сервиса в docker-compose)

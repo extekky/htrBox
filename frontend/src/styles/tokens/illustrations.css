@@ -1,0 +1,65 @@
+/* Собственные цвета иллюстраций не зависят от темы интерфейса. */
+:root {
+  --art-black: #000;
+  --art-white: #fff;
+  --art-paper: #fefefe;
+  --art-silver: #e4e3e3;
+
+  --cactus-green: #57a150;
+  --cake-leaf: #7daa66;
+  --cake-berry-dark: #b8383f;
+  --cake-berry: #df5d5c;
+  --cake-icing: #e5e5e4;
+  --cake-coral: #f18a84;
+  --cake-peach: #fbc8ac;
+  --cake-cream: #fce4bb;
+  --cat-gold: #fead17;
+  --cat-peach: #febfa2;
+  --cloud-ink: #4d2933;
+  --cloud-blue: #78beff;
+  --cloud-mint: #b7e1ce;
+  --cloud-lavender: #cab8e2;
+  --cloud-pink: #f1909b;
+  --donut-blue: #3ca0d6;
+  --donut-green: #58b751;
+  --donut-cocoa: #7e3c26;
+  --donut-chocolate: #914d36;
+  --donut-caramel: #d2832c;
+  --donut-gold: #e79f3e;
+  --donut-yellow: #f8e634;
+  --moustache-ink: #1b1b1b;
+  --moustache-charcoal: #272727;
+  --moustache-slate: #464545;
+  --moustache-shadow: #736c65;
+  --moustache-taupe: #a1988e;
+  --moustache-mint: #a7d5be;
+  --moustache-sand: #cac3b7;
+  --moustache-silver: #dfdfde;
+  --moustache-blush: #eca5a8;
+  --mushroom-violet: #7c56a1;
+  --orange-paper: #f4f4f4;
+  --orange-peel: #fe7802;
+  --orange-flesh: #feab4f;
+  --pillow-slate: #4c4f57;
+  --pillow-shadow: #aa575d;
+  --pillow-rose: #c37378;
+  --pillow-pink: #d58c92;
+  --sock-ochre: #cd8805;
+  --sock-paper: #f8f7f7;
+  --sock-gold: #fcb60a;
+  --stone-shadow: #6f6f6e;
+  --stone-grey: #989797;
+  --threads-dark: #610f29;
+  --threads-wine: #811e3a;
+  --threads-berry: #9d2a4a;
+
+  --happ-background: #2c2c2c;
+  --sbp-indigo: #5b57a2;
+  --sbp-red: #d90751;
+  --sbp-yellow: #fab718;
+  --sbp-orange: #ed6f26;
+  --sbp-lime: #63b22f;
+  --sbp-blue: #1487c9;
+  --sbp-green: #017f36;
+  --sbp-purple: #984995;
+}

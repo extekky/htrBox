@@ -1,0 +1,106 @@
+.root {
+  padding: var(--pad) var(--pad) 48px;
+  overflow-wrap: anywhere;
+}
+.inner {
+  composes: page from "../../styles/patterns.module.css";
+  composes: stack from "../../styles/patterns.module.css";
+  --page-width: var(--rules-page-width);
+}
+.topNav {
+  composes: between from "../../styles/patterns.module.css";
+  flex-wrap: wrap;
+  margin-bottom: var(--space-md);
+}
+.backLink {
+  composes: row from "../../styles/patterns.module.css";
+  min-height: 44px;
+}
+.navLinks {
+  composes: tabs from "../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.navLink {
+  font-size: var(--font-size-secondary);
+  padding: var(--space-sm);
+  border-radius: var(--radius-cell);
+}
+.navLink:hover {
+  background: var(--color-surface-modal);
+}
+.header {
+  margin-bottom: var(--space-10);
+}
+.title {
+  margin-bottom: var(--space-12);
+}
+.subtitle {
+  line-height: var(--leading-prose);
+}
+.meta {
+  composes: hint from "../../styles/patterns.module.css";
+  margin-top: var(--space-sm);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+  gap: var(--gap);
+}
+.factCard,
+.sectionCard {
+  padding: var(--pad);
+}
+.factCard,
+.sectionHead,
+.bulletItem {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+}
+.sectionHead {
+  align-items: center;
+}
+.iconWrap {
+  padding: var(--space-10);
+  border-radius: var(--radius-cell);
+  background: var(--color-surface-modal);
+  flex: none;
+  color: var(--color-planned-text);
+}
+.factTextWrap {
+  min-width: 0;
+}
+.sectionTitle {
+  font-size: var(--font-size-title);
+}
+.text {
+  line-height: var(--leading-prose);
+}
+.text:not(:first-child) {
+  margin-top: var(--space-10);
+}
+.inlineLink {
+  color: var(--color-focus);
+  text-decoration: underline;
+}
+.bulletList {
+  composes: stack from "../../styles/patterns.module.css";
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+.bulletItem svg {
+  margin-top: var(--space-xs);
+}
+@media (max-width: 500px) {
+  .topNav {
+    justify-content: center;
+    gap: var(--space-xs);
+  }
+  .navLinks {
+    justify-content: center;
+  }
+  .navLink {
+    font-size: var(--font-size-label);
+    padding: var(--space-sm) var(--space-xs);
+  }
+}
