@@ -65,7 +65,7 @@ services:
             - vpn_net
 
     hysteria:
-        image: tobyxdd/hysteria:v2.7.0
+        image: tobyxdd/hysteria:v2.14.0
         container_name: hysteria
         env_file:
             - ./hysteria/.env
@@ -80,38 +80,38 @@ services:
         networks:
             - vpn_net
 
-    prometheus:
-        image: prom/prometheus:v2.55.1
-        container_name: prometheus
-        command:
-            - "--config.file=/etc/prometheus/prometheus.yml"
-            - "--storage.tsdb.path=/prometheus"
-            - "--storage.tsdb.retention.time=30d"
-            - "--web.enable-lifecycle"
-        ports:
-            - "127.0.0.1:9090:9090"
-        volumes:
-            - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-            - prometheus_data:/prometheus
-        networks:
-            - vpn_net
+    # prometheus:
+    #     image: prom/prometheus:v2.55.1
+    #     container_name: prometheus
+    #     command:
+    #         - "--config.file=/etc/prometheus/prometheus.yml"
+    #         - "--storage.tsdb.path=/prometheus"
+    #         - "--storage.tsdb.retention.time=30d"
+    #         - "--web.enable-lifecycle"
+    #     ports:
+    #         - "127.0.0.1:9090:9090"
+    #     volumes:
+    #         - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    #         - prometheus_data:/prometheus
+    #     networks:
+    #         - vpn_net
 
-    grafana:
-        image: grafana/grafana:12.0.2
-        container_name: grafana
-        environment:
-            - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-            - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
-            - GF_USERS_ALLOW_SIGN_UP=false
-        ports:
-            - "127.0.0.1:3000:3000"
-        volumes:
-            - grafana_data:/var/lib/grafana
-            - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-        depends_on:
-            - prometheus
-        networks:
-            - vpn_net
+    # grafana:
+    #     image: grafana/grafana:12.0.2
+    #     container_name: grafana
+    #     environment:
+    #         - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+    #         - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+    #         - GF_USERS_ALLOW_SIGN_UP=false
+    #     ports:
+    #         - "127.0.0.1:3000:3000"
+    #     volumes:
+    #         - grafana_data:/var/lib/grafana
+    #         - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    #     depends_on:
+    #         - prometheus
+    #     networks:
+    #         - vpn_net
 
 networks:
     vpn_net:
@@ -120,6 +120,5 @@ networks:
 volumes:
     pgdata:
     node_modules:
-    prometheus_data:
-    alertmanager_data:
-    grafana_data:
+    # prometheus_data:
+    # grafana_data:
