@@ -3,8 +3,8 @@
 listen: ":{{ vpn_port }}"
 
 tls:
-    cert: /etc/hysteria/certs/server.crt
-    key: /etc/hysteria/certs/server.key
+    cert: /etc/letsencrypt/live/{{ vps_domain }}/fullchain.pem
+    key: /etc/letsencrypt/live/{{ vps_domain }}/privkey.pem
 
 auth:
     type: http
@@ -24,6 +24,29 @@ quic:
     maxStreamReceiveWindow: 8388608
     initConnReceiveWindow: 20971520
     maxConnReceiveWindow: 20971520
+
+acl:
+    rules:
+        # Исключение: авторизационный сервер в России
+        - outbound: direct
+          match: cidr("176.123.167.120")
+
+        # Блокировка по GeoIP: любой адрес назначения, относящийся к России
+        - outbound: reject
+          match: geoip("ru")
+
+        # Блокировка по доменным зонам, связанным с Россией
+        - outbound: reject
+          match: >
+              suffix("ru") || suffix("su") ||
+              suffix("рф") || suffix("xn--p1ai") ||
+              suffix("рус") || suffix("xn--p1acf") ||
+              suffix("москва") || suffix("xn--80adxhks") ||
+              suffix("moscow") || suffix("tatar") ||
+              suffix("дети") || suffix("xn--d1acj3b")
+
+        # Всё остальное идёт напрямую
+        - outbound: direct
 
 trafficStats:
     listen: :8080
