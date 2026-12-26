@@ -22,18 +22,27 @@ all:
         # -------------------------------------------------------
         nodes:
             hosts:
-                vps_se:
+                vps_se: # playtogo
                     ansible_host: 193.25.216.190
                     vps_domain: se.stdoq.ru
 
-                vps_ge:
-                    ansible_host: 2.26.99.243
+                vps_ge: # playtogo
+                    ansible_host: 48.102.203.162
                     vps_domain: ge.stdoq.ru
 
-                vps_pl:
-                    ansible_host: 2.26.5.104
+                vps_pl: # playtogo
+                    ansible_host: 201.58.191.179
                     vps_domain: pl.stdoq.ru
 
-                vps_itgarage:
+                vps_itgarage: # itgarage
                     ansible_host: 2.26.29.180
                     vps_domain: itgarage.stdoq.ru
+
+                # vps_nl: # hostkey
+                #     ansible_host: 191.101.137.228
+                #     vps_domain: nl.stdoq.ru
+                #     ansible_user: ubuntu
+                #     ansible_become: true
+                #     ansible_become_method: sudo
+                #     app_dir: /home/ubuntu/htrBox
+                #     secrets_dir: /home/ubuntu/.secrets

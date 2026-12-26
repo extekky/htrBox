@@ -86,6 +86,12 @@
   when: not docker_ce_installed
   tags: [prepare, docker, deploy]
 
+- name: Ensure python3-debian is installed (required by deb822_repository)
+  ansible.builtin.apt:
+      name: python3-debian
+      state: present
+  when: not docker_ce_installed
+  
 - name: Add Docker apt repository
   ansible.builtin.deb822_repository:
       name: docker
@@ -96,7 +102,6 @@
       architectures: "{{ ansible_facts['architecture'] | replace('x86_64', 'amd64') | replace('aarch64', 'arm64') }}"
       signed_by: https://download.docker.com/linux/ubuntu/gpg
       state: present
-      install_python_debian: true
   when: not docker_ce_installed
   tags: [prepare, docker, deploy]
 

@@ -5,6 +5,7 @@
 ## TLDR;
 
 В первый раз ставим все зависимости:
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
@@ -13,6 +14,7 @@ ansible-galaxy collection install -r ansible/requirements.yml
 ```
 
 Деплой на CORE сервер:
+
 ```bash
 ansible-playbook ansible/deploy-core.yml \
   -i ansible/inventory.yml \
@@ -21,6 +23,7 @@ ansible-playbook ansible/deploy-core.yml \
 ```
 
 Деплой на VPS'ки:
+
 ```bash
 ansible-playbook ansible/deploy-nodes.yml \
   -i ansible/inventory.yml \
@@ -88,8 +91,8 @@ ansible-galaxy install -r requirements.yml
 Можно запустить `pull_secrets.py` напрямую, без Ansible, чтобы проверить, что ключи в `.env` рабочие и все нужные секреты существуют в Cloud.ru:
 
 ```bash
+source venv/bin/activate
 cd ansible
-source ansible_venv/bin/activate
 python pull_secrets.py --output /tmp/test_secrets.yml
 cat /tmp/test_secrets.yml
 rm /tmp/test_secrets.yml
