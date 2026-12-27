@@ -2,6 +2,7 @@
 Traffic router - used by admin UI and user UI (+ Grafana in future).
 
 Endpoints:
+  GET /traffic/activity            - distinct users with traffic     (admin only)
   GET /traffic/me                  - own traffic buckets (any authenticated user)
   GET /traffic/user/{username}     - per-user buckets                (admin only)
   GET /traffic/server/{server_id}  - per-server buckets              (admin only)
@@ -10,6 +11,8 @@ Endpoints:
 """
 
 import logging
+from datetime import datetime, timedelta, timezone
+from typing import Literal
 
 from fastapi import (
     APIRouter, 
@@ -36,6 +39,43 @@ router = APIRouter(prefix="/traffic")
 logger = logging.getLogger(__name__)
 
 _MAX_ROWS = 10_000
+
+
+# ---------------------------------------------------------------------------
+# GET /traffic/activity
+# ---------------------------------------------------------------------------
+
+@router.get("/activity")
+def user_activity(
+    period: Literal["hour", "day", "week"] = "day",
+    server_id: str | None = None,
+    _=Depends(require_admin),
+):
+    """Count distinct users with traffic per interval and over the full period. Admin only."""
+    minutes, slots = {"hour": (5, 12), "day": (60, 24), "week": (360, 28)}[period]
+    end = datetime.now(timezone.utc)
+    start = end - timedelta(minutes=minutes * slots)
+    with get_db() as conn, conn.cursor(cursor_factory=DICT_CURSOR) as cur:
+        cur.execute(
+            """
+            SELECT FLOOR(EXTRACT(EPOCH FROM (bucket_time - %s)) / %s)::int AS slot,
+                   COUNT(DISTINCT username) AS users
+            FROM traffic_5m
+            WHERE bucket_time >= %s AND bucket_time < %s AND delta_gb > 0
+              AND (%s IS NULL OR server_id = %s)
+            GROUP BY GROUPING SETS ((slot), ())
+            """,
+            (start, minutes * 60, start, end, server_id, server_id),
+        )
+        # GROUPING SETS returns the period total with a NULL slot.
+        # Summing interval counts would count returning users more than once.
+        counts = {row["slot"]: row["users"] for row in cur.fetchall()}
+    return {
+        "start": start,
+        "minutes": minutes,
+        "total": counts[None],
+        "counts": [counts.get(i, 0) for i in range(slots)],
+    }
 
 
 # ---------------------------------------------------------------------------
