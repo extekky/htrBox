@@ -1,10 +1,12 @@
 import type { TrafficDays } from "@/hooks/useTraffic";
 
-export function formatTraffic(gb: number): string {
-  if (gb === 0) return "0 B";
-  if (gb < 0.001) return `${(gb * 1024 * 1024).toFixed(0)} KB`;
-  if (gb < 1) return `${(gb * 1024).toFixed(gb * 1024 < 10 ? 2 : 1)} MB`;
-  return `${gb.toFixed(3)} GB`;
+export function formatTraffic(gb: number, localized = false): string {
+  if (gb === 0) return localized ? "0 Б" : "0 B";
+  if (gb < 0.001)
+    return `${(gb * 1024 * 1024).toFixed(0)} ${localized ? "КБ" : "KB"}`;
+  if (gb < 1)
+    return `${(gb * 1024).toFixed(gb * 1024 < 10 ? 2 : 1)} ${localized ? "МБ" : "MB"}`;
+  return `${gb.toFixed(localized ? 2 : 3)} ${localized ? "ГБ" : "GB"}`;
 }
 
 export function formatYTick(gb: number): string {

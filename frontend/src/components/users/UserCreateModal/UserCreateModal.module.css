@@ -3,6 +3,7 @@
 }
 .tabButton {
   composes: tab from "../../../styles/patterns.module.css";
+  padding: var(--size-6) var(--size-2);
 }
 .tabButtonActive {
   composes: selected from "../../../styles/patterns.module.css";
@@ -10,35 +11,9 @@
 .tabButtonDefault {
   composes: idle from "../../../styles/patterns.module.css";
 }
-.subscriptionQuick {
-  composes: stack from "../../../styles/patterns.module.css";
-  gap: var(--space-sm);
-}
-.subscriptionActions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
-}
-.subscriptionButton {
-  composes: accent from "../../../styles/patterns.module.css";
-  font-size: var(--font-size-secondary);
-  padding-inline: var(--space-xs);
-}
-.subscriptionHint {
-  composes: hint from "../../../styles/patterns.module.css";
-}
 .divider {
-  height: 1px;
+  height: var(--size-1);
   background: var(--color-surface-cell-free);
-}
-@media (max-width: 480px) {
-  .tabButton {
-    font-size: var(--font-size-label);
-    padding: var(--space-6) var(--space-2);
-  }
-  .tabButton svg {
-    display: none;
-  }
 }
 @media (max-width: 375px) {
   .tabs {
@@ -48,10 +23,6 @@
 }
 .form {
   composes: stack from "../../../styles/patterns.module.css";
-}
-.toggles {
-  composes: stack from "../../../styles/patterns.module.css";
-  gap: var(--space-sm);
 }
 .successRoot {
   composes: stack from "../../../styles/patterns.module.css";
@@ -67,7 +38,7 @@
   color: var(--color-planned-text);
 }
 .successTitle {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 .successSubtitle {
   composes: hint from "../../../styles/patterns.module.css";
@@ -85,21 +56,17 @@
 }
 .successCodeWrap {
   composes: row from "../../../styles/patterns.module.css";
-  padding: var(--space-sm) var(--space-12);
+  padding: var(--space-sm) var(--size-12);
   background: var(--color-surface-card);
-  border-radius: var(--radius-cell);
+  border-radius: var(--radius-control);
 }
 .successCode {
   flex: 1;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-secondary);
+  font-size: var(--font-size-label);
 }
 .successHint {
   composes: row from "../../../styles/patterns.module.css";
   color: var(--color-warning);
-  font-size: var(--font-size-label);
-}
-.successClose {
-  composes: primary from "../../../styles/patterns.module.css";
-  width: 100%;
+  font: var(--font-caption);
 }

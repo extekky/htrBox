@@ -1,11 +1,11 @@
 .root {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: var(--size-20);
+  height: var(--size-20);
   border-radius: var(--radius-small);
   background: var(--color-surface-modal);
-  border: 1px solid var(--color-text-disabled);
+  border: var(--border-width) solid var(--color-text-disabled);
 }
 .root[data-state="checked"],
 .root[data-state="indeterminate"] {
@@ -20,6 +20,6 @@
   display: flex;
 }
 .icon {
-  width: 16px;
-  height: 16px;
+  width: var(--size-16);
+  height: var(--size-16);
 }

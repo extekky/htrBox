@@ -4,23 +4,23 @@
     min-width: 0;
     background: var(--color-surface-card);
     border-radius: var(--radius-card);
-    --field-bg: var(--color-surface-control);
+    --field-bg: var(--color-surface-modal);
   }
   :where(.header) {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    padding: var(--pad);
+    gap: var(--size-6);
+    padding: var(--space-md);
   }
   :where(.content),
   :where(.footer) {
-    padding: 0 var(--pad) var(--pad);
+    padding: 0 var(--space-md) var(--space-md);
   }
   .title {
-    font-size: var(--font-size-title);
+    font: var(--font-title);
   }
   .description {
-    font-size: var(--font-size-secondary);
+    font: var(--font-caption);
     color: var(--color-text-muted);
     margin-top: var(--space-xs);
   }

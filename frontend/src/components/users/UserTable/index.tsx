@@ -2,8 +2,13 @@ import { useState, useMemo } from "react";
 import { Users } from "lucide-react";
 
 import { CheckBox } from "@/components/ui/CheckBox";
-import { CardContent } from "@/components/ui/Card";
-import { UserTableToolbar, type StatusFilter } from "@/components/users/UserTableToolbar";
+import { useSearchParams } from "wouter";
+import list from "@/styles/listPage.module.css";
+import {
+  UserTableToolbar,
+  STATUS_OPTIONS,
+  type StatusFilter,
+} from "@/components/users/UserTableToolbar";
 import { UserRow } from "@/components/users/UserRow";
 import { UserViewModal } from "@/components/users/UserViewModal";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -11,8 +16,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useUsers, useDeleteUser, useKickUsers } from "@/hooks/useUsers";
 import { useToast } from "@/hooks/useToast";
 
-import { daysUntil } from "@/lib/formatters";
-import { cn } from "@/lib/cn";
+import { expiresSoon } from "@/lib/formatters";
 
 import type { UserResponse } from "@/api/types";
 import s from "./UserTable.module.css";
@@ -20,48 +24,6 @@ import s from "./UserTable.module.css";
 // -------------------------------------------------------------
 // Вспомогательные компоненты
 // -------------------------------------------------------------
-
-function Th({
-  children,
-  className,
-}: {
-  children?: React.ReactNode;
-  className?: string;
-}) {
-  return <th className={cn(s.th, className)}>{children}</th>;
-}
-
-function SkeletonRow() {
-  return (
-    <tr className={s.skeletonRow}>
-      <td className={s.skeletonTdCheck}>
-        <div className={s.skeletonCheck} />
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonUserWrap}>
-          <div className={s.skeletonAvatar} />
-          <div className={s.skeletonName} />
-        </div>
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonTrafficWrap}>
-          <div className={s.skeletonTrafficText} />
-          <div className={s.skeletonTrafficBar} />
-        </div>
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonStatusWrap}>
-          <div className={s.skeletonStatus} />
-          <div className={s.skeletonStatus} />
-        </div>
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonDate} />
-      </td>
-      <td className={s.skeletonTd} />
-    </tr>
-  );
-}
 
 function EmptyState({
   search,
@@ -118,10 +80,8 @@ function matchesFilter(
       return !user.allowed;
     case "inactive":
       return !user.active;
-    case "expiring": {
-      const days = daysUntil(user.expires_at);
-      return days !== null && days >= 0 && days <= 7;
-    }
+    case "expiring":
+      return expiresSoon(user.expires_at);
     default:
       return true;
   }
@@ -142,21 +102,23 @@ interface UserTableProps {
 /**
  * Таблица управления пользователями.
  *
- * - Всегда отображает заголовки колонок (в том числе при пустом списке).
  * - Показывает скелетон во время загрузки.
  * - Поддерживает одиночный и массовый выбор через чекбоксы.
  * - Позволяет редактировать, удалять и кикать пользователей.
  */
 export function UserTable({ onEdit }: UserTableProps) {
   // Данные и API-мутации
-  const { data: users = [], isLoading } = useUsers();
+  const { data: users = [], isLoading, isError, refetch } = useUsers();
   const deleteUser = useDeleteUser();
   const kickUsers = useKickUsers();
   const { success, error } = useToast();
 
   // Состояние фильтрации и поиска
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [params, setParams] = useSearchParams();
+  const statusFilter =
+    STATUS_OPTIONS.find((option) => option.value === params.get("status"))
+      ?.value ?? "all";
 
   // Состояние выбора пользователей
   const [selectedUsernames, setSelectedUsernames] = useState<Set<string>>(
@@ -170,12 +132,16 @@ export function UserTable({ onEdit }: UserTableProps) {
 
   // Отфильтрованный список пользователей (мемоизирован)
   const filteredUsers = useMemo(
-    () => users.filter((user) => matchesFilter(user, statusFilter, search)),
+    () =>
+      users.filter((user) => matchesFilter(user, statusFilter, search.trim())),
     [users, statusFilter, search],
   );
 
+  const selected = filteredUsers.filter((user) =>
+    selectedUsernames.has(user.username),
+  );
   const allSelected =
-    filteredUsers.length > 0 && selectedUsernames.size === filteredUsers.length;
+    filteredUsers.length > 0 && selected.length === filteredUsers.length;
 
   // -------------------------------------------------------------
   // Обработчики выбора
@@ -203,25 +169,42 @@ export function UserTable({ onEdit }: UserTableProps) {
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return;
     deleteUser.mutate(deleteTarget, {
+      onSuccess: () => {
+        success("Пользователь удалён", deleteTarget);
+        setSelectedUsernames((previous) => {
+          const next = new Set(previous);
+          next.delete(deleteTarget);
+          return next;
+        });
+      },
+      onError: (e) => error("Не удалось удалить пользователя", e.message),
       onSettled: () => setDeleteTarget(null),
     });
   };
 
   /** Массовое отключение (кик) выбранных пользователей. */
   const handleKickConfirm = () => {
-    const usernames = Array.from(selectedUsernames);
+    const usernames = selected.map((user) => user.username);
     if (usernames.length === 0) return;
 
     kickUsers.mutate(usernames, {
-      onSuccess: () => {
-        success(`Отключено ${usernames.length} пользователей`);
+      onSuccess: ({ blocked_in_db, kick_errors }) => {
+        const message = `Заблокировано пользователей: ${blocked_in_db}`;
+        if (kick_errors?.length) {
+          error(
+            message,
+            `Не удалось завершить подключения на серверах: ${kick_errors.length}`,
+          );
+        } else {
+          success(message);
+        }
         setShowKickConfirm(false);
         setSelectedUsernames(new Set());
       },
       onError: (err: unknown) => {
         const message =
           err instanceof Error ? err.message : "Неизвестная ошибка";
-        error("Ошибка отключения пользователей", message);
+        error("Ошибка блокировки пользователей", message);
         setShowKickConfirm(false);
       },
     });
@@ -229,7 +212,11 @@ export function UserTable({ onEdit }: UserTableProps) {
 
   function renderBody() {
     if (isLoading) {
-      return Array.from({ length: 6 }).map((_, i) => <SkeletonRow key={i} />);
+      return Array.from({ length: 6 }).map((_, i) => (
+        <tr className={s.skeletonRow} key={i} aria-hidden="true">
+          <td />
+        </tr>
+      ));
     }
     if (filteredUsers.length === 0) {
       return <EmptyState search={search} statusFilter={statusFilter} />;
@@ -247,24 +234,39 @@ export function UserTable({ onEdit }: UserTableProps) {
     ));
   }
 
+  if (isError && !users.length) {
+    return (
+      <div className={list.error} role="alert">
+        Не удалось загрузить пользователей
+        <button className={list.retry} onClick={() => void refetch()}>
+          Повторить
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className={s.root}>
       {/* Панель инструментов */}
-      <CardContent className={s.toolbar}>
-        <UserTableToolbar
-          total={users.length}
-          filtered={filteredUsers.length}
-          selectedCount={selectedUsernames.size}
-          search={search}
-          onSearchChange={setSearch}
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          onKick={() => setShowKickConfirm(true)}
-          kickPending={kickUsers.isPending}
-        />
-      </CardContent>
 
-      {/* Таблица — всегда рендерится, включая заголовки */}
+      <UserTableToolbar
+        total={users.length}
+        filtered={filteredUsers.length}
+        selectedCount={selected.length}
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setSelectedUsernames(new Set());
+        }}
+        statusFilter={statusFilter}
+        onStatusFilterChange={(status) => {
+          setParams(status === "all" ? {} : { status }, { replace: true });
+          setSelectedUsernames(new Set());
+        }}
+        onKick={() => setShowKickConfirm(true)}
+        kickPending={kickUsers.isPending}
+      />
+
       <div className={s.tableWrap}>
         <table className={s.table}>
           <thead className={s.head}>
@@ -272,18 +274,19 @@ export function UserTable({ onEdit }: UserTableProps) {
               <th className={s.thCheck}>
                 <CheckBox
                   checked={allSelected}
+                  disabled={!filteredUsers.length}
                   onCheckedChange={toggleAll}
                   aria-label="Выбрать всех пользователей"
                 />
               </th>
-              <Th>Пользователи</Th>
-              <Th>Трафик</Th>
-              <Th className={s.thStatus}>Статусы</Th>
-              <Th>Истекает</Th>
-              <Th className={s.thActions}>Действия</Th>
+              <th className={s.th}>Выбрать всех</th>
+              <th className={s.heading}>Трафик</th>
+              <th className={s.heading}>Статус</th>
+              <th className={s.heading}>Подписка</th>
+              <th className={s.heading}>Действия</th>
             </tr>
           </thead>
-          <tbody className={s.body}>{renderBody()}</tbody>
+          <tbody>{renderBody()}</tbody>
         </table>
       </div>
 
@@ -309,12 +312,12 @@ export function UserTable({ onEdit }: UserTableProps) {
 
       {/* Диалог подтверждения массового отключения */}
       <ConfirmDialog
-        open={showKickConfirm}
+        open={showKickConfirm && selected.length > 0}
         onClose={() => setShowKickConfirm(false)}
         onConfirm={handleKickConfirm}
-        title={`Отключить ${selectedUsernames.size} пользовател${selectedUsernames.size === 1 ? "я" : "ей"}?`}
-        description="Выбранные пользователи будут заблокированы и немедленно отключены от VPN-сервера."
-        confirmLabel="Отключить"
+        title="Заблокировать выбранных?"
+        description={`Потеряют доступ к VPN и будут отключены: ${selected.map((u) => u.username).join(", ")}.`}
+        confirmLabel="Заблокировать"
         variant="destructive"
         loading={kickUsers.isPending}
       />

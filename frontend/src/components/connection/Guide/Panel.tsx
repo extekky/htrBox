@@ -1,23 +1,25 @@
 import type { ReactNode } from "react";
 import s from "./Guide.module.css";
 
-export function Panel({ children }: { children: ReactNode }) {
-  return <div className={s.panel}>{children}</div>;
-}
-
-export function PanelDivider() {
-  return <div className={s.panelDivider} />;
-}
-
-export function PanelList({ items }: { items: string[] }) {
+export function Steps({ children }: { children: ReactNode }) {
   return (
-    <ul className={s.panelList}>
-      {items.map((item) => (
-        <li key={item} className={s.panelListItem}>
-          <span className={s.panelListBullet} />
-          {item}
-        </li>
-      ))}
-    </ul>
+    <ol className={s.steps} role="list" aria-label="Шаги подключения">
+      {children}
+    </ol>
+  );
+}
+
+export function Step({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <li className={s.step}>
+      <h2>{title}</h2>
+      {children}
+    </li>
   );
 }

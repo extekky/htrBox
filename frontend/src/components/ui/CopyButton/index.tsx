@@ -1,137 +1,79 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Check } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { useToast } from "@/hooks/useToast";
 import s from "./CopyButton.module.css";
 
-const RESET_DELAY_MS = 1000;
+const RESET_DELAY_MS = 1800;
 
-// -------------------------------------------------------------
-// Вспомогательная функция для работы с буфером обмена
-// Предоставляет запасной вариант для старых окружений.
-// -------------------------------------------------------------
+async function copyToClipboard(text: string) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // В некоторых браузерах доступен только синхронный способ.
+    }
+  }
 
-/**
- * Копирует предоставленный текст в буфер обмена.
- * Использует Clipboard API, если доступно, иначе — запасной вариант с textarea.
- *
- * @param {string} text - Текст для копирования.
- * @returns {Promise<void>} Промис, который разрешается после копирования текста.
- */
-async function copyToClipboard(text: string): Promise<void> {
+  const previous = document.activeElement;
+  const { scrollX, scrollY } = window;
+  const field = document.createElement("textarea");
+  field.className = s.clipboard;
+  field.value = text;
+  field.readOnly = true;
+  field.tabIndex = -1;
+  document.body.appendChild(field);
   try {
-    await navigator.clipboard.writeText(text);
-    return;
-  } catch {
-    // Запасной вариант для окружений без Clipboard API
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.className = s.clipboard;
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.body.removeChild(textarea);
+    field.focus({ preventScroll: true });
+    field.select();
+    field.setSelectionRange(0, text.length);
+    if (!document.execCommand("copy")) throw new Error("Copy failed");
+  } finally {
+    field.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) {
+      previous.focus({ preventScroll: true });
+    }
+    // Старые браузеры могут прокрутить окно при выделении даже с preventScroll.
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+    }
   }
 }
 
-// -------------------------------------------------------------
-// Общие свойства кнопки копирования
-// -------------------------------------------------------------
-
-interface BaseCopyButtonProps {
-  /** Текст, который будет скопирован в буфер обмена. */
+export type CopyButtonProps = {
   text: string;
-  /** Опциональная функция обратного вызова, вызываемая после успешного копирования. */
   onCopied?: () => void;
-  /** Определяет, отключена ли кнопка. */
   disabled?: boolean;
-}
+} & ({ variant?: "icon" } | { variant: "block"; label?: string });
 
-// -------------------------------------------------------------
-// Вариант "icon" — компактная кнопка с иконкой
-// -------------------------------------------------------------
-
-interface IconCopyButtonProps extends BaseCopyButtonProps {
-  /** Вариант отображения кнопки. По умолчанию "icon". */
-  variant?: "icon";
-}
-
-/**
- * Компонент `IconCopyButton` представляет собой компактную кнопку с иконкой для копирования текста.
- *
- * @param {IconCopyButtonProps} props - Свойства компонента.
- * @param {string} props.text - Текст для копирования.
- * @param {() => void} [props.onCopied] - Обработчик после копирования.
- * @param {boolean} [props.disabled=false] - Состояние отключения кнопки.
- */
-function IconCopyButton({
-  text,
-  onCopied,
-  disabled = false,
-}: IconCopyButtonProps) {
+export function CopyButton(props: CopyButtonProps) {
+  const { text, disabled, onCopied } = props;
+  const block = props.variant === "block";
+  const label = block ? (props.label ?? "Скопировать ключ") : "Копировать";
   const [copied, setCopied] = useState(false);
+  const pending = useRef(false);
+  const { error } = useToast();
 
-  const handleClick = async () => {
-    if (copied || disabled) return;
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), RESET_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
-    await copyToClipboard(text);
+  async function handleClick() {
+    if (pending.current || copied || disabled) return;
+    pending.current = true;
+    try {
+      await copyToClipboard(text);
+    } catch {
+      error("Не удалось скопировать", "Выделите текст и скопируйте вручную");
+      return;
+    } finally {
+      pending.current = false;
+    }
     setCopied(true);
     onCopied?.();
-    setTimeout(() => setCopied(false), RESET_DELAY_MS);
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={disabled}
-      aria-label={copied ? "Скопировано" : "Копировать в буфер обмена"}
-      title={copied ? "Скопировано!" : "Копировать"}
-      className={s.iconRoot}
-    >
-      {copied ? (
-        <Check size={14} className={s.iconCopied} />
-      ) : (
-        <Copy size={14} />
-      )}
-    </button>
-  );
-}
-
-// -------------------------------------------------------------
-// Вариант "block" — заметная кнопка на всю ширину
-// -------------------------------------------------------------
-
-interface BlockCopyButtonProps extends BaseCopyButtonProps {
-  /** Вариант отображения кнопки. Должен быть "block". */
-  variant: "block";
-  /** Текст метки кнопки. По умолчанию "Copy". */
-  label?: string;
-}
-
-/**
- * Компонент `BlockCopyButton` представляет собой заметную кнопку копирования на всю ширину.
- *
- * @param {BlockCopyButtonProps} props - Свойства компонента.
- * @param {string} props.text - Текст для копирования.
- * @param {string} [props.label="Copy"] - Текст метки кнопки.
- * @param {() => void} [props.onCopied] - Обработчик после копирования.
- * @param {boolean} [props.disabled=false] - Состояние отключения кнопки.
- */
-function BlockCopyButton({
-  text,
-  label = "Скопировать ключ",
-  onCopied,
-  disabled = false,
-}: BlockCopyButtonProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleClick = async () => {
-    if (copied || disabled) return;
-
-    await copyToClipboard(text);
-    setCopied(true);
-    onCopied?.();
-    setTimeout(() => setCopied(false), RESET_DELAY_MS);
-  };
+  }
 
   return (
     <button
@@ -139,40 +81,21 @@ function BlockCopyButton({
       onClick={handleClick}
       disabled={disabled}
       aria-label={copied ? "Скопировано" : label}
-      className={cn(s.blockRoot, copied ? s.blockCopied : s.blockDefault)}
+      title={block ? undefined : copied ? "Скопировано" : label}
+      data-copied={copied}
+      className={block ? s.blockRoot : s.iconRoot}
     >
-      {copied ? (
-        <>
-          <Check size={16} />
-          Скопировано!
-        </>
-      ) : (
-        <>
-          <Copy size={16} />
-          {label}
-        </>
-      )}
+      <span className={s.normal} aria-hidden>
+        <Copy size={block ? "var(--icon-size-inline)" : 14} />
+        {block && label}
+      </span>
+      <span className={s.success} aria-hidden>
+        <Check
+          size={block ? "var(--icon-size-inline)" : 16}
+          strokeWidth={block ? 2 : 2.5}
+        />
+        {block && "Скопировано"}
+      </span>
     </button>
   );
-}
-
-// -------------------------------------------------------------
-// Унифицированный компонент CopyButton
-// Использует дискриминированное объединение для выбора варианта.
-// -------------------------------------------------------------
-
-export type CopyButtonProps = IconCopyButtonProps | BlockCopyButtonProps;
-
-/**
- * Унифицированный компонент `CopyButton`, который отображает кнопку копирования
- * в одном из двух вариантов: "icon" (компактная иконка) или "block" (полноширинная кнопка).
- * Выбор варианта осуществляется через свойство `variant`.
- *
- * @param {CopyButtonProps} props - Свойства компонента, определяющие его тип и поведение.
- */
-export function CopyButton(props: CopyButtonProps) {
-  if (props.variant === "block") {
-    return <BlockCopyButton {...props} />;
-  }
-  return <IconCopyButton {...props} />;
 }

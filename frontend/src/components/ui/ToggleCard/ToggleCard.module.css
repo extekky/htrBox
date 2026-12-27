@@ -2,8 +2,8 @@
   composes: between from "../../../styles/patterns.module.css";
   text-align: left;
   width: 100%;
-  padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-period-block);
+  padding: var(--size-12) var(--size-14);
+  border-radius: var(--radius-panel);
 }
 .rootChecked {
   background: var(--color-surface-period);
@@ -12,28 +12,29 @@
 .rootUnchecked {
   background: var(--color-surface-card);
 }
+.text {
+  margin-right: auto;
+}
 .label {
-  font-size: var(--font-size-summary);
-  font-weight: var(--font-weight-button);
+  composes: controlText from "../../../styles/patterns.module.css";
   display: block;
 }
 .description {
-  color: var(--color-text-muted);
+  composes: caption from "../../../styles/patterns.module.css";
   display: block;
-  font-size: var(--font-size-label);
-  margin-top: 3px;
+  margin-top: var(--size-3);
 }
 .indicator {
   flex: none;
-  width: 56px;
-  border-radius: var(--radius-period-block);
-  padding: 3px;
+  width: var(--size-56);
+  border-radius: var(--radius-panel);
+  padding: var(--size-3);
 }
 .indicator:after {
   content: "";
   display: block;
-  width: 24px;
-  height: 24px;
+  width: var(--size-24);
+  height: var(--size-24);
   background: var(--color-surface-modal);
   border-radius: var(--radius-round);
   transition: transform var(--duration-base);
@@ -42,7 +43,7 @@
   background: var(--color-button-primary-bg);
 }
 .indicatorChecked:after {
-  transform: translateX(26px);
+  transform: translateX(var(--size-26));
 }
 .indicatorUnchecked {
   background: var(--color-border);

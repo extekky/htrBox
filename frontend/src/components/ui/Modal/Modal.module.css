@@ -6,55 +6,63 @@
   overflow: clip;
 }
 .screen {
-  min-height: 100svh;
+  position: fixed;
+  inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: max(var(--space-lg), env(safe-area-inset-top)) var(--space-md)
     max(var(--space-lg), env(safe-area-inset-bottom));
   background: var(--color-surface-modal);
 }
 .content {
+  --field-gap: var(--space-sm);
   composes: stack from "../../../styles/patterns.module.css";
   gap: var(--space-md);
-  animation: var(--motion-appear) 0.22s ease-in-out;
+  margin: auto;
   width: 100%;
   overflow-wrap: anywhere;
 }
+.content input:disabled,
+.content textarea:disabled {
+  color: var(--color-text-disabled);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+
 .sm {
   max-width: var(--account-form-width);
 }
 .md {
-  max-width: 440px;
+  max-width: var(--size-440);
 }
 .lg {
-  max-width: 520px;
+  max-width: var(--size-520);
 }
 .header {
   composes: between from "../../../styles/patterns.module.css";
 }
 .title {
-  font-size: var(--font-size-title);
+  font: var(--font-title);
   outline: none;
 }
 .description {
-  font-size: var(--font-size-label);
-  margin-top: var(--space-6);
-  color: var(--color-text-muted);
-}
-.closeBtn {
-  composes: icon from "../../../styles/patterns.module.css";
-  background: var(--color-surface-card);
+  composes: caption from "../../../styles/patterns.module.css";
+  margin-top: var(--space-md);
 }
 .footer {
   composes: between from "../../../styles/patterns.module.css";
   flex-wrap: wrap;
+  padding-top: var(--space-sm);
 }
-@media (max-width: 600px) {
+@media (prefers-reduced-motion: no-preference) {
   .content {
-    gap: var(--space-12);
+    animation: openModal var(--duration-base) ease-out;
   }
-  .footer {
-    padding-top: var(--space-sm);
+  @keyframes openModal {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
   }
 }

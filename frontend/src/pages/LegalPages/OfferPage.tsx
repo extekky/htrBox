@@ -1,79 +1,78 @@
 import { Link } from "wouter";
-import { Card } from "@/components/ui/Card";
+import { useHistoryState } from "wouter/use-browser-location";
 import { LegalLayout, supportTelegramUrl } from "./LegalLayout";
 import s from "./LegalPages.module.css";
 
 export function OfferPage() {
+  const state = useHistoryState();
   return (
     <LegalLayout
       title="Договор оферты"
       subtitle="Настоящий документ является предложением владельца сервиса HtrBox заключить договор на предоставление доступа к сервису."
     >
-      <Card className={s.sectionCard}>
-        <div className={s.sectionHead}>
-          <h2 className={s.sectionTitle}>1. Предмет договора</h2>
-        </div>
-        <p className={s.text}>
+      <section>
+        <h2>Предмет договора</h2>
+        <p>
           Владелец сервиса HtrBox предоставляет пользователю доступ к сервису, а
           пользователь оплачивает доступ и использует сервис на условиях
           настоящей оферты.
         </p>
-      </Card>
+      </section>
 
-      <Card className={s.sectionCard}>
-        <h2 className={s.sectionTitle}>2. Порядок оказания услуги</h2>
-        <p className={s.text}>
+      <section>
+        <h2>Порядок оказания услуги</h2>
+        <p>
           Услуга предоставляется в электронном виде. После регистрации и оплаты
           пользователь получает доступ к личной ссылке и доступным настройкам
           подключения. Физическая доставка не осуществляется.
         </p>
-      </Card>
+      </section>
 
-      <Card className={s.sectionCard}>
-        <h2 className={s.sectionTitle}>3. Стоимость и оплата</h2>
-        <p className={s.text}>
+      <section>
+        <h2>Стоимость и оплата</h2>
+        <p>
           Стоимость доступа указывается на странице оплаты или сообщается
           пользователю перед оплатой. Оплата может выполняться через платежного
           провайдера. Платежный провайдер самостоятельно обрабатывает платежные
           данные пользователя.
         </p>
-      </Card>
+      </section>
 
-      <Card className={s.sectionCard}>
-        <h2 className={s.sectionTitle}>4. Возврат и отмена платежа</h2>
-        <p className={s.text}>
+      <section>
+        <h2>Возврат и отмена платежа</h2>
+        <p>
           Условия возврата и отмены платежа указаны на странице{" "}
-          <Link className={s.inlineLink} href="/refund">
+          <Link state={state} className={s.inlineLink} href="/refund">
             условия возврата и отмены платежа
           </Link>
           .
         </p>
-      </Card>
+      </section>
 
-      <Card className={s.sectionCard}>
-        <h2 className={s.sectionTitle}>5. Обязанности пользователя</h2>
-        <p className={s.text}>
+      <section>
+        <h2>Обязанности пользователя</h2>
+        <p>
           Пользователь обязуется использовать сервис законно, не передавать
           доступ третьим лицам без согласования и не совершать действий, которые
           нарушают законодательство, права третьих лиц или стабильность работы
           сервиса.
         </p>
-      </Card>
+      </section>
 
-      <Card className={s.sectionCard}>
-        <h2 className={s.sectionTitle}>6. Персональные данные</h2>
-        <p className={s.text}>
+      <section>
+        <h2>Персональные данные</h2>
+        <p>
           Обработка персональных данных осуществляется согласно{" "}
-          <Link className={s.inlineLink} href="/privacy">
+          <Link state={state} className={s.inlineLink} href="/privacy">
             политике обработки персональных данных
           </Link>
           .
         </p>
-      </Card>
+      </section>
 
-      <Card className={s.sectionCard}>
-        <h2 className={s.sectionTitle}>7. Контакты</h2>
-        <p className={s.text}>
+      <section>
+        <h2>Контакты</h2>
+        <p>
           По вопросам исполнения оферты, оплаты, возврата и поддержки
           пользователь может связаться с владельцем через{" "}
           <a
@@ -86,7 +85,7 @@ export function OfferPage() {
           </a>
           .
         </p>
-      </Card>
+      </section>
     </LegalLayout>
   );
 }

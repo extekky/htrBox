@@ -163,14 +163,14 @@ def setup_logging(log_level: str = "INFO") -> None:
     app_namespaces = [
         "main", "database", "auth_jwt", "traffic_collector", "config",
         "routers.auth", "routers.users", "routers.servers",
-        "routers.hysteria", "routers.traffic", "routers.ws",
+        "routers.hysteria", "routers.traffic",
     ]
     for name in app_namespaces:
         logging.getLogger(name).setLevel(resolved_log_level)
 
     # Suppress noisy third-party libraries
     for name in ("uvicorn", "uvicorn.error", "fastapi", "asyncio",
-                 "urllib3", "requests", "psycopg2", "multipart"):
+                 "urllib3", "requests", "psycopg2"):
         logging.getLogger(name).setLevel(logging.WARNING)
 
     # Keep one access-log line per HTTP request

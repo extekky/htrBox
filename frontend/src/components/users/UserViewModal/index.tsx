@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { ModalActions } from "@/components/ui/ModalActions";
 import { Modal } from "@/components/ui/Modal";
 import { TrafficChart } from "@/components/traffic/TrafficChart";
 import { StatusBadge } from "@/components/users/StatusBadge";
@@ -59,7 +60,7 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
   const [savedNote, setSavedNote] = useState(user.note ?? "");
   const updateUser = useUpdateUser();
   const { success, error } = useToast();
-  const noteChanged = note.trim() !== savedNote;
+  const noteChanged = user.role !== "admin" && note.trim() !== savedNote;
 
   const Avatar = pickAvatar(user.username);
 
@@ -97,6 +98,16 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
       title="Профиль пользователя"
       size="lg"
       loading={updateUser.isPending}
+      footer={
+        noteChanged ? (
+          <ModalActions
+            onCancel={onClose}
+            onConfirm={handleSaveNote}
+            label="Сохранить заметку"
+            loading={updateUser.isPending}
+          />
+        ) : null
+      }
     >
       <div className={s.root}>
         {/* Шапка — аватар + имя + роль + сколько осталось */}
@@ -183,33 +194,29 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
           </InfoRow>
         </div>
 
-        <div className={s.noteBox}>
-          <div className={s.noteHead}>
-            <span className={s.noteLabel}>Заметка</span>
-            <span className={s.noteCounter}>
-              {note.length}/{MAX_NOTE_LENGTH}
-            </span>
-          </div>
-          <textarea
-            aria-label="Заметка"
-            value={note}
-            maxLength={MAX_NOTE_LENGTH}
-            onChange={(event) => setNote(event.target.value)}
-            className={s.noteInput}
-            rows={2}
-          />
-          <button
-            type="button"
-            onClick={handleSaveNote}
-            disabled={!noteChanged || updateUser.isPending}
-            className={s.noteSaveButton}
-          >
-            {updateUser.isPending ? "Сохранение..." : "Сохранить"}
-          </button>
-        </div>
-
         {/* График трафика — берётся из TanStack, не подгружается заново */}
         <TrafficChart username={user.username} />
+
+        {(user.role !== "admin" || note) && (
+          <div className={s.noteBox}>
+            <div className={s.noteHead}>
+              <span className={s.noteLabel}>Заметка</span>
+              <span className={s.noteCounter}>
+                {note.length}/{MAX_NOTE_LENGTH}
+              </span>
+            </div>
+            <textarea
+              readOnly={user.role === "admin"}
+              aria-label="Заметка"
+              disabled={updateUser.isPending}
+              value={note}
+              maxLength={MAX_NOTE_LENGTH}
+              onChange={(event) => setNote(event.target.value)}
+              className={s.noteInput}
+              rows={2}
+            />
+          </div>
+        )}
       </div>
     </Modal>
   );

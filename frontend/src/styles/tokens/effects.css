@@ -8,5 +8,27 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-pulse: 1.2s;
-  --tab-motion: 340ms cubic-bezier(0.3, 0.1, 0.4, 1);
+  --tab-easing: cubic-bezier(0.3, 0.1, 0.4, 1);
+  --tab-motion: 340ms var(--tab-easing);
+  --page-motion: var(--motion-enter);
+  --page-offset: var(--space-xs);
+
+  --border-width: var(--size-1);
+  --outline-width: var(--size-2);
+  --divider: var(--border-width) solid var(--color-surface-card);
+  --focus-ring: var(--outline-width) solid var(--color-focus);
+  --motion-enter: 225ms cubic-bezier(0.25, 0.55, 0.3, 1);
+  --duration-reduced: 0.01ms;
+  --duration-spin: 0.85s;
+  --duration-half-turn: 425ms;
+  --duration-quick: 140ms;
+  --duration-slide: 260ms;
+  --duration-delay: 80ms;
+  --duration-fade: 210ms;
+  --duration-feedback: 160ms;
+  --duration-arrive: 420ms;
+  --duration-plot: 220ms;
+  --duration-slow: 300ms;
+  --duration-stagger: 110ms;
+  --duration-progress: 0.25s;
 }

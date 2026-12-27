@@ -8,6 +8,12 @@ import {
   useState,
 } from "react";
 
+import {
+  getTrafficPeriod,
+  trafficPeriods,
+  type TrafficPeriod,
+} from "@/lib/trafficPeriod";
+import { VpnPlot } from "./VpnPlot";
 import { useElementSize } from "@/hooks/useElementSize";
 import {
   formatTraffic,
@@ -17,6 +23,7 @@ import {
 } from "./formatters";
 import { cn } from "@/lib/cn";
 import s from "./TrafficChart.module.css";
+import range from "./TrafficPeriod.module.css";
 import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { useTraffic, type TrafficDays } from "@/hooks/useTraffic";
@@ -31,6 +38,7 @@ import {
   smoothTraffic,
   toChartPoints,
   type ChartFrame,
+  type TrafficPoint,
 } from "@/lib/trafficModel";
 
 const DEFAULT_CHART_WIDTH = 320;
@@ -42,14 +50,20 @@ const PADDING = {
   left: 42,
 } as const;
 
-const RANGE_OPTIONS = [
-  { value: 1 as const, label: "1д" },
-  { value: 3 as const, label: "3д" },
-  { value: 7 as const, label: "7д" },
-];
+const RANGE_OPTIONS = trafficPeriods.map((value) => ({
+  value,
+  label: `${value}д`,
+}));
+
+const PERIOD_TEXT: Record<TrafficPeriod, string> = {
+  1: "сутки",
+  3: "3 дня",
+  7: "7 дней",
+};
 
 interface TrafficChartProps {
   username?: string;
+  vpn?: boolean;
 }
 
 function sanitizeUid(uid: string): string {
@@ -61,10 +75,13 @@ function getDevicePixelRatio(): number {
   return Math.max(1, Math.min(2, window.devicePixelRatio || 1));
 }
 
-export function TrafficChart({ username }: TrafficChartProps = {}) {
-  const [days, setDays] = useState<TrafficDays>(3);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
+export function TrafficChart({
+  username,
+  vpn = false,
+}: TrafficChartProps = {}) {
+  const [days, setDays] = useState<TrafficPeriod>(() =>
+    vpn ? getTrafficPeriod() : 3,
+  );
   const chartUid = sanitizeUid(useId());
   const gradientId = `traffic-chart-gradient-${chartUid}`;
   const panelId = `traffic-chart-panel-${chartUid}`;
@@ -80,6 +97,126 @@ export function TrafficChart({ username }: TrafficChartProps = {}) {
     isLoading,
     isError,
   } = useTraffic(days, username);
+
+  // useTraffic заполняет пропуски нулями даже при пустом ответе API.
+  const isEmpty = !isLoading && !isError && totalGb === 0;
+  const total = formatTraffic(totalGb, vpn);
+  return (
+    <Card className={cn(s.root, vpn && s.vpn)}>
+      <div className={s.header}>
+        <div className={s.headerBody}>
+          <p className={s.title}>{vpn ? "График" : "Трафик"}</p>
+          <p className={s.total} aria-busy={isLoading}>
+            {vpn ? (
+              <span className={s.totalValue}>
+                {isLoading || isError ? "—" : total}
+              </span>
+            ) : isLoading ? (
+              <span className={s.totalPlaceholder}>—</span>
+            ) : (
+              total
+            )}
+          </p>
+          {!vpn && isLoading && <p className={s.subtitle}>Обновляем данные</p>}
+        </div>
+
+        <div
+          className={range.tabs}
+          data-days={days}
+          role="tablist"
+          aria-label="Период графика трафика"
+        >
+          {RANGE_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              id={`traffic-tab-${chartUid}-${option.value}`}
+              role="tab"
+              aria-selected={days === option.value}
+              tabIndex={days === option.value ? 0 : -1}
+              aria-controls={panelId}
+              onKeyDown={(event) => {
+                if (
+                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                    event.key,
+                  )
+                )
+                  return;
+                event.preventDefault();
+                const index = RANGE_OPTIONS.indexOf(option);
+                const count = RANGE_OPTIONS.length;
+                const next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? count - 1
+                      : (index +
+                          (event.key === "ArrowRight" ? 1 : -1) +
+                          count) %
+                        count;
+                const button =
+                  event.currentTarget.parentElement?.querySelectorAll("button")[
+                    next
+                  ];
+                button?.focus();
+                button?.click();
+              }}
+              className={range.tabButton}
+              onClick={() => setDays(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        ref={vpn ? undefined : chartRef}
+        className={cn(s.chartSurface, isEmpty && s.empty)}
+        role="tabpanel"
+        id={panelId}
+        aria-labelledby={`traffic-tab-${chartUid}-${days}`}
+      >
+        {isLoading ? (
+          <div className={s.stateWrap}>
+            <Spinner className={s.spinner} />
+          </div>
+        ) : isError ? (
+          <div className={s.stateWrap}>
+            <p className={s.stateText}>Не удалось загрузить трафик</p>
+          </div>
+        ) : isEmpty ? (
+          <p className={s.stateText}>Нет трафика за {PERIOD_TEXT[days]}</p>
+        ) : vpn ? (
+          <VpnPlot key={days} data={rawData} days={days} />
+        ) : (
+          <LinePlot
+            rawData={rawData}
+            size={size}
+            days={days}
+            username={username}
+            gradientId={gradientId}
+          />
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function LinePlot({
+  rawData,
+  size,
+  days,
+  username,
+  gradientId,
+}: {
+  rawData: TrafficPoint[];
+  size: { width: number; height: number };
+  days: TrafficDays;
+  username?: string;
+  gradientId: string;
+}) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const pointBudget = useMemo(
     () => getPointBudget(size.width, getDevicePixelRatio()),
@@ -196,227 +333,129 @@ export function TrafficChart({ username }: TrafficChartProps = {}) {
     setHoveredIndex(null);
   }, [days, username, pointBudget]);
 
-  const hasData = chartData.length > 0;
-
   return (
-    <Card className={s.root}>
-      <div className={s.header}>
-        <div className={s.headerBody}>
-          <p className={s.title}>Трафик</p>
-          <p className={s.total}>
-            {isLoading ? (
-              <span className={s.totalPlaceholder}>—</span>
-            ) : (
-              formatTraffic(totalGb)
-            )}
-          </p>
-          {isLoading && <p className={s.subtitle}>Обновляем данные</p>}
-          {/* <p className={s.subtitle}>
-            {isLoading
-              ? "Обновляем данные"
-              : `${chartData.length} точек`}
-          </p> */}
-        </div>
-
-        <div
-          className={s.tabs}
-          role="tablist"
-          aria-label="Период графика трафика"
-        >
-          {RANGE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              id={`traffic-tab-${chartUid}-${option.value}`}
-              role="tab"
-              aria-selected={days === option.value}
-              tabIndex={days === option.value ? 0 : -1}
-              aria-controls={panelId}
-              onKeyDown={(event) => {
-                if (
-                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
-                    event.key,
-                  )
-                )
-                  return;
-                event.preventDefault();
-                const index = RANGE_OPTIONS.indexOf(option);
-                const count = RANGE_OPTIONS.length;
-                const next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? count - 1
-                      : (index +
-                          (event.key === "ArrowRight" ? 1 : -1) +
-                          count) %
-                        count;
-                const button =
-                  event.currentTarget.parentElement?.querySelectorAll("button")[
-                    next
-                  ];
-                button?.focus();
-                button?.click();
-              }}
-              className={cn(
-                s.tabButton,
-                days === option.value ? s.tabButtonActive : s.tabButtonDefault,
-              )}
-              onClick={() => setDays(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div
-        ref={chartRef}
-        className={s.chartSurface}
-        role="tabpanel"
-        id={panelId}
-        aria-labelledby={`traffic-tab-${chartUid}-${days}`}
+    <>
+      <svg
+        viewBox={`0 0 ${frame.width} ${frame.height}`}
+        className={s.chartSvg}
+        aria-label="График трафика"
+        role="img"
       >
-        {isLoading ? (
-          <div className={s.stateWrap}>
-            <Spinner className={s.spinner} />
-          </div>
-        ) : isError ? (
-          <div className={s.stateWrap}>
-            <p className={s.stateText}>Не удалось загрузить трафик</p>
-          </div>
-        ) : !hasData ? (
-          <div className={s.stateWrap}>
-            <p className={s.stateText}>За выбранный период нет данных</p>
-          </div>
-        ) : (
-          <>
-            <svg
-              viewBox={`0 0 ${frame.width} ${frame.height}`}
-              className={s.chartSvg}
-              aria-label="График трафика"
-              role="img"
-            >
-              <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="0%"
-                    stopColor="var(--color-chart)"
-                    stopOpacity={0.32}
-                  />
-                  <stop
-                    offset="70%"
-                    stopColor="var(--color-chart)"
-                    stopOpacity={0.08}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="var(--color-chart)"
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-
-              {yScale.ticks.map((tick) => {
-                const baselineY = frame.height - frame.padding.bottom;
-                const innerHeight = Math.max(
-                  1,
-                  frame.height - frame.padding.top - frame.padding.bottom,
-                );
-                const y = baselineY - (tick / yScale.domainMax) * innerHeight;
-
-                return (
-                  <g key={tick}>
-                    <line
-                      x1={frame.padding.left}
-                      y1={y}
-                      x2={frame.width - frame.padding.right}
-                      y2={y}
-                      stroke="var(--color-border)"
-                      strokeOpacity={0.45}
-                      strokeDasharray="3 3"
-                    />
-                    <text
-                      x={frame.padding.left - 8}
-                      y={y + 3}
-                      textAnchor="end"
-                      className={s.axisLabel}
-                    >
-                      {formatYTick(tick)}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {xTickPositions.map((tick) => (
-                <text
-                  key={tick.ts}
-                  x={tick.x}
-                  y={frame.height - 8}
-                  textAnchor="middle"
-                  className={s.axisLabel}
-                >
-                  {formatXTick(tick.ts, days)}
-                </text>
-              ))}
-
-              <path d={areaPath} fill={`url(#${gradientId})`} />
-
-              <path
-                d={linePath}
-                fill="none"
-                stroke="var(--color-chart)"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-                className={s.line}
-              />
-
-              {hoverPoint && (
-                <>
-                  <line
-                    x1={hoverPoint.x}
-                    y1={frame.padding.top}
-                    x2={hoverPoint.x}
-                    y2={frame.height - frame.padding.bottom}
-                    stroke="var(--color-chart)"
-                    strokeOpacity={0.35}
-                    strokeDasharray="4 4"
-                  />
-                  <circle
-                    cx={hoverPoint.x}
-                    cy={hoverPoint.y}
-                    r={4}
-                    fill="var(--color-chart)"
-                    stroke="var(--color-surface-modal)"
-                    strokeWidth={2}
-                  />
-                </>
-              )}
-            </svg>
-
-            <div
-              className={s.chartOverlay}
-              onPointerMove={handlePointerMove}
-              onPointerEnter={handlePointerMove}
-              onPointerLeave={clearHover}
-              onPointerCancel={clearHover}
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop
+              offset="0%"
+              stopColor="var(--color-chart)"
+              stopOpacity={0.32}
             />
+            <stop
+              offset="70%"
+              stopColor="var(--color-chart)"
+              stopOpacity={0.08}
+            />
+            <stop
+              offset="100%"
+              stopColor="var(--color-chart)"
+              stopOpacity={0}
+            />
+          </linearGradient>
+        </defs>
 
-            {hoverPoint && tooltipStyle && (
-              <div className={s.tooltipRoot} style={tooltipStyle}>
-                <p className={s.tooltipLabel}>
-                  {formatTooltipLabel(hoverPoint.ts, days)}
-                </p>
-                <p className={s.tooltipValue}>
-                  {formatTraffic(hoverPoint.delta_gb)}
-                </p>
-              </div>
-            )}
+        {yScale.ticks.map((tick) => {
+          const baselineY = frame.height - frame.padding.bottom;
+          const innerHeight = Math.max(
+            1,
+            frame.height - frame.padding.top - frame.padding.bottom,
+          );
+          const y = baselineY - (tick / yScale.domainMax) * innerHeight;
+
+          return (
+            <g key={tick}>
+              <line
+                x1={frame.padding.left}
+                y1={y}
+                x2={frame.width - frame.padding.right}
+                y2={y}
+                stroke="var(--color-border)"
+                strokeOpacity={0.45}
+                strokeDasharray="3 3"
+              />
+              <text
+                x={frame.padding.left - 8}
+                y={y + 3}
+                textAnchor="end"
+                className={s.axisLabel}
+              >
+                {formatYTick(tick)}
+              </text>
+            </g>
+          );
+        })}
+
+        {xTickPositions.map((tick) => (
+          <text
+            key={tick.ts}
+            x={tick.x}
+            y={frame.height - 8}
+            textAnchor="middle"
+            className={s.axisLabel}
+          >
+            {formatXTick(tick.ts, days)}
+          </text>
+        ))}
+
+        <path d={areaPath} fill={`url(#${gradientId})`} />
+
+        <path
+          d={linePath}
+          fill="none"
+          stroke="var(--color-chart)"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          className={s.line}
+        />
+
+        {hoverPoint && (
+          <>
+            <line
+              x1={hoverPoint.x}
+              y1={frame.padding.top}
+              x2={hoverPoint.x}
+              y2={frame.height - frame.padding.bottom}
+              stroke="var(--color-chart)"
+              strokeOpacity={0.35}
+              strokeDasharray="4 4"
+            />
+            <circle
+              cx={hoverPoint.x}
+              cy={hoverPoint.y}
+              r={4}
+              fill="var(--color-chart)"
+              stroke="var(--color-surface-modal)"
+              strokeWidth={2}
+            />
           </>
         )}
-      </div>
-    </Card>
+      </svg>
+
+      <div
+        className={s.chartOverlay}
+        onPointerMove={handlePointerMove}
+        onPointerEnter={handlePointerMove}
+        onPointerLeave={clearHover}
+        onPointerCancel={clearHover}
+      />
+
+      {hoverPoint && tooltipStyle && (
+        <div className={s.tooltipRoot} style={tooltipStyle}>
+          <p className={s.tooltipLabel}>
+            {formatTooltipLabel(hoverPoint.ts, days)}
+          </p>
+          <p className={s.tooltipValue}>{formatTraffic(hoverPoint.delta_gb)}</p>
+        </div>
+      )}
+    </>
   );
 }

@@ -1,18 +1,26 @@
 .root {
   min-height: 100dvh;
-  padding: var(--app-shell-padding);
+  padding: max(var(--space-md), env(safe-area-inset-top))
+    max(var(--space-sm), env(safe-area-inset-left), env(safe-area-inset-right))
+    max(var(--space-md), env(safe-area-inset-bottom));
 }
 .main {
   min-width: 0;
 }
-@media (max-width: 600px) {
+@media (prefers-reduced-motion: no-preference) {
+  .main {
+    animation: pageEnter var(--page-motion);
+  }
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--page-offset));
+    }
+  }
+}
+
+@media (min-width: 760px) {
   .root {
-    padding: var(--space-md)
-      max(
-        var(--space-sm),
-        env(safe-area-inset-left),
-        env(safe-area-inset-right)
-      )
-      max(var(--space-md), env(safe-area-inset-bottom));
+    padding: var(--space-xl) var(--space-lg);
   }
 }

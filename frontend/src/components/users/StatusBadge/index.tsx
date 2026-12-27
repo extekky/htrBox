@@ -66,9 +66,9 @@ interface AllowedBadgeProps {
 
 function AllowedBadge({ value }: AllowedBadgeProps) {
   return value ? (
-    <StatusChip className={s.allowed}>Ок</StatusChip>
+    <StatusChip className={s.allowed}>Доступ открыт</StatusChip>
   ) : (
-    <StatusChip className={s.danger}>Бан</StatusChip>
+    <StatusChip className={s.danger}>Заблокирован</StatusChip>
   );
 }
 
@@ -82,9 +82,9 @@ interface ActiveBadgeProps {
 
 function ActiveBadge({ value }: ActiveBadgeProps) {
   return value ? (
-    <StatusChip className={s.primary}>Активен</StatusChip>
+    <StatusChip className={s.primary}>С подпиской</StatusChip>
   ) : (
-    <StatusChip className={s.neutral}>Неактивен</StatusChip>
+    <StatusChip className={s.neutral}>Без подписки</StatusChip>
   );
 }
 

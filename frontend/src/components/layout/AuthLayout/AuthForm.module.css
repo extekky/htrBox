@@ -1,0 +1,10 @@
+.form {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.submitButton {
+  composes: primary from "../../../styles/patterns.module.css";
+  margin-top: var(--space-sm);
+}
+.submitIcon {
+  composes: spin from "../../../styles/patterns.module.css";
+}

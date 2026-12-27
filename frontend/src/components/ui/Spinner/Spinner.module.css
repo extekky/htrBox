@@ -2,18 +2,18 @@
   composes: spin from "../../../styles/patterns.module.css";
 }
 .sm {
-  width: 16px;
-  height: 16px;
+  width: var(--size-16);
+  height: var(--size-16);
 }
 .md {
-  width: 20px;
-  height: 20px;
+  width: var(--size-20);
+  height: var(--size-20);
 }
 .lg {
-  width: 24px;
-  height: 24px;
+  width: var(--size-24);
+  height: var(--size-24);
 }
 .xl {
-  width: 32px;
-  height: 32px;
+  width: var(--size-32);
+  height: var(--size-32);
 }

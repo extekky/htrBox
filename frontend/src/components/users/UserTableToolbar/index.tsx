@@ -1,5 +1,6 @@
-import { Search, ZapOff, ChevronDown } from "lucide-react";
+import { Ban, ChevronDown } from "lucide-react";
 
+import { ListSearch } from "@/components/dashboard/ListSearch";
 import { Spinner } from "@/components/ui/Spinner";
 import {
   DropDownMenu,
@@ -15,18 +16,14 @@ import s from "./UserTableToolbar.module.css";
 // -------------------------------------------------------------
 
 export type StatusFilter =
-  | "all"
-  | "active"
-  | "blocked"
-  | "inactive"
-  | "expiring";
+  "all" | "active" | "blocked" | "inactive" | "expiring";
 
-const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
+export const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "Все" },
   { value: "active", label: "Активные" },
   { value: "blocked", label: "Заблокированные" },
   { value: "inactive", label: "Неактивные" },
-  { value: "expiring", label: "Истекают ≤7 дней" },
+  { value: "expiring", label: "Истекают за 7 дней" },
 ];
 
 // -------------------------------------------------------------
@@ -73,19 +70,11 @@ export function UserTableToolbar({
 
   return (
     <div className={s.root}>
-      {/* Поле поиска */}
-      <div className={s.searchWrap}>
-        <Search size={16} className={s.searchIcon} />
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Поиск по имени..."
-          className={s.searchInput}
-          aria-label="Поиск пользователей"
-        />
-      </div>
-
+      <ListSearch
+        label="Поиск по имени"
+        value={search}
+        onChange={onSearchChange}
+      />
       {/* Выпадающий список фильтра по статусу */}
       <DropDownMenu>
         <DropDownMenuTrigger
@@ -119,14 +108,14 @@ export function UserTableToolbar({
             onClick={onKick}
             disabled={kickPending}
             className={s.kickButton}
-            aria-label={`Отключить ${selectedCount} выбранных пользователей`}
+            aria-label={`Заблокировать ${selectedCount} выбранных пользователей`}
           >
             {kickPending ? (
               <Spinner size="sm" className={s.kickSpinner} />
             ) : (
-              <ZapOff size={16} />
+              <Ban size={16} />
             )}
-            <span>Кикнуть {selectedCount}</span>
+            <span>Заблокировать {selectedCount}</span>
           </button>
         )}
 

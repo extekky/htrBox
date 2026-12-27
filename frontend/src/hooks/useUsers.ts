@@ -59,7 +59,14 @@ export function useMe() {
 
   return useQuery<UserSessionInfo>({
     queryKey: USER_KEYS.me,
-    queryFn: getMe,
+    queryFn: async () => {
+      const profile = await getMe();
+      const session = useAuthStore.getState();
+      if (!profile.allowed && token === session.token && session.user?.username === profile.username) {
+        session.setUser(profile);
+      }
+      return profile;
+    },
     enabled: !!token,
     // staleTime наследуется из глобального конфига
   });

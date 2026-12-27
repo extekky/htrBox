@@ -6,9 +6,9 @@ import {
   ServerCreateModal,
   ServerEditModal,
 } from "@/components/servers/ServerForm";
-import { Card } from "@/components/ui/Card";
+import { PageCard } from "@/components/layout/PageCard";
 import type { ServerAdminResponse } from "@/api/types";
-import s from "./ServersPage.module.css";
+import s from "@/styles/listPage.module.css";
 
 // -------------------------------------------------------------
 // Страница управления серверами
@@ -26,25 +26,20 @@ export function ServersPage() {
   return (
     <>
       <div className={s.root}>
-        {/* Шапка страницы */}
-        <div className={s.header}>
-          <div>
-            <h1 className={s.title}>Серверы</h1>
-          </div>
-
-          <button
-            onClick={() => setShowCreate(true)}
-            className={s.createButton}
-          >
-            <Plus size={15} />
-            Добавить сервер
-          </button>
-        </div>
-
-        {/* Карточка с таблицей серверов */}
-        <Card className={s.tableCard}>
+        <PageCard
+          title="Серверы"
+          meta={
+            <button
+              onClick={() => setShowCreate(true)}
+              className={s.createButton}
+            >
+              <Plus size={16} aria-hidden />
+              Добавить
+            </button>
+          }
+        >
           <ServerTable onEdit={setEditingServer} />
-        </Card>
+        </PageCard>
       </div>
 
       {showCreate && <ServerCreateModal onClose={() => setShowCreate(false)} />}

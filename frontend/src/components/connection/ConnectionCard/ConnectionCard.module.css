@@ -1,51 +1,132 @@
 .root {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--size-20);
+}
+.actions {
+  composes: row from "../../../styles/patterns.module.css";
   gap: var(--space-sm);
+  margin-top: var(--size-12);
 }
-.header {
-  composes: between from "../../../styles/patterns.module.css";
-  flex-wrap: wrap;
-  gap: 0;
+@container (max-width: 280px) {
+  .actions {
+    gap: var(--space-xs);
+  }
 }
-.show,
-.refreshBtn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  font-size: var(--font-size-label);
-  min-height: 40px;
-  color: var(--color-text-muted);
-}
-.show[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-.show:hover,
-.refreshBtn:hover {
+.iconButton {
+  border-radius: var(--radius-round);
+  composes: icon from "../../../styles/patterns.module.css";
+  width: var(--button-height);
+  height: var(--button-height);
+  -webkit-tap-highlight-color: transparent;
   color: var(--color-text-primary);
+  background: var(--color-surface-card);
 }
-.refreshLabel {
-  font-weight: var(--font-weight-regular);
+.iconButton:last-child {
+  margin-left: auto;
+}
+.eye,
+.eyeOff {
+  grid-area: 1 / 1;
+}
+.iconButton[aria-expanded="false"] .eyeOff,
+.iconButton[aria-expanded="true"] .eye {
+  opacity: 0;
+  transform: scale(0.7);
+}
+.iconButton:disabled {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .iconButton:enabled:hover {
+    background: var(--color-surface-cell-free);
+  }
+}
+.iconButton:enabled:active {
+  background: var(--color-surface-cell-free);
 }
 .spin {
-  composes: spin from "../../../styles/patterns.module.css";
+  animation: halfTurn var(--duration-half-turn) linear infinite;
+}
+@keyframes halfTurn {
+  to {
+    transform: rotate(180deg);
+  }
+}
+.placeholder {
+  composes: caption from "../../../styles/patterns.module.css";
+}
+.reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.reveal[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.clip {
+  min-width: 0;
+  overflow: hidden;
 }
 .urlBox {
-  padding: var(--space-12);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  margin-top: var(--size-12);
+  border-radius: var(--radius-panel);
   background: var(--color-surface-card);
-  border-radius: var(--radius-cell);
+}
+.urlBox:has(.urlCode:focus-visible) {
+  outline: var(--outline-width) solid var(--color-text-muted);
+  outline-offset: calc(-1 * var(--size-2));
 }
 .urlCode {
-  display: block;
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: var(--size-14);
   font-size: var(--font-size-label);
-  overflow-wrap: anywhere;
-  user-select: all;
+  white-space: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-disabled) transparent;
+  -webkit-tap-highlight-color: transparent;
+  user-select: text;
+  outline: none;
 }
-.statePlaceholder,
-.stateLoading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-secondary);
+.urlCode[inert] {
+  pointer-events: none;
+  user-select: none;
+  animation: keyOut var(--tab-motion) both;
+}
+.urlCode[inert] + .urlCode {
+  animation: keyIn var(--tab-motion) both;
+}
+@keyframes keyOut {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@keyframes keyIn {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eye,
+  .eyeOff {
+    transition:
+      opacity var(--duration-quick) ease,
+      transform var(--duration-base) var(--tab-easing);
+  }
+  .iconButton {
+    transition: background-color var(--duration-quick) ease;
+  }
+  .reveal {
+    transition:
+      grid-template-rows var(--tab-motion),
+      visibility var(--tab-motion);
+  }
 }

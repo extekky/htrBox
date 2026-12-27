@@ -1,18 +1,18 @@
 .dots {
   display: grid;
-  grid-template-columns: repeat(7, 10px);
-  gap: var(--space-6);
+  grid-template-columns: repeat(7, var(--size-10));
+  gap: var(--size-6);
   place-items: center;
   width: max-content;
-  height: 10px;
+  height: var(--size-10);
   margin-inline: auto;
   color: var(--color-focus);
   pointer-events: none;
 }
 
 .dots > span {
-  width: 6px;
-  height: 6px;
+  width: var(--size-6);
+  height: var(--size-6);
   border-radius: var(--radius-round);
   --dot-base: var(--color-border);
   background: var(--dot-base);
@@ -23,15 +23,15 @@
 }
 
 .dots > span:nth-child(4) {
-  width: 10px;
-  height: 10px;
+  width: var(--size-10);
+  height: var(--size-10);
   background: currentColor;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .dots[data-mode="loading"] > span:nth-child(4) {
-    width: 6px;
-    height: 6px;
+    width: var(--size-6);
+    height: var(--size-6);
   }
 
   .dots[data-mode="loading"] > span {
@@ -45,9 +45,9 @@
   /* Линейная ось времени кривой даёт 1 − (1 − t)³ по оси движения. */
   .dots[data-mode="intro"] > span {
     animation:
-      dot-arrive 420ms cubic-bezier(0.333333, 1, 0.666667, 1) var(--delay)
+      dot-arrive var(--duration-arrive) cubic-bezier(0.333333, 1, 0.666667, 1) var(--delay)
         backwards,
-      dot-appear 210ms linear var(--delay) backwards;
+      dot-appear var(--duration-fade) linear var(--delay) backwards;
   }
 
   @keyframes dot-arrive {

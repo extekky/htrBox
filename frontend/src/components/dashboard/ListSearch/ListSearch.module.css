@@ -1,0 +1,19 @@
+.root {
+  position: relative;
+  flex: 1 1 var(--size-190);
+  min-width: 0;
+}
+.root svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: var(--size-14);
+  color: var(--color-text-muted);
+}
+.root input {
+  border-radius: var(--radius-pill);
+  width: 100%;
+  height: var(--button-height);
+  background: var(--color-surface-modal);
+  padding: 0 var(--size-14) 0 var(--size-40);
+}

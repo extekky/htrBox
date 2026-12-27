@@ -53,8 +53,7 @@ from utils import (
     verify_password,
 )
 from auth_jwt import (
-    UserTokenData, 
-    get_current_user, 
+    require_session,
     require_user, 
     require_admin, 
     revoke_all_user_tokens
@@ -190,11 +189,11 @@ def register_user(body: RegisterUserRequest):
             RT_ME_WIN
         )]
 )
-def get_me(user_row=Depends(require_user)):
+def get_me(user_row: UserRow = Depends(require_session)):
     """
     Return the current user's profile data.
-    Available to any authenticated, active user (both admin and user roles).
-    require_user already fetched the DB row — we return it directly.
+    Available to authenticated users, including blocked accounts.
+    require_session already fetched the DB row — we return it directly.
     """
 
     return UserSessionInfo(
@@ -462,26 +461,20 @@ def set_role(
 )
 def regenerate_hy(
     username: str,
-    current_user: UserTokenData = Depends(get_current_user),
+    caller_row: UserRow = Depends(require_user),
 ):
     """
     Generate a new random hyPassword for the user's Hysteria connection.
     Admins can regenerate any user's password; regular users only their own.
     """
     with get_db() as conn:
-        with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
-            cur.execute("SELECT role, active FROM users WHERE username = %s", (current_user.username,))
-            caller_row = cur.fetchone()
-        if not caller_row:
-            raise HTTPException(401, "User no longer exists")
-
         caller_is_active  = bool(caller_row["active"])
         if not caller_is_active:
             raise HTTPException(403, "Inactive users cannot regenerate hysteria password")
         
         caller_is_admin = caller_row["role"] == "admin"
 
-        if not caller_is_admin and current_user.username != username:
+        if not caller_is_admin and caller_row["username"] != username:
             raise HTTPException(403, "Cannot regenerate another user's password")
 
         with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
@@ -495,7 +488,7 @@ def regenerate_hy(
             cur.execute('UPDATE users SET "hyPassword" = %s WHERE username = %s', (hy_password, username))
         conn.commit()
 
-    logger.info("hyPassword regenerated for user %r by %r", username, current_user.username)
+    logger.info("hyPassword regenerated for user %r by %r", username, caller_row["username"])
 
     return RegenerateHyResponse(
         username   = username, 
@@ -518,7 +511,7 @@ def regenerate_hy(
 def change_password(
     username: str,
     body: ChangePasswordRequest,
-    current_user: UserTokenData = Depends(get_current_user),
+    caller_row: UserRow = Depends(require_user),
 ):
     """
     Change the user's account password.
@@ -530,15 +523,9 @@ def change_password(
     On password change all existing refresh tokens for that user are revoked.
     """
     with get_db() as conn:
-        with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
-            cur.execute("SELECT role FROM users WHERE username = %s", (current_user.username,))
-            caller_row = cur.fetchone()
-        if not caller_row:
-            raise HTTPException(401, "User no longer exists")
-
         caller_is_admin = caller_row["role"] == "admin"
 
-        if not caller_is_admin and current_user.username != username:
+        if not caller_is_admin and caller_row["username"] != username:
             raise HTTPException(403, "Cannot change another user's password")
 
         with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
@@ -572,7 +559,7 @@ def change_password(
 
     logger.info(
         "Password changed for user %r by %r (apply_hy=%s)",
-        username, current_user.username, body.apply_hy,
+        username, caller_row["username"], body.apply_hy,
     )
 
     return ChangePasswordResponse(

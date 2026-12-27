@@ -1,6 +1,6 @@
 .restoreRoot {
-  composes: center from "../../styles/patterns.module.css";
   min-height: 100svh;
+  composes: center from "../../styles/patterns.module.css";
 }
 .restoreInner {
   composes: center from "../../styles/patterns.module.css";
@@ -11,19 +11,5 @@
   composes: spin from "../../styles/patterns.module.css";
 }
 .restoreText {
-  font-size: var(--font-size-secondary);
-}
-.form {
-  composes: stack from "../../styles/patterns.module.css";
-  gap: var(--space-md);
-  --field-height: var(--auth-input-height);
-}
-.submitButton {
-  composes: primary from "../../styles/patterns.module.css";
-  min-height: var(--auth-input-height);
-  border-radius: var(--radius-cell);
-  margin-top: var(--space-sm);
-}
-.submitIcon {
-  composes: spin from "../../styles/patterns.module.css";
+  composes: caption from "../../styles/patterns.module.css";
 }

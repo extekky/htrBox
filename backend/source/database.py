@@ -291,8 +291,10 @@ def _create_payment_tables(conn: psycopg2.extensions.connection) -> None:
 
         cur.execute("""
             INSERT INTO plans (code, name, amount_minor, period_days, renewal_window_days)
-            VALUES ('basic_monthly', 'Базовый (месяц)', 20000, 30, 7)
-            ON CONFLICT (code) DO NOTHING
+            VALUES ('basic_monthly', 'Базовый (месяц)', 22000, 30, 7)
+            ON CONFLICT (code) DO UPDATE
+            SET amount_minor = EXCLUDED.amount_minor, updated_at = NOW()
+            WHERE plans.amount_minor = 20000 AND plans.period_days = 30
         """)
 
         cur.execute("""

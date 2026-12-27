@@ -4,18 +4,18 @@
 }
 .inner {
   composes: stack from "../../styles/patterns.module.css";
-  max-width: 420px;
+  max-width: var(--size-420);
   text-align: center;
 }
 .title {
   margin-bottom: var(--space-sm);
 }
 .subtitle {
-  color: var(--color-text-muted);
+  composes: caption from "../../styles/patterns.module.css";
 }
 .card {
   composes: stack from "../../styles/patterns.module.css";
-  padding: var(--pad);
+  padding: var(--space-md);
   align-items: center;
 }
 .iconWrap,
@@ -30,13 +30,11 @@
   max-width: 32ch;
 }
 .code {
-  font-size: var(--font-size-display);
+  font: var(--font-display);
   letter-spacing: var(--tracking-tight);
-  font-weight: var(--font-weight-title);
 }
 .description {
-  font-size: var(--font-size-secondary);
-  color: var(--color-text-muted);
+  composes: caption from "../../styles/patterns.module.css";
 }
 .backButton {
   composes: primary from "../../styles/patterns.module.css";

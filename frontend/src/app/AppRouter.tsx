@@ -7,6 +7,7 @@ import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
 import { UsersPage } from "@/pages/UsersPage";
 import { ServersPage } from "@/pages/ServersPage";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { DocumentsPage, HelpPage } from "@/pages/HelpPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { ManualPage } from "@/pages/ManualPage";
 import { ChekavoPage } from "@/pages/ChekavoPage";
@@ -35,7 +36,7 @@ function AdminRoute({ component: Component }: RouteGuardProps) {
   const user = useAuthStore((s) => s.user);
 
   if (!token || !user) return <Redirect to="/login" />;
-  if (user.role !== "admin") return <Redirect to="/profile" />;
+  if (!user.allowed || user.role !== "admin") return <Redirect to="/profile" />;
 
   return <Component />;
 }
@@ -63,7 +64,7 @@ function UserOnlyRoute({ component: Component }: RouteGuardProps) {
   const user = useAuthStore((s) => s.user);
 
   if (!token || !user) return <Redirect to="/login" />;
-  if (user.role === "admin") return <Redirect to="/admin" />;
+  if (user.allowed && user.role === "admin") return <Redirect to="/admin" />;
 
   return <Component />;
 }
@@ -80,7 +81,7 @@ function PublicOnlyRoute({ component: Component }: RouteGuardProps) {
   const user = useAuthStore((s) => s.user);
 
   if (token && user) {
-    const redirectTo = user.role === "admin" ? "/admin" : "/profile";
+    const redirectTo = user.allowed && user.role === "admin" ? "/admin" : "/profile";
     return <Redirect to={redirectTo} />;
   }
 
@@ -104,6 +105,7 @@ export function AppRouter() {
         <PublicOnlyRoute component={RegisterPage} />
       </Route>
 
+      <Route path="/documents" component={DocumentsPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/service" component={ServicePage} />
       <Route path="/refund" component={RefundPage} />
@@ -124,8 +126,11 @@ export function AppRouter() {
       <Route path="/profile">
         <UserOnlyRoute component={ProfilePage} />
       </Route>
+      <Route path="/help">
+        <UserOnlyRoute component={HelpPage} />
+      </Route>
       <Route path="/settings">
-        <PrivateRoute component={SettingsPage} />
+        {user && !user.allowed ? <Redirect to="/profile" /> : <PrivateRoute component={SettingsPage} />}
       </Route>
       <Route path="/about">
         <PrivateRoute component={AboutPage} />
@@ -140,7 +145,7 @@ export function AppRouter() {
       {/* -- Корень: редирект по статусу авторизации и роли -- */}
       <Route path="/">
         {user ? (
-          user.role === "admin" ? (
+          user.allowed && user.role === "admin" ? (
             <Redirect to="/admin" />
           ) : (
             <Redirect to="/profile" />

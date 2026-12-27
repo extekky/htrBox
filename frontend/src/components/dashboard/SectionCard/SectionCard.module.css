@@ -1,33 +1,21 @@
 .root {
-  padding: var(--space-md);
+  composes: section from "../../layout/PageMenu/PageMenu.module.css";
+  min-width: 0;
+  padding-bottom: var(--space-md);
 }
 .header {
-  composes: between from "../../../styles/patterns.module.css";
-  flex-wrap: wrap;
-  padding: 0 0 var(--space-md);
-}
-.headLeft {
   composes: row from "../../../styles/patterns.module.css";
+  margin-bottom: var(--size-12);
+  gap: var(--space-sm);
 }
-.title {
-  font-size: var(--font-size-summary);
-  font-weight: var(--font-weight-title);
+.root .header h2 {
+  margin: 0;
 }
-.body {
-  background: var(--color-surface-modal);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-period-block);
-}
-.row {
-  composes: between from "../../../styles/patterns.module.css";
-  padding: var(--space-12) 0;
-  font-size: var(--font-size-secondary);
-}
-.row + .row {
-  border-top: 1px solid var(--color-surface-card);
+.count {
+  composes: caption from "../../../styles/patterns.module.css";
+  white-space: nowrap;
 }
 .empty {
-  composes: hint from "../../../styles/patterns.module.css";
-  text-align: center;
-  padding: var(--space-lg) 0;
+  composes: caption from "../../../styles/patterns.module.css";
+  padding-block: var(--space-sm);
 }

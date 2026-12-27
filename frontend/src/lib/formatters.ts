@@ -305,3 +305,8 @@ export function formatTimeComponents({
   if (h > 0) return `${h} ч ${String(m).padStart(2, "0")} мин`;
   return `${m} мин`;
 }
+
+export function expiresSoon(iso: string | null): boolean {
+  const days = daysUntil(iso);
+  return days !== null && days <= 7 && (msUntil(iso) ?? 0) > 0;
+}

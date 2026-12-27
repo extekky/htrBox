@@ -1,60 +1,31 @@
+import type { ReactNode } from "react";
 import s from "./SectionCard.module.css";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-
-// -------------------------------------------------------------
-// Интерфейсы
-// -------------------------------------------------------------
 
 interface SectionCardProps {
   title: string;
-  badge?: React.ReactNode;
-  action?: React.ReactNode;
-  children: React.ReactNode;
+  count?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
 }
 
-// -------------------------------------------------------------
-// Компоненты секций
-// -------------------------------------------------------------
-
-/**
- * Основной контейнер для секций в админ-панели.
- * Включает заголовок с опциональным бейджем и действием, а также область контента.
- */
 export function SectionCard({
   title,
-  badge,
+  count,
   action,
   children,
 }: SectionCardProps) {
   return (
-    <Card className={s.root}>
-      {/* Шапка секции */}
-      <CardHeader className={s.header}>
-        <div className={s.headLeft}>
-          <span className={s.title}>{title}</span>
-          {badge}
-        </div>
+    <section className={s.root}>
+      <header className={s.header}>
+        <h2>{title}</h2>
+        {count != null && <span className={s.count}>{count}</span>}
         {action}
-      </CardHeader>
-
-      {/* Контент секции с разделителями между дочерними элементами */}
-      <CardContent className={s.body}>{children}</CardContent>
-    </Card>
+      </header>
+      {children}
+    </section>
   );
 }
 
-/**
- * Строка внутри SectionCard.
- * Используется для отображения отдельных элементов списка с эффектом наведения.
- */
-export function SectionRow({ children }: { children: React.ReactNode }) {
-  return <div className={s.row}>{children}</div>;
-}
-
-/**
- * Заглушка для пустой секции.
- * Отображает центрированный текст при отсутствии данных.
- */
 export function SectionEmpty({ label }: { label: string }) {
-  return <div className={s.empty}>{label}</div>;
+  return <p className={s.empty}>{label}</p>;
 }

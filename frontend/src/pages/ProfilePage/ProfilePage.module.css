@@ -18,57 +18,80 @@
   font-weight: var(--font-weight-title);
 }
 .stateHint {
-  composes: hint from "../../styles/patterns.module.css";
+  composes: caption from "../../styles/patterns.module.css";
 }
 
 .workspace {
-  composes: workspace from "../../styles/patterns.module.css";
+  --panel-gap: var(--space-sm);
+  --avatar-size: var(--size-40);
 }
-.center {
-  composes: central from "../../styles/patterns.module.css";
+.identity {
+  composes: row from "../../styles/patterns.module.css";
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--size-12) var(--panel-padding);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-modal);
 }
-.servers {
-  composes: side from "../../styles/patterns.module.css";
+.identity h1 {
+  flex: 1;
+  min-width: min-content;
+  max-width: calc(100% - var(--avatar-size) - var(--space-sm));
+  overflow-wrap: anywhere;
+}
+.badges {
+  justify-content: flex-end;
+}
+.workspace .status {
+  min-height: var(--size-30);
+  padding-inline: var(--size-12);
+  gap: var(--size-6);
+}
+.status::before {
+  content: "";
+  width: var(--size-7);
+  height: var(--size-7);
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+.badges button {
+  width: var(--size-34);
+  height: var(--size-34);
   background: var(--color-surface-card);
-  border-radius: var(--radius-card);
-  padding: var(--space-md);
+  color: var(--color-planned-text);
 }
-.summary,
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--panel-gap);
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--panel-gap);
+}
+.connectionCard {
+  container-type: inline-size;
+  min-width: 0;
+}
+.statCard,
 .connectionCard,
 .paymentCard {
   padding: var(--panel-padding);
-  border-radius: var(--radius-period-block);
+  border-radius: var(--radius-panel);
   background: var(--color-surface-modal);
 }
-.connectionCard {
-  padding-block: var(--space-12) var(--space-20);
-}
-.expiry {
-  composes: between from "../../styles/patterns.module.css";
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-14);
-  margin-top: var(--space-md);
-  flex-wrap: wrap;
-  font-size: var(--font-size-label);
-  color: var(--color-text-muted);
-}
-.expiry span:last-child {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-button);
-}
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
+.connectionCard > h2 {
+  margin-bottom: var(--size-12);
 }
 .statCard {
   composes: stack from "../../styles/patterns.module.css";
-  gap: var(--space-6);
-  background: var(--color-surface-modal);
+  gap: var(--size-6);
 }
-.statLabel {
-  font-size: var(--font-size-summary);
-  font-weight: var(--font-weight-title);
+.statLabel,
+.connectionCard h2 {
+  font: var(--font-section);
+  letter-spacing: var(--tracking-normal);
 }
 .statBody {
   flex: 1;
@@ -82,29 +105,20 @@
 }
 .statValue,
 .subValue {
-  font-weight: var(--font-weight-title);
-  font-size: var(--font-size-title);
+  font: var(--font-metric);
   font-variant-numeric: var(--font-numbers);
   letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
-.statUnit,
-.subUnit {
-  font-size: var(--font-size-secondary);
-  letter-spacing: var(--tracking-normal);
-  font-weight: var(--font-weight-regular);
-}
 .statUnit {
+  composes: caption from "../../styles/patterns.module.css";
   margin-left: var(--space-xs);
 }
 .statSecondaryRow {
   margin: var(--space-xs) 0;
 }
-.statSub,
-.subValueSub {
-  font-size: var(--font-size-label);
-  color: var(--color-text-muted);
+.statSub {
+  composes: caption from "../../styles/patterns.module.css";
 }
 .subValueToneDefault {
   color: var(--color-text-primary);
@@ -117,78 +131,28 @@
 }
 
 .paymentCard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-12);
-  align-items: center;
-}
-.paymentMain {
-  composes: row from "../../styles/patterns.module.css";
-}
-.paymentLogo {
-  flex: none;
-}
-.paymentLogoImg {
-  width: 26px;
-  height: 26px;
-}
-.paymentText {
-  min-width: 0;
+  composes: stack from "../../styles/patterns.module.css";
+  gap: var(--size-12);
   overflow-wrap: anywhere;
 }
-.paymentTitle {
-  font-weight: var(--font-weight-title);
+.paymentMain {
+  composes: between from "../../styles/patterns.module.css";
 }
-.paymentHint,
-.paymentOrder,
-.paymentNotice {
-  font-size: var(--font-size-label);
-  color: var(--color-text-muted);
-  margin-top: var(--space-xs);
+.paymentMain .statValue {
+  margin-top: var(--size-6);
 }
-.paymentNotice {
-  grid-column: 1/-1;
-  margin: 0;
+.paymentLogoImg {
+  width: var(--size-32);
+  height: var(--size-40);
+  flex: none;
 }
-.paymentAction {
+.paymentButton {
+  border-radius: var(--radius-pill);
   composes: accent from "../../styles/patterns.module.css";
+  margin-top: auto;
 }
 .paymentActionIcon {
   composes: spin from "../../styles/patterns.module.css";
-}
-.serverSection {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-10);
-}
-.serverHeader {
-  composes: between from "../../styles/patterns.module.css";
-  margin: var(--space-xs) var(--space-sm) var(--space-6);
-}
-.serverLabel {
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-title);
-}
-.serverCount {
-  composes: hint from "../../styles/patterns.module.css";
-}
-.emptyState {
-  composes: center from "../../styles/patterns.module.css";
-  text-align: center;
-  flex-direction: column;
-  padding: var(--space-md);
-}
-.emptyIcon {
-  composes: icon from "../../styles/patterns.module.css";
-}
-.emptyText {
-  max-width: 260px;
-}
-.emptyTitle {
-  font-weight: var(--font-weight-title);
-}
-.emptyHint {
-  composes: hint from "../../styles/patterns.module.css";
 }
 .statusModalBody {
   composes: stack from "../../styles/patterns.module.css";
@@ -199,35 +163,36 @@
 .statusModalText {
   line-height: var(--leading-prose);
 }
-@media (max-width: 1099px) {
-  .servers {
-    grid-row: 1;
-    padding: 0;
-  }
-  .serverHeader {
-    display: none;
-  }
-}
-@media (max-width: 440px) {
-  .statsGrid {
-    gap: var(--space-md);
-  }
-  .paymentLogo {
-    display: none;
-  }
-  .paymentAction {
-    padding-inline: var(--space-10);
-    font-size: var(--font-size-secondary);
-  }
-  .paymentTitle {
-    font-size: var(--font-size-secondary);
-  }
-}
 @media (max-width: 360px) {
+  .connectionCard,
+  .statCard {
+    padding-inline: var(--size-12);
+  }
   .subValueWrap svg {
     display: none;
   }
-  .paymentCard {
-    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 880px) {
+  .workspace:has(.connectionCard) {
+    --page-width: var(--workspace-width);
+    --panel-gap: var(--size-12);
+  }
+  .dashboard:has(.connectionCard) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: max-content max-content 1fr;
+    align-items: start;
+  }
+  .dashboard > * {
+    grid-column: 1 / -1;
+  }
+  .dashboard .identity,
+  .dashboard .summary,
+  .dashboard .paymentCard {
+    grid-column: 1;
+  }
+  .dashboard .connectionCard {
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
 }

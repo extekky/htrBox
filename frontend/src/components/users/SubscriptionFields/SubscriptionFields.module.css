@@ -1,0 +1,15 @@
+.root,
+.toggles,
+.period {
+  composes: stack from "../../../styles/patterns.module.css";
+}
+.toggles,
+.period {
+  gap: var(--space-sm);
+}
+.action {
+  composes: accent from "../../../styles/patterns.module.css";
+}
+.hint {
+  composes: hint from "../../../styles/patterns.module.css";
+}

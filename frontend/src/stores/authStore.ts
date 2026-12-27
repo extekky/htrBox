@@ -99,6 +99,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 export const selectToken = (s: AuthState) => s.token;
 export const selectUser = (s: AuthState) => s.user;
 export const selectRole = (s: AuthState) => s.user?.role ?? null;
-export const selectIsAdmin = (s: AuthState) => s.user?.role === "admin";
+export const selectIsAdmin = (s: AuthState) => !!s.user?.allowed && s.user.role === "admin";
 export const selectIsAuthenticated = (s: AuthState) =>
   s.token !== null && s.user !== null;

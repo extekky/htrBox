@@ -3,6 +3,7 @@
 }
 .tabButton {
   composes: tab from "../../../styles/patterns.module.css";
+  padding: var(--size-6) var(--size-2);
 }
 .tabButtonActive {
   composes: selected from "../../../styles/patterns.module.css";
@@ -10,35 +11,9 @@
 .tabButtonDefault {
   composes: idle from "../../../styles/patterns.module.css";
 }
-.subscriptionQuick {
-  composes: stack from "../../../styles/patterns.module.css";
-  gap: var(--space-sm);
-}
-.subscriptionActions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
-}
-.subscriptionButton {
-  composes: accent from "../../../styles/patterns.module.css";
-  font-size: var(--font-size-secondary);
-  padding-inline: var(--space-xs);
-}
-.subscriptionHint {
-  composes: hint from "../../../styles/patterns.module.css";
-}
 .divider {
-  height: 1px;
+  height: var(--size-1);
   background: var(--color-surface-cell-free);
-}
-@media (max-width: 480px) {
-  .tabButton {
-    font-size: var(--font-size-label);
-    padding: var(--space-6) var(--space-2);
-  }
-  .tabButton svg {
-    display: none;
-  }
 }
 @media (max-width: 375px) {
   .tabs {
@@ -49,11 +24,10 @@
 .root {
   composes: stack from "../../../styles/patterns.module.css";
 }
-.closeButton {
-  composes: button from "../../../styles/patterns.module.css";
-  margin-left: auto;
-}
 .summary {
+  padding: var(--space-md);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-card);
   composes: between from "../../../styles/patterns.module.css";
   flex-wrap: wrap;
 }
@@ -61,7 +35,7 @@
   min-width: 0;
 }
 .summaryName {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 .summaryRole {
   composes: hint from "../../../styles/patterns.module.css";
@@ -75,9 +49,9 @@
   font-variant-numeric: var(--font-numbers);
 }
 .summaryTrafficTrack {
-  height: 5px;
+  height: var(--size-5);
   border-radius: var(--radius-small);
-  background: var(--color-surface-cell-free);
+  background: var(--color-surface-modal);
   overflow: hidden;
 }
 .summaryTrafficFill {
@@ -95,22 +69,18 @@
 .mainForm {
   composes: stack from "../../../styles/patterns.module.css";
 }
-.mainToggles {
-  composes: stack from "../../../styles/patterns.module.css";
-  gap: var(--space-sm);
-}
 .accessRoot,
 .trafficRoot {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--size-12);
   grid-template-columns: minmax(0, 1fr);
 }
 .accessRoleCard,
 .accessHyCard,
 .trafficResetCard {
   background: var(--color-surface-card);
-  border-radius: var(--radius-period-block);
-  padding: var(--space-14);
+  border-radius: var(--radius-panel);
+  padding: var(--size-14);
 }
 .accessRoleCard,
 .accessHyTop,
@@ -118,7 +88,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-10);
+  gap: var(--size-10);
   flex-wrap: wrap;
 }
 .accessRoleHead,
@@ -126,14 +96,14 @@
 .trafficResetHead {
   display: flex;
   align-items: center;
-  gap: var(--space-10);
-  flex: 1 1 190px;
+  gap: var(--size-10);
+  flex: 1 1 var(--size-190);
 }
 .accessRoleIconWrap,
 .accessHyIconWrap,
 .trafficResetIconWrap {
-  width: 36px;
-  height: 36px;
+  width: var(--size-36);
+  height: var(--size-36);
   flex: none;
   display: grid;
   place-items: center;
@@ -151,31 +121,28 @@
 .accessRoleTitle,
 .accessHyTitle,
 .trafficResetTitle {
-  font-size: var(--font-size-secondary);
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 .accessRoleHint,
 .accessHyHint,
 .trafficResetHint {
-  font-size: var(--font-size-label);
+  font: var(--font-caption);
   color: var(--color-text-muted);
   margin-top: var(--space-xs);
 }
 .accessRoleButton {
   composes: accent from "../../../styles/patterns.module.css";
-  font-size: var(--font-size-secondary);
 }
 .accessHyButton {
   composes: accent from "../../../styles/patterns.module.css";
-  font-size: var(--font-size-secondary);
 }
 .accessHyCard {
   composes: stack from "../../../styles/patterns.module.css";
 }
 .accessNewPassWrap {
   composes: row from "../../../styles/patterns.module.css";
-  padding: var(--space-10);
-  border-radius: var(--radius-cell);
+  padding: var(--size-10);
+  border-radius: var(--radius-control);
   background: var(--color-surface-modal);
 }
 .accessNewPassCode {
@@ -184,14 +151,8 @@
 }
 .accessNewPassHint {
   composes: row from "../../../styles/patterns.module.css";
-  font-size: var(--font-size-label);
+  font: var(--font-caption);
   color: var(--color-warning);
-}
-.accessCopyButton {
-  composes: icon from "../../../styles/patterns.module.css";
-}
-.accessCopyDoneIcon {
-  color: var(--color-success);
 }
 .trafficResetIconWrap {
   color: var(--color-error);
@@ -204,10 +165,8 @@
 .spinner {
   composes: spin from "../../../styles/patterns.module.css";
 }
-@media (max-width: 420px) {
-  .accessRoleButton,
-  .accessHyButton,
-  .trafficResetButton {
-    width: 100%;
-  }
+.accessRoleButton,
+.accessHyButton,
+.trafficResetButton {
+  width: 100%;
 }

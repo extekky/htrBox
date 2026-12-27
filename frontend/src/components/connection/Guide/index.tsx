@@ -1,238 +1,185 @@
-import { type ReactNode, useState } from "react";
-import { CheckCircle2, Copy, Download, Plus } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ClipboardPaste,
+  Globe,
+  Plus,
+} from "lucide-react";
+import {
+  DropDownMenu,
+  DropDownMenuContent,
+  DropDownMenuItem,
+  DropDownMenuTrigger,
+} from "@/components/ui/DropDownMenu";
+import { Link } from "wouter";
 import { PLATFORMS, type Platform } from "./platforms";
-import { ActivationCallout, HelpSection } from "./Support";
-import { Panel, PanelDivider, PanelList } from "./Panel";
+import { Steps, Step } from "./Panel";
+import { Support } from "./Support";
 import s from "./Guide.module.css";
 
-function Badge({ children }: { children: ReactNode }) {
-  return <span className={s.badge}>{children}</span>;
+const preference = "htrbox.guide.platform";
+
+function initialPlatform() {
+  try {
+    const saved = sessionStorage.getItem(preference);
+    const match = PLATFORMS.find((item) => item.id === saved);
+    if (match) return match;
+  } catch {
+    // Без доступа к хранилищу используем систему устройства.
+  }
+  const ua = navigator.userAgent;
+  const id = /Android/i.test(ua)
+    ? "android"
+    : /iPhone|iPad|iPod/i.test(ua) ||
+        (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+      ? "ios"
+      : /Windows/i.test(ua)
+        ? "windows"
+        : /Linux/i.test(ua)
+          ? "linux"
+          : "macos";
+  return PLATFORMS.find((item) => item.id === id) ?? PLATFORMS[0];
 }
-
-// ---------------------------------------------------------------
-// Шаг
-// ---------------------------------------------------------------
-
-function Step({
-  number,
-  icon,
-  title,
-  hint,
-  last = false,
-  children,
-}: {
-  number: number;
-  icon: ReactNode;
-  title: string;
-  hint?: string;
-  last?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className={s.stepRoot}>
-      <div className={s.stepAside}>
-        <div className={s.stepNumber}>{number}</div>
-        {!last && <div className={s.stepLine} />}
-      </div>
-
-      <div className={last ? s.stepBodyLast : s.stepBody}>
-        <div className={s.stepTitleRow}>
-          <span className={s.stepIconWrap}>{icon}</span>
-          <h3 className={s.stepTitle}>{title}</h3>
-        </div>
-        {hint ? <p className={s.stepHint}>{hint}</p> : null}
-        <div className={s.stepContent}>{children}</div>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------
-// Выбор платформы
-// ---------------------------------------------------------------
-
-function PlatformButton({
-  platform,
-  isSelected,
-  onClick,
-}: {
-  platform: Platform;
-  isSelected: boolean;
-  onClick: () => void;
-}) {
-  const Icon = platform.Icon;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        s.platformBtn,
-        isSelected ? s.platformBtnSelected : s.platformBtnDefault,
-      )}
-    >
-      <Icon size={19} />
-      <span className={s.platformBtnLabel}>{platform.name}</span>
-    </button>
-  );
-}
-
-// ---------------------------------------------------------------
-// Карточка клиента (приложения)
-// ---------------------------------------------------------------
-
-function ClientCard({ platform }: { platform: Platform }) {
-  return (
-    <div className={s.clientCard}>
-      <div className={s.clientHeader}>
-        <span className={s.clientIcon}>
-          {platform.clientIcon ?? platform.clientName.charAt(0)}
-        </span>
-        <p className={s.clientName}>{platform.clientName}</p>
-        <a
-          href={platform.downloadUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={s.primaryActionButton}
-        >
-          Скачать · {platform.downloadLabel}
-        </a>
-      </div>
-
-      {platform.clientNote ? (
-        <p className={s.clientNote}>{platform.clientNote}</p>
-      ) : null}
-
-      {platform.clientLink ? (
-        <a
-          href={platform.clientLink.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={s.clientLink}
-        >
-          {platform.clientLink.label}
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------
-// Основной компонент
-// ---------------------------------------------------------------
 
 export function Guide() {
-  const [selectedId, setSelectedId] = useState<Platform["id"] | null>(null);
-  const platform = PLATFORMS.find((p) => p.id === selectedId) ?? null;
+  const [platform, setPlatform] = useState(initialPlatform);
+
+  function choose(item: Platform) {
+    setPlatform(item);
+    try {
+      sessionStorage.setItem(preference, item.id);
+    } catch {
+      // Выбор остаётся доступен до ухода со страницы.
+    }
+  }
 
   return (
-    <div className={s.root}>
-      <div className={s.header}>
-        <h2 className={s.guideTitle}>Подключение за 4 шага</h2>
-      </div>
-
-      <ActivationCallout />
-
-      <div className={s.stepsWrap}>
-        <Step
-          number={1}
-          icon={<Download size={16} />}
-          title="Скачайте приложение"
-          // hint="Нажмите на свою систему — покажем, что установить."
+    <>
+      <header className={s.devices}>
+        <h1>Ваше устройство</h1>
+        <div
+          className={s.platforms}
+          role="group"
+          aria-label="Выберите устройство"
         >
-          <div className={s.platformGrid3}>
-            {PLATFORMS.slice(0, 3).map((p) => (
-              <PlatformButton
-                key={p.id}
-                platform={p}
-                isSelected={selectedId === p.id}
-                onClick={() =>
-                  setSelectedId((prev) => (prev === p.id ? null : p.id))
-                }
-              />
+          {PLATFORMS.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              aria-pressed={platform.id === item.id}
+              onClick={() => choose(item)}
+            >
+              <span aria-hidden>
+                <item.Icon size={18} />
+              </span>
+              {item.name}
+            </button>
+          ))}
+        </div>
+        <DropDownMenu>
+          <DropDownMenuTrigger
+            className={s.device}
+            aria-label={`Устройство: ${platform.name}`}
+          >
+            <span aria-hidden>
+              <platform.Icon size={18} />
+            </span>
+            {platform.name}
+            <ChevronDown size={16} aria-hidden />
+          </DropDownMenuTrigger>
+          <DropDownMenuContent align="end" aria-label="Выберите устройство">
+            {PLATFORMS.map((item) => (
+              <DropDownMenuItem
+                key={item.id}
+                onSelect={() => choose(item)}
+                aria-current={platform.id === item.id}
+              >
+                <span aria-hidden>
+                  <item.Icon size={18} />
+                </span>
+                {item.name}
+                {platform.id === item.id && (
+                  <Check size={16} className={s.check} aria-hidden />
+                )}
+              </DropDownMenuItem>
             ))}
-          </div>
-          <div className={s.platformGrid2}>
-            {PLATFORMS.slice(3).map((p) => (
-              <PlatformButton
-                key={p.id}
-                platform={p}
-                isSelected={selectedId === p.id}
-                onClick={() =>
-                  setSelectedId((prev) => (prev === p.id ? null : p.id))
-                }
-              />
-            ))}
-          </div>
-          {platform ? <ClientCard platform={platform} /> : null}
+          </DropDownMenuContent>
+        </DropDownMenu>
+      </header>
+
+      <Steps key={platform.id}>
+        <Step title={`Установите ${platform.clientName}`}>
+          <p>
+            {platform.clientNote}{" "}
+            {platform.clientLink && (
+              <a
+                className={s.link}
+                href={platform.clientLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {platform.clientLink.label}
+                <ArrowUpRight size={14} aria-hidden />
+              </a>
+            )}
+          </p>
+          <a
+            className={s.download}
+            href={platform.downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className={s.logo} aria-hidden>
+              {platform.clientIcon}
+            </span>
+            {platform.downloadLabel}
+            <ArrowUpRight size={16} aria-hidden />
+          </a>
         </Step>
-
-        {platform ? (
-          <>
-            <Step
-              number={2}
-              icon={<Copy size={16} />}
-              title="Скопируйте ключ подключения"
-              hint="Ключ — персональная ссылка на сервер. Он в вашем личном кабинете."
-            >
-              <Panel>
-                <p className={s.panelText}>
-                  Выберите сервер и нажмите <Badge>Скопировать ключ</Badge>
-                </p>
-                <PanelDivider />
-                <PanelList
-                  items={[
-                    "Не редактируйте ключ вручную — в нём зашифрованы ваши данные.",
-                    "Если сменили сервер, скопируйте ключ заново — старый перестанет работать.",
-                  ]}
-                />
-              </Panel>
-            </Step>
-
-            <Step
-              number={3}
-              icon={<Plus size={16} />}
-              title="Добавьте ключ в приложении"
-            >
-              <Panel>
-                <p className={s.panelText}>
-                  Откройте{" "}
-                  <span className={s.stepKey}>{platform.clientName}</span> и
-                  выберите <Badge>{platform.importAction}</Badge>
-                </p>
-                <PanelDivider />
-                <p className={s.panelText}>
-                  Профиль появится в списке автоматически. Если не видно —
-                  разверните список профилей.
-                </p>
-              </Panel>
-            </Step>
-
-            <Step
-              number={4}
-              icon={<CheckCircle2 size={16} />}
-              title="Включите VPN и проверьте соединение"
-              last
-            >
-              <Panel>
-                <p className={s.panelText}>{platform.connectAction}</p>
-                <PanelDivider />
-                <PanelList
-                  items={[
-                    "Убедитесь, что статус подключения активен.",
-                    "Откройте любой сайт или видео — если всё загружается, VPN работает.",
-                  ]}
-                />
-              </Panel>
-            </Step>
-
-            <HelpSection />
-          </>
-        ) : null}
-      </div>
-    </div>
+        <Step title="Скопируйте ключ в профиле">
+          <p>
+            В разделе «Подключение» выберите сервер и нажмите «Скопировать
+            ключ». Затем вернитесь к инструкции. Если ключа нет, проверьте
+            статус подписки.
+          </p>
+          <Link className={s.profile} href="/profile">
+            Открыть профиль <ArrowRight size={16} aria-hidden />
+          </Link>
+        </Step>
+        <Step title="Добавьте ключ в Happ">
+          <p>
+            Откройте Happ на этом устройстве. Нажмите «+» и выберите импорт из
+            буфера обмена. Если появится запрос на вставку, разрешите её.
+          </p>
+          <div className={s.path}>
+            <span aria-hidden>
+              <Plus size={18} />
+            </span>
+            <ArrowRight size={16} aria-hidden />
+            <span>
+              <ClipboardPaste size={17} aria-hidden />
+              {platform.importAction}
+            </span>
+          </div>
+        </Step>
+        <Step title="Проверьте подключение">
+          <p>
+            {platform.connectAction} Если профиль не появился, скопируйте ключ
+            ещё раз и повторите импорт.
+          </p>
+          <div className={s.verify}>
+            <Globe size={18} aria-hidden />
+            <p>
+              Когда Happ покажет, что соединение установлено, откройте любой
+              сайт в браузере.
+            </p>
+          </div>
+        </Step>
+      </Steps>
+      <Support />
+    </>
   );
 }
-
-export default Guide;

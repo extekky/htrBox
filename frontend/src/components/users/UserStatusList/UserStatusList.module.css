@@ -4,6 +4,6 @@
   flex-wrap: wrap;
 }
 .icon {
-  width: 15px;
-  height: 15px;
+  width: var(--size-15);
+  height: var(--size-15);
 }

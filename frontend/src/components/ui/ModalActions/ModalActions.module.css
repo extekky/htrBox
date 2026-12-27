@@ -3,10 +3,14 @@
 .submit {
   display: grid;
   place-items: center;
-  width: var(--round-button-size);
-  height: var(--round-button-size);
+  flex-shrink: 0;
+  width: var(--size-52);
+  height: var(--size-52);
   border-radius: var(--radius-round);
   background: var(--color-surface-card);
+}
+.submit:only-child {
+  margin-left: auto;
 }
 .submit {
   background: var(--color-button-primary-bg);

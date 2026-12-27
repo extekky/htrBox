@@ -6,20 +6,20 @@
   gap: var(--space-xs);
 }
 .title {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 .hint {
   composes: hint from "../../../styles/patterns.module.css";
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--size-180), 100%), 1fr));
   gap: var(--space-sm);
 }
 .optionBase {
   composes: row from "../../../styles/patterns.module.css";
-  padding: var(--space-12);
-  border-radius: var(--radius-field);
+  padding: var(--size-12);
+  border-radius: var(--radius-control);
   text-align: left;
 }
 .optionDefault {
@@ -29,17 +29,16 @@
   background: var(--color-surface-cell-free);
 }
 .optionSelected {
-  box-shadow: inset 0 0 0 1px currentColor;
+  box-shadow: inset 0 0 0 var(--border-width) currentColor;
 }
 .optionIcon {
-  width: 18px;
-  height: 18px;
+  width: var(--size-18);
+  height: var(--size-18);
 }
 .optionLabel {
-  font-weight: var(--font-weight-title);
-  font-size: var(--font-size-secondary);
+  composes: controlText from "../../../styles/patterns.module.css";
 }
 .optionMeta {
-  font-size: var(--font-size-label);
-  margin-top: 3px;
+  composes: caption from "../../../styles/patterns.module.css";
+  margin-top: var(--size-3);
 }

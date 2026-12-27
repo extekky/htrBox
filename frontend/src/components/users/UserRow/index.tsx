@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/stores/authStore";
 import { Pencil, Trash2 } from "lucide-react";
 
 import { CheckBox } from "@/components/ui/CheckBox";
@@ -52,6 +53,9 @@ export function UserRow({
   onEdit,
   onDelete,
 }: UserRowProps) {
+  const ownAccount = useAuthStore(
+    (state) => state.user?.username === user.username,
+  );
   const Avatar = pickAvatar(user.username);
   const usedGb = toGB(user.usedTraffic);
   const trafficPercentage = Math.min(
@@ -66,7 +70,7 @@ export function UserRow({
       onClick={() => onView(user)}
     >
       {/* Колонка с чекбоксом выбора */}
-      <td className={s.tdCheck} onClick={(e) => e.stopPropagation()}>
+      <td onClick={(e) => e.stopPropagation()}>
         <CheckBox
           checked={selected}
           onCheckedChange={() => onToggleSelect(user.username)}
@@ -99,8 +103,11 @@ export function UserRow({
       {/* Бейджи статуса */}
       <td className={s.tdStatus}>
         <div className={s.statusWrap}>
-          <StatusBadge type="allowed" value={user.allowed} />
-          <StatusBadge type="active" value={user.active} />
+          {!user.allowed ? (
+            <StatusBadge type="allowed" value={false} />
+          ) : (
+            <StatusBadge type="active" value={user.active} />
+          )}
           <UserStatusList user={user} className={s.statusListInline} />
         </div>
       </td>
@@ -142,6 +149,7 @@ export function UserRow({
 
           <button
             type="button"
+            disabled={ownAccount}
             onClick={() => onDelete(user.username)}
             className={cn(s.actionBtn, s.actionDelete)}
             aria-label={`Удалить пользователя ${user.username}`}

@@ -1,49 +1,17 @@
 import { useState } from "react";
+import { ListSearch } from "@/components/dashboard/ListSearch";
+import list from "@/styles/listPage.module.css";
 import { Server } from "lucide-react";
 import { ServerRow } from "@/components/servers/ServerRow";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useServersAdmin, useDeleteServer } from "@/hooks/useServers";
 import { useToast } from "@/hooks/useToast";
-import { cn } from "@/lib/cn";
 import type { ServerAdminResponse } from "@/api/types";
 import s from "./ServerTable.module.css";
 
 // -------------------------------------------------------------
 // Вспомогательные компоненты
 // -------------------------------------------------------------
-
-function Th({
-  children,
-  className,
-}: {
-  children?: React.ReactNode;
-  className?: string;
-}) {
-  return <th className={cn(s.th, className)}>{children}</th>;
-}
-
-function SkeletonRow() {
-  return (
-    <tr className={s.skeletonRow}>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonServerWrap}>
-          <div className={s.skeletonServerIcon} />
-          <div className={s.skeletonServerText} />
-        </div>
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonAddr} />
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonUpdated} />
-      </td>
-      <td className={s.skeletonTd}>
-        <div className={s.skeletonActive} />
-      </td>
-      <td className={s.skeletonTd} />
-    </tr>
-  );
-}
 
 function EmptyState({ filtered }: { filtered: boolean }) {
   return (
@@ -85,32 +53,30 @@ interface ServerTableProps {
 /**
  * Таблица управления VPN-серверами.
  *
- * - Всегда отображает заголовки колонок (в том числе при пустом списке).
  * - Показывает скелетон во время загрузки.
  * - Позволяет редактировать и удалять серверы.
  * - Включает диалог подтверждения для удаления.
  */
 export function ServerTable({ onEdit }: ServerTableProps) {
-  const { data: servers = [], isLoading } = useServersAdmin();
+  const { data: servers = [], isLoading, isError, refetch } = useServersAdmin();
   const { mutate: deleteServer, isPending: deletePending } = useDeleteServer();
   const { success, error } = useToast();
 
   const [deleteTarget, setDeleteTarget] = useState<ServerAdminResponse | null>(
     null,
   );
-  const search: string = ""; // поиск пока не реализован
-
-  const filteredServers = servers.filter(
-    (server) =>
-      search === "" ||
-      server.label?.toLowerCase().includes(search.toLowerCase()) ||
-      server.city?.toLowerCase().includes(search.toLowerCase()) ||
-      server.country?.toLowerCase().includes(search.toLowerCase()) ||
-      server.ip?.includes(search) ||
-      server.domain?.includes(search),
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const filteredServers = servers.filter((server) =>
+    [
+      server.label,
+      server.city,
+      server.country,
+      server.ip,
+      server.domain,
+      server.protocol,
+    ].some((value) => value?.toLowerCase().includes(query)),
   );
-
-  const isFiltered = search !== "" && filteredServers.length < servers.length;
 
   function handleDeleteConfirm() {
     if (!deleteTarget) return;
@@ -128,10 +94,14 @@ export function ServerTable({ onEdit }: ServerTableProps) {
 
   function renderBody() {
     if (isLoading) {
-      return Array.from({ length: 3 }).map((_, i) => <SkeletonRow key={i} />);
+      return Array.from({ length: 3 }).map((_, i) => (
+        <tr className={s.skeletonRow} key={i} aria-hidden="true">
+          <td />
+        </tr>
+      ));
     }
     if (filteredServers.length === 0) {
-      return <EmptyState filtered={isFiltered} />;
+      return <EmptyState filtered={Boolean(query)} />;
     }
     return filteredServers.map((server) => (
       <ServerRow
@@ -143,21 +113,34 @@ export function ServerTable({ onEdit }: ServerTableProps) {
     ));
   }
 
+  if (isError && !servers.length) {
+    return (
+      <div className={list.error} role="alert">
+        Не удалось загрузить серверы
+        <button className={list.retry} onClick={() => void refetch()}>
+          Повторить
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className={s.root}>
-      {/* Таблица — всегда рендерится, включая заголовки */}
+      <div className={list.toolbar}>
+        <ListSearch
+          label="Поиск серверов"
+          value={search}
+          onChange={setSearch}
+        />
+        <span className={list.counter}>
+          {query
+            ? `${filteredServers.length} из ${servers.length}`
+            : `Всего: ${servers.length}`}
+        </span>
+      </div>
       <div className={s.tableWrap}>
         <table className={s.table}>
-          <thead className={s.thead}>
-            <tr>
-              <Th>Сервер</Th>
-              <Th>Адрес</Th>
-              <Th>Обновлён</Th>
-              <Th className={s.thCenter}>Активен</Th>
-              <Th className={s.thActions}>Действия</Th>
-            </tr>
-          </thead>
-          <tbody className={s.tbody}>{renderBody()}</tbody>
+          <tbody>{renderBody()}</tbody>
         </table>
       </div>
 

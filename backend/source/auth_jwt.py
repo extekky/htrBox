@@ -27,7 +27,8 @@ Public API:
 
 FastAPI dependencies (use with Depends()):
   get_current_user() -> UserTokenData  - validates JWT, no DB hit, raises 401
-  require_user()     -> UserRow        - DB check: exists, allowed, active
+  require_session()  -> UserRow        - live account status, including blocked users
+  require_user()     -> UserRow        - require_session + allowed
   require_admin()    -> UserRow        - require_user + role == 'admin'
   optional_user()    -> UserTokenData | None - does not raise if token missing
 """
@@ -239,16 +240,13 @@ def get_current_user(
     return UserTokenData(username=username)
 
 
-def require_user(
+def require_session(
     current_user: UserTokenData = Depends(get_current_user),
 ) -> UserRow:
     """
     FastAPI dependency — extends get_current_user with a live DB check.
 
-    Verifies the user:
-      - still exists in DB
-      - is not banned (allowed = 1)
-      - subscription has not expired (expires_at is None or in the future)
+    Only for session status. Use require_user or require_admin for actions.
 
     If expires_at is in the past, sets active=False in the DB.
 
@@ -267,7 +265,7 @@ def require_user(
     if not row:
         raise HTTPException(401, "User no longer exists")
     if not row["allowed"]:
-        raise HTTPException(403, "Account is banned")
+        return cast(UserRow, row)
 
     # Check subscription expiry. If expires_at is set and in the past,
     # mark active=False in the DB so VPN connections are blocked.
@@ -287,6 +285,12 @@ def require_user(
             row["active"] = False
 
     return cast(UserRow, row)
+
+
+def require_user(user_row: UserRow = Depends(require_session)) -> UserRow:
+    if not user_row["allowed"]:
+        raise HTTPException(403, "Account is banned")
+    return user_row
 
 
 def require_admin(

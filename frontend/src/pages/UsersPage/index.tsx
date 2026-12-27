@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { UserPlus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { UserTable } from "@/components/users/UserTable";
 import { UserCreateModal } from "@/components/users/UserCreateModal";
 import { UserEditModal } from "@/components/users/UserEditModal";
-import { Card } from "@/components/ui/Card";
-import type { UserResponse } from "@/api/types";
-import s from "./UsersPage.module.css";
+import { PageCard } from "@/components/layout/PageCard";
+import { useUsers } from "@/hooks/useUsers";
+import s from "@/styles/listPage.module.css";
 
 // -------------------------------------------------------------
 // Страница управления пользователями
@@ -21,30 +21,27 @@ import s from "./UsersPage.module.css";
  */
 export function UsersPage() {
   const [showCreate, setShowCreate] = useState(false);
-  const [editingUser, setEditingUser] = useState<UserResponse | null>(null);
+  const [editingName, setEditingName] = useState<string | null>(null);
+  const { data: users } = useUsers();
+  const editingUser = users?.find((user) => user.username === editingName);
 
   return (
     <>
       <div className={s.root}>
-        {/* Шапка страницы */}
-        <div className={s.header}>
-          <div>
-            <h1 className={s.title}>Пользователи</h1>
-          </div>
-
-          <button
-            onClick={() => setShowCreate(true)}
-            className={s.createButton}
-          >
-            <UserPlus size={15} />
-            Добавить
-          </button>
-        </div>
-
-        {/* Карточка с таблицей пользователей */}
-        <Card className={s.tableCard}>
-          <UserTable onEdit={setEditingUser} />
-        </Card>
+        <PageCard
+          title="Люди"
+          meta={
+            <button
+              onClick={() => setShowCreate(true)}
+              className={s.createButton}
+            >
+              <Plus size={16} aria-hidden />
+              Добавить
+            </button>
+          }
+        >
+          <UserTable onEdit={(user) => setEditingName(user.username)} />
+        </PageCard>
       </div>
 
       {/* Модальные окна */}
@@ -52,8 +49,9 @@ export function UsersPage() {
 
       {editingUser && (
         <UserEditModal
+          key={editingUser.role}
           user={editingUser}
-          onClose={() => setEditingUser(null)}
+          onClose={() => setEditingName(null)}
         />
       )}
     </>

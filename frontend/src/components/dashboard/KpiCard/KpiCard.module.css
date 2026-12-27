@@ -1,42 +1,29 @@
 .root {
-  composes: between from "../../../styles/patterns.module.css";
-  background: transparent;
+  composes: stack from "../../../styles/patterns.module.css";
+  padding: var(--panel-padding);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-modal);
+  gap: var(--size-6);
+  overflow-wrap: anywhere;
 }
-.header {
-  composes: row from "../../../styles/patterns.module.css";
-  flex-direction: row-reverse;
-  gap: var(--space-sm);
+.root:hover {
+  background: var(--color-surface-period);
 }
 .label {
-  font-size: var(--font-size-summary);
-}
-.iconWrap {
-  color: var(--color-text-muted);
+  font: var(--font-section);
+  margin-bottom: auto;
 }
 .value {
-  font-size: var(--font-size-summary);
-  font-weight: var(--font-weight-title);
+  font: var(--font-metric);
+  letter-spacing: var(--tracking-tight);
   font-variant-numeric: var(--font-numbers);
 }
-.sub {
-  composes: hint from "../../../styles/patterns.module.css";
+.hint {
+  composes: caption from "../../../styles/patterns.module.css";
+  margin-bottom: var(--space-xs);
 }
-.blue .iconWrap,
-.purple .iconWrap {
-  color: var(--color-planned-text);
-}
-.green .iconWrap,
-.default .iconWrap {
-  color: var(--color-text-muted);
-}
-.red .iconWrap {
-  color: var(--color-error);
-}
-.amber .iconWrap {
-  color: var(--color-weekend-dot);
-}
-.data {
-  composes: row from "../../../styles/patterns.module.css";
-  flex-direction: row-reverse;
-  flex-wrap: wrap;
+
+.unit {
+  composes: caption from "../../../styles/patterns.module.css";
+  margin-left: var(--space-sm);
 }

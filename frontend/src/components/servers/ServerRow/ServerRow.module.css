@@ -1,16 +1,15 @@
 .root {
   background: var(--color-surface-modal);
-}
-.root + .root {
-  border-top: 1px solid var(--color-surface-card);
-}
-.tdCell,
-.tdActions {
-  padding: var(--space-12);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--size-10);
+  align-items: center;
+  border-radius: var(--radius-panel);
+  padding: var(--size-14);
 }
 .actionsWrap {
   composes: row from "../../../styles/patterns.module.css";
-  gap: var(--space-2);
+  gap: var(--size-6);
   justify-content: flex-end;
 }
 .actionEdit:hover {
@@ -33,7 +32,7 @@
   color: var(--color-planned-text);
 }
 .locationTitle {
-  font-weight: var(--font-weight-title);
+  composes: controlText from "../../../styles/patterns.module.css";
 }
 .locationMeta {
   composes: hint from "../../../styles/patterns.module.css";
@@ -41,56 +40,58 @@
 .hostWrap {
   composes: row from "../../../styles/patterns.module.css";
 }
-.hostIcon {
-  color: var(--color-text-muted);
-}
 .hostCode {
   overflow-wrap: anywhere;
   font-size: var(--font-size-label);
 }
 .updatedAt {
   composes: hint from "../../../styles/patterns.module.css";
-  white-space: nowrap;
+  white-space: normal;
   font-variant-numeric: var(--font-numbers);
 }
 .tdCenter {
   text-align: center;
-  padding: var(--space-12);
+  grid-area: 1/2;
 }
 .cellInlineCenter {
   composes: center from "../../../styles/patterns.module.css";
+  justify-content: end;
 }
 .actionButton {
   composes: icon from "../../../styles/patterns.module.css";
+  background: var(--color-surface-card);
 }
-@media (max-width: 899px) {
+.root td {
+  padding: 0;
+  min-width: 0;
+}
+.tdCell:nth-child(2) {
+  grid-column: span 2;
+}
+.locationWrap > div:last-child {
+  min-width: 0;
+}
+.hostWrap {
+  flex-wrap: wrap;
+}
+.hostCode {
+  min-width: 0;
+}
+.protocol {
+  composes: caption from "../../../styles/patterns.module.css";
+  overflow-wrap: anywhere;
+}
+@media (min-width: 880px) {
   .root {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-10);
-    align-items: center;
-    border-radius: var(--radius-panel);
-    padding: var(--space-14);
+    grid-template-columns:
+      minmax(0, 1.1fr) minmax(0, 1fr) var(--size-150) var(--size-56)
+      var(--size-108);
+    gap: var(--space-md);
+    padding: var(--size-12) var(--space-md);
+    border-radius: var(--size-20);
   }
-  .root td {
-    padding: 0;
-  }
-  .tdCenter {
-    grid-area: 1/2;
-  }
-  .cellInlineCenter {
-    justify-content: end;
-  }
+  .tdCenter,
   .tdCell:nth-child(2) {
-    grid-column: span 2;
-  }
-  .updatedAt {
-    white-space: normal;
-  }
-  .actionButton {
-    background: var(--color-surface-card);
-  }
-  .actionsWrap {
-    gap: var(--space-6);
+    grid-area: auto;
   }
 }

@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { ModalCancel } from "@/components/ui/ModalActions";
 import { cn } from "@/lib/cn";
 import s from "./Modal.module.css";
 
@@ -20,7 +20,6 @@ interface ModalProps {
   size?: "sm" | "md" | "lg";
   footer?: ReactNode;
   children?: ReactNode;
-  className?: string;
   loading?: boolean;
   confirm?: boolean;
 }
@@ -40,7 +39,6 @@ function Screen({
   size = "md",
   footer,
   children,
-  className,
   loading,
   confirm,
 }: Omit<ModalProps, "open">) {
@@ -145,7 +143,7 @@ function Screen({
           else onClose();
         }}
       >
-        <div className={cn(s.content, s[size], className)}>
+        <div className={cn(s.content, s[size])}>
           <header className={s.header}>
             <div>
               <h2 id={id} ref={heading} tabIndex={-1} className={s.title}>
@@ -157,20 +155,11 @@ function Screen({
                 </p>
               )}
             </div>
-            {!footer && !confirm && (
-              <button
-                type="button"
-                className={s.closeBtn}
-                aria-label="Закрыть"
-                disabled={loading}
-                onClick={onClose}
-              >
-                <X size={18} />
-              </button>
-            )}
           </header>
           {children}
-          {footer && <footer className={s.footer}>{footer}</footer>}
+          <footer className={s.footer}>
+            {footer || <ModalCancel loading={loading} onCancel={onClose} />}
+          </footer>
         </div>
       </div>
     </ParentScreen.Provider>,

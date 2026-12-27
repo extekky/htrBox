@@ -1,48 +1,28 @@
-import { cn } from "@/lib/cn";
+import { Link } from "wouter";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import s from "./KpiCard.module.css";
-import { Card } from "@/components/ui/Card";
-
-// -------------------------------------------------------------
-// Интерфейсы
-// -------------------------------------------------------------
 
 interface KpiProps {
   label: string;
-  value: number | string;
-  sub?: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  accent?: "blue" | "green" | "red" | "amber" | "purple" | "default";
+  value: number | null;
+  hint: string;
+  total: number;
+  href: string;
 }
 
-// -------------------------------------------------------------
-// Компонент карточки KPI
-// -------------------------------------------------------------
-
-/**
- * Отображает ключевой показатель эффективности (KPI) с иконкой и опциональной подписью.
- * Поддерживает различные цветовые акценты через пропс accent.
- */
-export function KpiCard({
-  label,
-  value,
-  sub,
-  icon: Icon,
-  accent = "default",
-}: KpiProps) {
+export function KpiCard({ label, value, total, href, hint }: KpiProps) {
   return (
-    <Card className={cn(s.root, s[accent])}>
-      <div className={s.header}>
-        <span className={s.label}>{label}</span>
-        <div className={s.iconWrap}>
-          <Icon size={15} />
-        </div>
-      </div>
-
-      <div className={s.data}>
-        <p className={s.value}>{value}</p>
-        {/* Дополнительная информация под основным значением */}
-        {sub && <p className={s.sub}>{sub}</p>}
-      </div>
-    </Card>
+    <Link href={href} className={s.root}>
+      <span className={s.label}>{label}</span>
+      <span className={s.value}>
+        {value ?? "—"}
+        {value !== null && <span className={s.unit}>из {total}</span>}
+      </span>
+      <span className={s.hint}>{value === null ? "Нет данных" : hint}</span>
+      <ProgressBar
+        value={total ? ((value ?? 0) / total) * 100 : 0}
+        variant="share"
+      />
+    </Link>
   );
 }

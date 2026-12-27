@@ -66,7 +66,7 @@ export function useRestore(): { restoring: boolean } {
         queryClient.setQueryData(USER_KEYS.me, user);
 
         // Если пользователь не админ — инициализируем ключи серверов
-        if (user.role !== "admin" && user.active) {
+        if (user.allowed && user.role !== "admin" && user.active) {
           await initServerData(user.username);
           if (cancelled) return;
         }
@@ -75,7 +75,7 @@ export function useRestore(): { restoring: boolean } {
         setAuth(tokenResponse.access_token, user);
 
         // Перенаправляем пользователя в соответствующий раздел
-        navigate(user.role === "admin" ? "/admin" : "/profile");
+        navigate(user.allowed && user.role === "admin" ? "/admin" : "/profile");
       } catch {
         // При любой ошибке (например, 401 Unauthorized) просто прекращаем восстановление
         if (!cancelled) setRestoring(false);

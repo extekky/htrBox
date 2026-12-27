@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { MessageCircleQuestionMark } from "lucide-react";
+import { SUPPORT_TELEGRAM_URL } from "@/lib/constants";
 import { WeekDots } from "@/components/layout/WeekDots";
 import s from "./AuthLayout.module.css";
 
@@ -23,28 +23,27 @@ export function AuthLayout({
           </h1>
         </header>
         {children}
-        <div className={s.footer}>
-          {registration ? "Уже есть аккаунт? " : "Нет аккаунта? "}
-          <Link href={registration ? "/login" : "/register"} className={s.link}>
-            {registration ? "Войти" : "Зарегистрироваться"}
-          </Link>
-        </div>
-        <a
-          className={s.support}
-          href="https://t.me/stdoq"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <MessageCircleQuestionMark size={16} />
-          Написать в поддержку
-        </a>
+        <footer className={s.footer}>
+          <p>
+            {registration ? "Уже есть аккаунт? " : "Нет аккаунта? "}
+            <Link
+              href={registration ? "/login" : "/register"}
+              className={s.link}
+            >
+              {registration ? "Войти" : "Зарегистрироваться"}
+            </Link>
+          </p>
+          <nav className={s.links} aria-label="Поддержка и информация">
+            <a href={SUPPORT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+              Поддержка
+            </a>
+            <span aria-hidden="true">·</span>
+            <Link href="/service" state={{ registration, fromAuth: true }}>
+              Об услуге
+            </Link>
+          </nav>
+        </footer>
       </div>
-      <nav className={s.legal} aria-label="Документы">
-        <Link href="/service">Услуга</Link>
-        <Link href="/refund">Возврат</Link>
-        <Link href="/offer">Оферта</Link>
-        <Link href="/privacy">Данные</Link>
-      </nav>
     </main>
   );
 }

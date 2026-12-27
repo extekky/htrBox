@@ -1,8 +1,8 @@
 .viewport {
   position: fixed;
   z-index: 100;
-  inset: max(12px, env(safe-area-inset-top)) 12px auto auto;
-  width: min(360px, 100% - 24px);
+  inset: max(var(--size-12), env(safe-area-inset-top)) var(--size-12) auto auto;
+  width: min(var(--size-360), 100% - var(--size-24));
   display: grid;
   gap: var(--space-sm);
   outline: none;
@@ -12,14 +12,45 @@
   overflow: hidden;
   background: var(--color-surface-modal);
   box-shadow: var(--shadow-toast);
-  border-radius: var(--radius-badge);
-  padding: var(--space-14) var(--space-12) var(--space-14) 18px;
+  border-radius: var(--size-20);
+  padding: var(--size-14) var(--size-12) var(--size-14) var(--size-18);
 }
-.animate[data-state="open"] {
-  animation: var(--motion-appear) 0.18s;
+.root[data-state="open"] {
+  animation: enter var(--duration-base) ease-out;
 }
-.animate[data-state="closed"] {
-  animation: var(--motion-appear) 0.18s reverse;
+.root[data-state="closed"] {
+  pointer-events: none;
+  animation: exit var(--duration-fast) ease-in forwards;
+}
+.root[data-swipe="move"] {
+  transform: translateX(var(--radix-toast-swipe-move-x));
+}
+.root[data-swipe="cancel"] {
+  transition: transform var(--duration-base) ease-out;
+}
+.root[data-swipe="end"] {
+  animation-name: swipeOut;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-sm)));
+  }
+}
+@keyframes exit {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-sm)));
+  }
+}
+@keyframes swipeOut {
+  from {
+    transform: translateX(var(--radix-toast-swipe-end-x));
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + var(--size-12)));
+  }
 }
 .header {
   composes: between from "../../../styles/patterns.module.css";
@@ -38,7 +69,7 @@
   composes: icon from "../../../styles/patterns.module.css";
 }
 .closeIcon {
-  width: 18px;
+  width: var(--size-18);
 }
 .variantDefault {
   color: var(--color-text-primary);
@@ -52,9 +83,17 @@
 .progress {
   position: absolute;
   inset: auto 0 0;
-  height: 3px;
+  height: var(--size-3);
   transform-origin: left;
-  animation: shrink var(--toast-duration) linear forwards;
+  animation: shrink linear forwards;
+}
+.root[data-paused="true"] .progress {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    display: none;
+  }
 }
 .progressDefault {
   background: var(--color-button-primary-bg);
@@ -68,5 +107,13 @@
 @keyframes shrink {
   to {
     transform: scaleX(0);
+  }
+}
+
+/* На узких экранах сохраняем доступ к вкладкам. В редакторе оставляем свободным нижний ряд действий. */
+@media (max-width: 1150px) {
+  body:not(:has(:global(#root[inert]))) .admin {
+    top: auto;
+    bottom: max(var(--size-12), env(safe-area-inset-bottom));
   }
 }

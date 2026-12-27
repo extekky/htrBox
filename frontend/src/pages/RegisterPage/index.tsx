@@ -13,7 +13,7 @@ import { queryClient } from "@/app/queryClient";
 import { registerSchema, type RegisterFormValues } from "@/lib/validators";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { FormInput } from "@/components/ui/FormInput";
-import s from "./RegisterPage.module.css";
+import s from "@/components/layout/AuthLayout/AuthForm.module.css";
 
 export function RegisterPage() {
   // navigate(path) — программный переход на другую страницу
@@ -58,7 +58,7 @@ export function RegisterPage() {
       navigate(authResult.user.role === "admin" ? "/admin" : "/profile");
 
       // 5. Уведомление о необходимости активации, если аккаунт ещё не активен
-      if (!authResult.user.active) {
+      if (authResult.user.allowed && !authResult.user.active) {
         setTimeout(() => {
           toastSuccess(
             "Аккаунт создан",

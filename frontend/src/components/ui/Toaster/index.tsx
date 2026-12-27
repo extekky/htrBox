@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { DEFAULT_TOAST_DURATION } from "@/lib/constants";
 import { useToastStore } from "@/stores/toastStore";
+import { selectIsAdmin, useAuthStore } from "@/stores/authStore";
 import type { ToastItem, ToastVariant } from "@/stores/toastStore";
 import { cn } from "@/lib/cn";
 import s from "./Toaster.module.css";
@@ -31,7 +32,13 @@ const VARIANT_PROGRESS: Record<ToastVariant, string> = {
 // -------------------------------------------------------------
 
 function ToastViewport() {
-  return <ToastPrimitives.Viewport className={s.viewport} />;
+  const admin = useAuthStore(selectIsAdmin);
+  return (
+    <ToastPrimitives.Viewport
+      label="Уведомления ({hotkey})"
+      className={cn(s.viewport, admin && s.admin)}
+    />
+  );
 }
 
 // -------------------------------------------------------------
@@ -50,37 +57,52 @@ function ToastItem({
   onRemove,
 }: ToastItemProps) {
   const [open, setOpen] = useState(true);
-  const removeTimerRef = useRef<number | null>(null);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
+  const remaining = useRef(duration);
 
-  useEffect(
-    () => () => {
-      if (removeTimerRef.current) {
-        window.clearTimeout(removeTimerRef.current);
-      }
-    },
-    [],
-  );
+  // Пауза Radix общая для всего viewport. Здесь у каждого тоста свой отсчёт.
+  useEffect(() => {
+    if (!open || keyboardFocus || duration === Infinity) return;
+    const start = performance.now();
+    const timer = window.setTimeout(() => setOpen(false), remaining.current);
+    return () => {
+      window.clearTimeout(timer);
+      remaining.current = Math.max(
+        0,
+        remaining.current - (performance.now() - start),
+      );
+    };
+  }, [open, keyboardFocus, duration]);
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
-
-    if (!nextOpen) {
-      removeTimerRef.current = window.setTimeout(() => onRemove(id), 220);
-    }
-  };
+  useEffect(() => {
+    if (open) return;
+    // Резервное удаление, если браузер отменил анимацию или отключил её.
+    const timer = window.setTimeout(() => onRemove(id), 350);
+    return () => window.clearTimeout(timer);
+  }, [open, id, onRemove]);
 
   return (
     <ToastPrimitives.Root
       open={open}
-      duration={duration}
-      onOpenChange={handleOpenChange}
-      className={cn(s.root, s.animate, VARIANT_ROOT[variant])}
+      duration={Infinity}
+      onOpenChange={setOpen}
+      onFocus={(event) =>
+        setKeyboardFocus(event.target.matches(":focus-visible"))
+      }
+      onBlur={() => setKeyboardFocus(false)}
+      onAnimationEnd={(event) => {
+        if (!open && event.target === event.currentTarget) onRemove(id);
+      }}
+      data-paused={keyboardFocus || !open}
+      className={cn(s.root, VARIANT_ROOT[variant])}
     >
-      {/* Прогресс-бар */}
-      <div
-        className={cn(s.progress, VARIANT_PROGRESS[variant])}
-        style={{ "--toast-duration": `${duration}ms` } as React.CSSProperties}
-      />
+      {duration !== Infinity && (
+        <div
+          aria-hidden="true"
+          className={cn(s.progress, VARIANT_PROGRESS[variant])}
+          style={{ animationDuration: `${duration}ms` }}
+        />
+      )}
 
       <div className={s.header}>
         {/* Текстовый блок */}
@@ -117,7 +139,7 @@ export function Toaster() {
   const { toasts, remove } = useToastStore();
 
   return (
-    <ToastPrimitives.Provider swipeDirection="right">
+    <ToastPrimitives.Provider label="Уведомление" swipeDirection="right">
       {toasts.map((toast) => (
         <ToastItem
           key={toast.id}

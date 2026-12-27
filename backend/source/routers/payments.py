@@ -293,12 +293,14 @@ async def create_sbp_payment(
                 raise HTTPException(404, "Plan not found")
 
             cur.execute(
-                "SELECT active, expires_at, role FROM users WHERE username = %s FOR UPDATE",
+                "SELECT active, expires_at, role, allowed FROM users WHERE username = %s FOR UPDATE",
                 (user["username"],),
             )
             user_row = cur.fetchone()
             if not user_row:
                 raise HTTPException(401, "User no longer exists")
+            if not user_row["allowed"]:
+                raise HTTPException(403, "Account is banned")
             if user_row["role"] == "admin":
                 raise HTTPException(403, "Admin accounts do not need subscription payments")
 
@@ -624,12 +626,13 @@ async def lava_webhook(
                         """
                         UPDATE users
                         SET active = TRUE,
-                            allowed = TRUE,
                             expires_at = %s
-                        WHERE username = %s
+                        WHERE username = %s AND allowed = TRUE
                         """,
                         (new_expires_at, order["username"]),
                     )
+                    if cur.rowcount == 0:
+                        logger.warning("Paid order %s requires review: account blocked or missing", order["id"])
 
                 elif status_to == "failed":
                     update_fields.append("failed_at = COALESCE(failed_at, NOW())")

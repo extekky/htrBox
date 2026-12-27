@@ -1,12 +1,13 @@
 import { PageCard } from "@/components/layout/PageCard";
+import s from "@/components/connection/Guide/Guide.module.css";
 import { Guide } from "@/components/connection/Guide";
-import s from "./ChekavoPage.module.css";
+
 export function ChekavoPage() {
   return (
-    <PageCard title="ЧеКаво">
-      <div className={s.guide}>
+    <div className={s.workspace}>
+      <PageCard>
         <Guide />
-      </div>
-    </PageCard>
+      </PageCard>
+    </div>
   );
 }

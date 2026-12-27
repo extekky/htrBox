@@ -1,123 +1,63 @@
-import { PageCard } from "@/components/layout/PageCard";
-import {
-  CreditCard,
-  ShieldCheck,
-  Server,
-  Wrench,
-  CheckCircle2,
-  GraduationCap,
-} from "lucide-react";
-
-import { Card } from "@/components/ui/Card";
-import s from "./AboutPage.module.css";
-
-const paymentReasons = [
-  "аренда и обслуживание серверов в разных странах",
-  "оплата трафика, мониторинга и инфраструктуры",
-  "поддержка пользователей, помощь с подключением и обновления сервиса",
-];
-
-const serviceIncludes = [
-  "доступ к лк и VPN ссылке",
-  "управление подпиской, сервером и аккаунтом",
-  "статистика трафика и техническая поддержка",
-];
+import { LegalLayout } from "../LegalPages/LegalLayout";
 
 export function AboutPage() {
   return (
-    <PageCard title="О сервисе">
-      <Card className={s.heroCard}>
-        <p className={s.heroText}>
-          <strong>HtrBox</strong> — VPN сервис на основе протокола{" "}
-          <strong>Hysteria2</strong>. Hysteria2 — высокопроизводительный,
-          легковесный прокси-протокол нового поколения, использующий
-          модифицированный протокол QUIC (поверх UDP) для обхода блокировок и
-          работы в нестабильных сетях.
+    <LegalLayout
+      variant="cards"
+      title="О сервисе"
+      subtitle={
+        <>
+          <strong>HtrBox</strong> — VPN-сервис на основе протокола{" "}
+          <strong>Hysteria2</strong>. Это легковесный высокопроизводительный
+          прокси-протокол, который использует модифицированный QUIC поверх UDP
+          для обхода блокировок и работы в нестабильных сетях.
+        </>
+      }
+    >
+      <section>
+        <h2>Кто разрабатывает сервис</h2>
+        <p>
+          Меня зовут <strong>Стас</strong>. Я один разрабатываю и поддерживаю
+          HtrBox.
         </p>
-      </Card>
-
-      <div className={s.grid}>
-        <Card className={s.sectionCard}>
-          <div className={s.sectionHead}>
-            <span className={s.sectionIconWrap}>
-              <Wrench size={16} />
-            </span>
-            <h2 className={s.sectionTitle}>Кто разрабатывает сервис</h2>
-          </div>
-          <p className={s.sectionText}>
-            Разработка и поддержка проекта ведется одним разработчиком{" "}
-            <strong>Стасом</strong>.
-          </p>
-          <p className={s.sectionText}>
-            Если вы пользуетесь сервисом, то наверняка знакомы со мной лично :)
-          </p>
-        </Card>
-
-        <Card className={s.sectionCard}>
-          <div className={s.sectionHead}>
-            <span className={s.sectionIconWrap}>
-              <ShieldCheck size={16} />
-            </span>
-            <h2 className={s.sectionTitle}>Для чего сделан проект</h2>
-          </div>
-          <p className={s.sectionText}>
-            Задача — дать доступ к серверам в разных странах и сделать это
-            просты для пользователя.
-          </p>
-          <p className={s.sectionText}>
-            Сервис позволяет подключаться к VPN без сложной ручной настройки, а
-            также управлять своей подпиской и сервером через удобный интерфейс.
-          </p>
-        </Card>
-
-        <Card className={s.sectionCard}>
-          <div className={s.sectionHead}>
-            <span className={s.sectionIconWrap}>
-              <CreditCard size={16} />
-            </span>
-            <h2 className={s.sectionTitle}>За что берётся оплата</h2>
-          </div>
-          <div className={s.bulletList}>
-            {paymentReasons.map((item) => (
-              <div key={item} className={s.bulletItem}>
-                <CheckCircle2 size={14} className={s.bulletIcon} />
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className={s.sectionCard}>
-          <div className={s.sectionHead}>
-            <span className={s.sectionIconWrap}>
-              <Server size={16} />
-            </span>
-            <h2 className={s.sectionTitle}>Что входит в сервис</h2>
-          </div>
-          <div className={s.bulletList}>
-            {serviceIncludes.map((item) => (
-              <div key={item} className={s.bulletItem}>
-                <CheckCircle2 size={14} className={s.bulletIcon} />
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <Card className={s.perkCard}>
-        <div className={s.perkHead}>
-          <span className={s.perkIconWrap}>
-            <GraduationCap size={16} />
-          </span>
-          <h2 className={s.perkTitle}>Бесплатный доступ для школьников</h2>
-        </div>
-        <p className={s.perkText}>
+        <p>
+          Если вы пользуетесь сервисом, то наверняка знакомы со мной лично :)
+        </p>
+      </section>
+      <section>
+        <h2>Для чего сделан проект</h2>
+        <p>
+          Я хотел упростить подключение к серверам в разных странах. В HtrBox
+          можно подключиться к VPN без сложной ручной настройки, а затем менять
+          сервер и управлять подпиской в личном кабинете.
+        </p>
+      </section>
+      <section>
+        <h2>За что берётся оплата</h2>
+        <ul>
+          <li>Аренда и обслуживание серверов</li>
+          <li>Трафик, мониторинг и инфраструктура</li>
+          <li>
+            Поддержка пользователей, помощь с подключением и обновления сервиса
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Что входит в сервис</h2>
+        <ul>
+          <li>Доступ к личному кабинету и VPN-ссылке</li>
+          <li>Управление подпиской, сервером и аккаунтом</li>
+          <li>Статистика трафика и техническая поддержка</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Бесплатный доступ для школьников</h2>
+        <p>
           Для школьников <strong>8 класса и младше</strong> доступ к сервису
-          предоставляется <strong>бесплатно</strong>. Доступ выдается на
-          усмотрение администратора сервиса.
+          предоставляется <strong>бесплатно</strong>. Доступ выдаётся на
+          усмотрение администратора.
         </p>
-      </Card>
-    </PageCard>
+      </section>
+    </LegalLayout>
   );
 }

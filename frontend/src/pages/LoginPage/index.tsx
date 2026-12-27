@@ -14,7 +14,8 @@ import { queryClient } from "@/app/queryClient";
 import { loginSchema, type LoginFormValues } from "@/lib/validators";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { FormInput } from "@/components/ui/FormInput";
-import s from "./LoginPage.module.css";
+import s from "@/components/layout/AuthLayout/AuthForm.module.css";
+import styles from "./LoginPage.module.css";
 
 export function LoginPage() {
   // navigate(path) — программный переход на другую страницу
@@ -45,6 +46,10 @@ export function LoginPage() {
 
       // Сохраняем токен и пользователя в глобальном состоянии
       setAuth(result.access_token, result.user);
+      if (!result.user.allowed) {
+        navigate("/profile", { replace: true });
+        return;
+      }
       toastSuccess("Добро пожаловать", result.user.username);
 
       // Предварительная выборка серверов и URL-адресов подключений перед переходом
@@ -79,10 +84,10 @@ export function LoginPage() {
 
   if (restoring) {
     return (
-      <div className={s.restoreRoot}>
-        <div className={s.restoreInner}>
-          <Loader2 size={28} className={s.restoreIcon} />
-          <span className={s.restoreText}>Восстановление сессии...</span>
+      <div className={styles.restoreRoot}>
+        <div className={styles.restoreInner}>
+          <Loader2 size={28} className={styles.restoreIcon} />
+          <span className={styles.restoreText}>Восстановление сессии...</span>
         </div>
       </div>
     );

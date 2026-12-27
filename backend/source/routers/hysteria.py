@@ -25,11 +25,7 @@ from fastapi import (
     Request,
 )
 from rate_limiter import rate_limit
-from auth_jwt import (
-    get_current_user, 
-    require_admin, 
-    UserTokenData,
-)
+from auth_jwt import require_admin, require_user
 from config import (
     HYSTERIA_AUTH,
     RT_GENERATE_URL_REQ,
@@ -38,6 +34,7 @@ from config import (
 from database import get_db
 from routers.deps import DICT_CURSOR
 from schemas import (
+    UserRow,
     GenerateUrlResponse, 
     KickUsersRequest, 
     KickUsersResponse, 
@@ -181,7 +178,7 @@ async def get_online_users(_: object = Depends(require_admin)):
 def generate_connection_url(
     username: str,
     request: Request,
-    current_user: UserTokenData = Depends(get_current_user),
+    caller_row: UserRow = Depends(require_user),
 ):
     """
     Build a hysteria2:// connection URL for the given user.
@@ -191,15 +188,9 @@ def generate_connection_url(
       - Regular user -> only their own URL
     """
     with get_db() as conn:
-        with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
-            cur.execute("SELECT role FROM users WHERE username = %s", (current_user.username,))
-            caller_row = cur.fetchone()
-        if not caller_row:
-            raise HTTPException(401, "User no longer exists")
-
         caller_is_admin = caller_row["role"] == "admin"
 
-        if not caller_is_admin and current_user.username != username:
+        if not caller_is_admin and caller_row["username"] != username:
             raise HTTPException(403, "Cannot generate URL for another user")
 
         with conn.cursor(cursor_factory=DICT_CURSOR) as cur:

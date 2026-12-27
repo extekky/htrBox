@@ -1,4 +1,4 @@
-import { Pencil, Trash2, MapPin, Globe } from "lucide-react";
+import { Pencil, Trash2, MapPin } from "lucide-react";
 import { formatDateTime } from "@/lib/formatters";
 import { cn } from "@/lib/cn";
 import type { ServerAdminResponse } from "@/api/types";
@@ -24,10 +24,10 @@ interface ServerRowProps {
  *
  * - Выводит местоположение с иконкой, адрес, протокол, дату обновления.
  * - Inline-переключатель активности.
- * - Кнопки редактирования и удаления появляются при наведении на строку.
+ * - Кнопки редактирования и удаления.
  */
 export function ServerRow({ server, onEdit, onDelete }: ServerRowProps) {
-  const host = server.domain ?? server.ip;
+  const host = server.domain || server.ip;
 
   return (
     <tr className={s.root}>
@@ -49,7 +49,7 @@ export function ServerRow({ server, onEdit, onDelete }: ServerRowProps) {
       {/* IP : порт */}
       <td className={s.tdCell}>
         <div className={s.hostWrap}>
-          <Globe size={13} className={s.hostIcon} />
+          <span className={s.protocol}>{server.protocol}</span>
           <code className={s.hostCode}>
             {host}:{server.port}
           </code>
@@ -58,7 +58,7 @@ export function ServerRow({ server, onEdit, onDelete }: ServerRowProps) {
 
       {/* Дата обновления */}
       <td className={cn(s.tdCell, s.updatedAt)}>
-        {formatDateTime(server.updated_at)}
+        Обновлён {formatDateTime(server.updated_at)}
       </td>
 
       {/* Переключатель активности */}

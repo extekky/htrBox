@@ -118,7 +118,7 @@ export async function request<T = unknown>(
   const { body, skipAuth = false, ...fetchOptions } = options;
 
   // Берём текущий токен из хранилища (null если skipAuth)
-  const currentToken = skipAuth ? null : useAuthStore.getState().token;
+  let currentToken = skipAuth ? null : useAuthStore.getState().token;
 
   let response = await fetch(
     `${BASE_URL}${path}`,
@@ -127,6 +127,13 @@ export async function request<T = unknown>(
 
   // Автоматическое обновление токена при 401
   if (response.status === 401 && !skipAuth) {
+    // Этот 401 относится к полю формы, а не к сроку действия сессии.
+    if (path.endsWith("/change-password")) {
+      const message = await extractErrorMessage(response);
+      if (message === "Current password is incorrect") {
+        throw new ApiRequestError(401, message);
+      }
+    }
     const newToken = await useAuthStore.getState().refreshToken();
 
     if (!newToken) {
@@ -139,6 +146,7 @@ export async function request<T = unknown>(
       );
     }
 
+    currentToken = newToken;
     // Повторяем оригинальный запрос с новым токеном
     response = await fetch(
       `${BASE_URL}${path}`,
@@ -148,6 +156,12 @@ export async function request<T = unknown>(
 
   if (!response.ok) {
     const message = await extractErrorMessage(response);
+    if (response.status === 403 && message === "Account is banned") {
+      const { token, user, setUser } = useAuthStore.getState();
+      if (currentToken && token === currentToken && user?.allowed) {
+        setUser({ ...user, allowed: false });
+      }
+    }
     throw new ApiRequestError(response.status, message);
   }
 

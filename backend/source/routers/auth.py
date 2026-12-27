@@ -317,7 +317,7 @@ async def login(body: LoginRequest, request: Request, response: Response):
     Rate limited by IP via the in-memory rate limiter.
 
     Access rules:
-      - allowed=False -> 403 banned. User cannot log in at all.
+      - allowed=False -> login and session status only. All actions require an allowed account.
       - active=False  -> login succeeds. User can access their profile but
                          Hysteria will reject VPN connections until the
                          subscription is paid (active=True).
@@ -346,8 +346,6 @@ async def login(body: LoginRequest, request: Request, response: Response):
             record_failure(client_ip)
             raise HTTPException(401, "Invalid credentials")
 
-        if not row["allowed"]:
-            raise HTTPException(403, "Account is banned")
 
         record_success(client_ip)
 
@@ -400,13 +398,11 @@ async def refresh_access_token(
 
         with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
             cur.execute(
-                "SELECT allowed, active, role FROM users WHERE username = %s", (username,)
+                "SELECT 1 FROM users WHERE username = %s", (username,)
             )
             row = cur.fetchone()
         if not row:
             raise HTTPException(401, "User no longer exists")
-        if not row["allowed"]:
-            raise HTTPException(403, "Account is banned")
 
         # Rotate: revoke old token, issue new one
         revoke_refresh_token(refresh_token, conn)

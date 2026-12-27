@@ -3,38 +3,24 @@
 }
 .tableWrap {
   overflow-x: auto;
-  border-radius: var(--radius-badge);
+  border-radius: var(--radius-panel);
 }
 .table {
-  font-size: var(--font-size-secondary);
-}
-.th {
-  font-weight: var(--font-weight-button);
-  color: var(--color-text-muted);
-  padding: var(--space-12);
   font-size: var(--font-size-label);
-}
-.thActions {
-  text-align: right;
-  padding-right: var(--space-20);
 }
 .skeletonRow {
   animation: var(--motion-pulse) var(--duration-pulse) ease infinite;
-}
-.skeletonTd {
-  padding: var(--space-12);
-}
-.skeletonTd div:empty {
-  height: 16px;
-  border-radius: var(--radius-small);
-  background: var(--color-surface-cell-free);
-  max-width: 100%;
+  display: block;
+  overflow: hidden;
+  height: var(--size-108);
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-panel);
 }
 .emptyWrap {
   composes: center from "../../../styles/patterns.module.css";
   flex-direction: column;
   text-align: center;
-  padding: 56px var(--space-10);
+  padding: var(--size-56) var(--size-10);
 }
 .emptyIconWrap {
   composes: icon from "../../../styles/patterns.module.css";
@@ -49,48 +35,9 @@
   composes: hint from "../../../styles/patterns.module.css";
   margin-top: var(--space-xs);
 }
-@media (max-width: 899px) {
-  .table,
-  .table tbody {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-sm);
-  }
-  .skeletonRow {
-    display: block;
-    overflow: hidden;
-    height: 108px;
-    background: var(--color-surface-modal);
-    border-radius: var(--radius-panel);
-  }
-  .skeletonTd {
-    display: none;
-  }
-}
-.thead,
-.tbody {
-  vertical-align: middle;
-}
-.thCenter {
-  text-align: center;
-}
-.skeletonServerWrap {
-  display: flex;
+.table,
+.table tbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
-}
-.skeletonServerIcon {
-  width: 28px;
-}
-.skeletonServerText,
-.skeletonAddr {
-  width: 75%;
-}
-.skeletonUpdated,
-.skeletonActive {
-  width: 55%;
-}
-@media (max-width: 899px) {
-  .thead {
-    display: none;
-  }
 }

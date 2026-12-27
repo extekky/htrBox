@@ -1,121 +1,154 @@
 .root {
-  composes: workspace from "../../styles/patterns.module.css";
+  --panel-gap: var(--space-sm);
 }
-.central {
-  composes: central from "../../styles/patterns.module.css";
-}
-.detailGrid {
-  composes: side from "../../styles/patterns.module.css";
+.grid,
+.column,
+.summary {
   display: grid;
-  gap: var(--space-md);
-  grid-template-columns: minmax(0, 1fr);
-}
-.section {
-  background: var(--color-surface-modal);
-  border-radius: var(--radius-period-block);
-  padding: var(--panel-padding);
-}
-.kpiSectionTitle {
-  font-weight: var(--font-weight-title);
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: var(--space-12);
-  margin-bottom: var(--space-12);
-}
-.kpiUsers,
-.kpiInfra {
-  display: grid;
-  gap: var(--space-12);
-}
-.loadingWrap,
-.errorWrap {
-  display: grid;
-  place-items: center;
-  min-height: 45svh;
-}
-.errorInner {
-  composes: stack from "../../styles/patterns.module.css";
-  align-items: center;
-  text-align: center;
-}
-.errorIconWrap {
-  composes: icon from "../../styles/patterns.module.css";
-}
-.errorIcon {
-  color: var(--color-error);
-}
-.errorTitle {
-  font-weight: var(--font-weight-title);
-}
-.errorHint {
-  composes: hint from "../../styles/patterns.module.css";
-}
-.expiringAlert {
-  composes: row from "../../styles/patterns.module.css";
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
-  border-radius: var(--radius-period-block);
-  padding: var(--space-md);
-}
-.expiringAlertIconWrap {
-  flex: none;
-}
-.expiringAlertText {
-  flex: 1;
-  font-size: var(--font-size-secondary);
-}
-.expiringAlertCount {
-  font-weight: var(--font-weight-title);
-}
-.expiringAlertChevron {
-  margin-left: auto;
-}
-.onlineBadge,
-.expiringBadge,
-.expiringStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: var(--space-xs) 9px;
-  border-radius: var(--radius-badge);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-button);
-  flex: none;
-}
-.onlineBadgeOn {
-  background: var(--color-success-bg);
-  color: var(--color-success);
-}
-.onlineBadgeOff {
-  background: var(--color-surface-modal);
-}
-.onlineBadgeDot {
-  background: currentColor;
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-round);
-}
-.sectionAction {
-  composes: row from "../../styles/patterns.module.css";
-  font-size: var(--font-size-label);
-  color: var(--color-planned-text);
-  gap: var(--space-xs);
-}
-.sectionRowMain {
   min-width: 0;
+  gap: var(--panel-gap);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.links {
+  composes: section from "../../components/layout/PageMenu/PageMenu.module.css";
+  padding-block: var(--space-sm);
+}
+.summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 880px) {
+  .root {
+    --page-width: var(--workspace-width);
+    --panel-gap: var(--size-12);
+  }
+  .grid[data-compact="true"] > .links {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--panel-padding) * 2 + var(--panel-gap));
+  }
+  .grid > .links a + a::before {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.identity {
+  composes: row from "../../styles/patterns.module.css";
+  --avatar-size: var(--size-40);
+  background: var(--color-surface-modal);
+  padding: var(--size-12) var(--panel-padding);
+  border-radius: var(--radius-panel);
+  gap: var(--space-sm);
+}
+.identity h1 {
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+}
+.person {
+  composes: row from "../../styles/patterns.module.css";
+  text-align: left;
   overflow-wrap: anywhere;
 }
-.sectionRowName {
-  font-weight: var(--font-weight-button);
+.person > span {
+  min-width: 0;
 }
-.sectionRowMeta {
-  composes: hint from "../../styles/patterns.module.css";
+.icon,
+.edit,
+.searchButton {
+  composes: icon from "../../styles/patterns.module.css";
+  width: var(--size-34);
+  height: var(--size-34);
+  background: var(--color-surface-card);
+  color: var(--color-planned-text);
 }
-.expiringStatusUrgent {
-  color: var(--color-error);
-  background: var(--color-error-bg);
+.spin {
+  composes: spin from "../../styles/patterns.module.css";
 }
-.expiringBadge,
-.expiringStatusWarning {
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+.link,
+.searchButton {
+  margin-left: auto;
+}
+.link {
+  color: var(--color-planned-text);
+  font: var(--font-badge);
+}
+.link:hover {
+  text-decoration: underline;
+}
+.filter,
+.more {
+  composes: button from "../../styles/patterns.module.css";
+}
+.filter {
+  min-height: var(--size-30);
+  padding: var(--space-xs) var(--size-12);
+  margin-bottom: var(--space-sm);
+}
+.more {
+  width: 100%;
+  margin-top: var(--space-sm);
+}
+.search {
+  width: 100%;
+  background: var(--color-surface-card);
+  height: var(--button-height);
+  padding-inline: var(--size-14);
+  border-radius: var(--radius-control);
+  margin-bottom: var(--size-12);
+}
+.rows {
+  --avatar-size: var(--size-32);
+  max-height: calc(var(--size-52) * 4);
+  overflow-y: auto;
+}
+.rows > * + * {
+  border-top: var(--divider);
+}
+.profile,
+.expiry,
+.connection {
+  composes: between from "../../styles/patterns.module.css";
+  font: var(--font-control);
+  min-height: var(--size-52);
+}
+.profile {
+  flex: 1;
+}
+.profile > span {
+  flex: none;
+  max-width: 52%;
+}
+.connection {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  padding-block: var(--space-sm);
+  text-align: left;
+}
+.rows button:focus-visible {
+  outline-offset: calc(-1 * var(--size-2));
+}
+.city,
+.total {
+  composes: caption from "../../styles/patterns.module.css";
+}
+.city {
+  overflow-wrap: anywhere;
+}
+
+.profile:hover,
+.connection:hover:not(:disabled) {
+  color: var(--color-focus);
+}
+.state {
+  composes: center from "../../styles/patterns.module.css";
+  flex-direction: column;
+  min-height: 45svh;
+}
+.retry {
+  composes: button from "../../styles/patterns.module.css";
 }

@@ -1,53 +1,54 @@
-.action,
-.help {
-  background: var(--color-surface-modal);
-  border-radius: var(--radius-period-block);
-  padding: var(--space-md) var(--panel-padding);
+.accountForm input[name="new_password"]::placeholder {
+  font-size: var(--font-size-label);
 }
-.action,
-.help a,
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
+.switches {
+  display: grid;
 }
-.action {
-  min-height: 64px;
-  text-align: left;
-  font-weight: var(--font-weight-button);
+.hint {
+  composes: hint from "../../styles/patterns.module.css";
+  line-height: var(--leading-body);
+  margin: var(--size-10) 0 var(--space-sm);
 }
-.action svg,
-.help svg {
-  color: var(--color-text-muted);
+.periodReveal {
+  display: grid;
+  grid-template-rows: 1fr;
 }
-.action:hover {
-  background: var(--color-surface-period);
+.periodReveal[inert] {
+  grid-template-rows: 0fr;
 }
-.help h2 {
-  font-size: var(--font-size-summary);
-  font-weight: var(--font-weight-button);
-  margin: var(--space-sm) 0 var(--space-12);
+.periodClip {
+  min-height: 0;
+  overflow: clip;
 }
-.help a {
-  min-height: 44px;
-  font-size: var(--font-size-secondary);
+.switches > [role="switch"] {
+  gap: var(--menu-gap);
+  padding: var(--size-10) 0;
+  background: transparent;
+  border-radius: 0;
 }
-.help a + a {
-  border-top: 1px solid var(--color-surface-cell-free);
+.switches > [role="switch"] + [role="switch"],
+.periodCard {
+  border-top: var(--divider);
 }
-.help a:hover {
-  color: var(--color-focus);
+.periodCard {
+  composes: between from "../../styles/patterns.module.css";
+  gap: var(--menu-gap);
+  padding-top: var(--size-12);
+}
+.periodTitle {
+  composes: controlText from "../../styles/patterns.module.css";
+  flex: 1;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.periodCard [role="radiogroup"]::before {
+  will-change: transform;
 }
 .accountForm {
   composes: stack from "../../styles/patterns.module.css";
 }
-.actions {
-  flex-wrap: wrap;
-}
-.togglePasswordButton {
-  composes: row from "../../styles/patterns.module.css";
-  font-size: var(--font-size-label);
-  gap: var(--space-6);
-  min-height: 44px;
+@media (prefers-reduced-motion: no-preference) {
+  .periodReveal {
+    transition: grid-template-rows var(--tab-motion);
+  }
 }

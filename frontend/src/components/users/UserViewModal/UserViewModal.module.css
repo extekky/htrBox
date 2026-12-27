@@ -3,10 +3,10 @@
 }
 .header {
   composes: row from "../../../styles/patterns.module.css";
-  gap: var(--space-14);
+  gap: var(--size-14);
 }
 .avatarWrap {
-  --avatar-size: 44px;
+  --avatar-size: var(--size-44);
 }
 .avatarInner {
   display: flex;
@@ -18,20 +18,21 @@
 }
 .userMeta {
   composes: stack from "../../../styles/patterns.module.css";
-  gap: var(--space-6);
+  gap: var(--size-6);
 }
 .userNameRow {
   composes: row from "../../../styles/patterns.module.css";
 }
 .userName {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 .badges {
+  flex-wrap: wrap;
   composes: row from "../../../styles/patterns.module.css";
   gap: var(--space-xs);
 }
 .expiryText {
-  font-size: var(--font-size-label);
+  font: var(--font-caption);
 }
 .expiryDanger {
   color: var(--color-error);
@@ -45,7 +46,7 @@
 .trafficCard {
   composes: stack from "../../../styles/patterns.module.css";
   gap: var(--space-sm);
-  padding: var(--space-14);
+  padding: var(--size-14);
   background: var(--color-surface-card);
   border-radius: var(--radius-panel);
 }
@@ -57,25 +58,25 @@
   composes: hint from "../../../styles/patterns.module.css";
 }
 .trafficValue {
-  font-size: var(--font-size-secondary);
+  composes: controlText from "../../../styles/patterns.module.css";
   font-variant-numeric: var(--font-numbers);
 }
 .details {
-  font-size: var(--font-size-secondary);
+  font-size: var(--font-size-summary);
 }
 .infoRow {
   composes: between from "../../../styles/patterns.module.css";
   flex-wrap: wrap;
-  padding: var(--space-10) 0;
+  padding: var(--size-10) 0;
 }
 .infoRow + .infoRow {
-  border-top: 1px solid var(--color-surface-cell-free);
+  border-top: var(--border-width) solid var(--color-surface-cell-free);
 }
 .infoLabel {
-  color: var(--color-text-muted);
+  composes: caption from "../../../styles/patterns.module.css";
 }
 .infoValue {
-  font-weight: var(--font-weight-button);
+  composes: controlText from "../../../styles/patterns.module.css";
   min-width: 0;
 }
 .noteBox {
@@ -86,28 +87,24 @@
   composes: between from "../../../styles/patterns.module.css";
 }
 .noteLabel {
-  font-weight: var(--font-weight-button);
+  composes: hint from "../../../styles/patterns.module.css";
 }
 .noteCounter {
   composes: hint from "../../../styles/patterns.module.css";
 }
 .noteInput {
   resize: vertical;
-  border-radius: var(--radius-cell);
-  background: var(--color-surface-card);
-  padding: var(--space-12);
-  min-height: 96px;
-}
-.noteSaveButton {
-  composes: primary from "../../../styles/patterns.module.css";
-  align-self: end;
+  border-radius: var(--radius-control);
+  background: var(--field-bg);
+  padding: var(--space-sm) var(--space-md);
+  min-height: var(--size-96);
 }
 .allowedTrue,
 .allowedFalse,
 .activeTrue,
 .activeFalse {
   display: flex;
-  gap: var(--space-6);
+  gap: var(--size-6);
   align-items: center;
 }
 .allowedTrue,

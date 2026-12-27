@@ -1,59 +1,31 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  CheckCircle2,
-  KeyRound,
-  AlertTriangle,
-  Settings,
-  BadgeCheck,
-} from "lucide-react";
+import { CheckCircle2, KeyRound, AlertTriangle } from "lucide-react";
 
 import { Modal } from "@/components/ui/Modal";
 import { FormLabel } from "@/components/ui/FormLabel";
 import { FormInput } from "@/components/ui/FormInput";
 import { ModalActions } from "@/components/ui/ModalActions";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { ToggleCard } from "@/components/ui/ToggleCard";
+import { SubscriptionFields } from "@/components/users/SubscriptionFields";
 import { UserStatusPicker } from "@/components/users/UserStatusPicker";
 
 import { useCreateUser } from "@/hooks/useUsers";
 import { useToast } from "@/hooks/useToast";
 import { createUserSchema, type CreateUserFormValues } from "@/lib/validators";
-import { fromInputDatetimeLocal, toInputDatetimeLocal } from "@/lib/formatters";
+import { fromInputDatetimeLocal } from "@/lib/formatters";
 import type { CreateUserResponse, UserStatusKey } from "@/api/types";
 import { cn } from "@/lib/cn";
 import s from "./UserCreateModal.module.css";
 
 type CreateTab = "main" | "statuses";
 
-function addDays(date: Date, days: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
-
-function parseFormExpiry(value: string | null | undefined) {
-  if (!value) return null;
-
-  const iso = fromInputDatetimeLocal(value);
-  if (!iso) return null;
-
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? null : date;
-}
-
 // -------------------------------------------------------------
 // Экран успеха — показывает сгенерированный Hysteria-пароль
 // -------------------------------------------------------------
 
-function SuccessScreen({
-  data,
-  onClose,
-}: {
-  data: CreateUserResponse;
-  onClose: () => void;
-}) {
+function SuccessScreen({ data }: { data: CreateUserResponse }) {
   return (
     <div className={s.successRoot}>
       <div className={s.successHeader}>
@@ -82,10 +54,6 @@ function SuccessScreen({
           Сохраните пароль — он больше не будет показан.
         </p>
       </div>
-
-      <button onClick={onClose} className={s.successClose}>
-        Готово
-      </button>
     </div>
   );
 }
@@ -104,13 +72,7 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
   const [created, setCreated] = useState<CreateUserResponse | null>(null);
   const [tab, setTab] = useState<CreateTab>("main");
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<CreateUserFormValues>({
+  const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
     defaultValues: {
       allowed: true,
@@ -120,15 +82,14 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
     },
   });
 
-  const allowed = watch("allowed");
-  const active = watch("active");
-  const expiresAt = watch("expires_at");
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = form;
   const statuses = watch("statuses");
-
-  const now = new Date();
-  const expiryDate = parseFormExpiry(expiresAt);
-  const hasActiveSubscription = !!active && !!expiryDate && expiryDate > now;
-  const canStartSubscription = !expiryDate || expiryDate <= now;
 
   function toggleStatus(status: UserStatusKey) {
     const next = statuses.includes(status)
@@ -136,33 +97,6 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
       : [...statuses, status];
 
     setValue("statuses", next, { shouldValidate: true });
-  }
-
-  function extendActiveSubscription() {
-    if (!hasActiveSubscription || !expiryDate) return;
-
-    setValue(
-      "expires_at",
-      toInputDatetimeLocal(addDays(expiryDate, 29).toISOString()),
-      {
-        shouldDirty: true,
-        shouldValidate: true,
-      },
-    );
-  }
-
-  function startExpiredSubscription() {
-    if (!canStartSubscription) return;
-
-    setValue("active", true, { shouldDirty: true, shouldValidate: true });
-    setValue(
-      "expires_at",
-      toInputDatetimeLocal(addDays(now, 29).toISOString()),
-      {
-        shouldDirty: true,
-        shouldValidate: true,
-      },
-    );
   }
 
   function onSubmit(values: CreateUserFormValues) {
@@ -182,15 +116,20 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
     });
   }
 
-  const TABS: { id: CreateTab; label: string; icon: React.ReactNode }[] = [
-    { id: "main", label: "Основное", icon: <Settings size={13} /> },
-    { id: "statuses", label: "Статусы", icon: <BadgeCheck size={13} /> },
+  const TABS: { id: CreateTab; label: string }[] = [
+    { id: "main", label: "Основное" },
+    { id: "statuses", label: "Статусы" },
   ];
 
   if (created) {
     return (
-      <Modal open onClose={onClose} title="Пользователь создан">
-        <SuccessScreen data={created} onClose={onClose} />
+      <Modal
+        open
+        onClose={onClose}
+        title="Пользователь создан"
+        footer={<ModalActions label="Готово" onConfirm={onClose} />}
+      >
+        <SuccessScreen data={created} />
       </Modal>
     );
   }
@@ -216,107 +155,57 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
           <button
             key={t.id}
             type="button"
+            aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
             className={cn(
               s.tabButton,
               tab === t.id ? s.tabButtonActive : s.tabButtonDefault,
             )}
           >
-            {t.icon}
             {t.label}
           </button>
         ))}
       </div>
 
-      <form
-        id="user-create-form"
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        className={s.form}
-      >
-        {tab === "main" && (
-          <>
-            {/* Имя пользователя */}
-            <FormInput
-              label="Имя пользователя"
-              placeholder="username"
-              autoComplete="off"
-              error={errors.username?.message}
-              {...register("username")}
-            />
-
-            {/* Пароль — глазик добавляется автоматически */}
-            <FormInput
-              label="Пароль"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="new-password"
-              error={errors.password?.message}
-              {...register("password")}
-            />
-
-            <div className={s.divider} />
-
-            {/* Тоглы доступа */}
-            <div className={s.toggles}>
-              <ToggleCard
-                label="Доступ к сервису"
-                description={allowed ? "Не забанен" : "Будет забанен"}
-                checked={!!allowed}
-                onChange={(v) => setValue("allowed", v)}
+      <FormProvider {...form}>
+        <form
+          id="user-create-form"
+          onSubmit={handleSubmit(onSubmit, () => setTab("main"))}
+          noValidate
+          className={s.form}
+        >
+          {tab === "main" && (
+            <>
+              {/* Имя пользователя */}
+              <FormInput
+                label="Имя пользователя"
+                placeholder="username"
+                autoComplete="off"
+                error={errors.username?.message}
+                {...register("username")}
               />
-              <ToggleCard
-                label="Подписка"
-                description={active ? "Будет активирована" : "Будет отключена"}
-                checked={!!active}
-                onChange={(v) => setValue("active", v)}
+
+              {/* Пароль — глазик добавляется автоматически */}
+              <FormInput
+                label="Пароль"
+                type="password"
+                placeholder="••••••••"
+                autoComplete="new-password"
+                error={errors.password?.message}
+                {...register("password")}
               />
-            </div>
 
-            <div className={s.divider} />
+              <div className={s.divider} />
 
-            {/* Дата истечения — нативный datetime-local */}
-            <FormInput
-              label="Истекает"
-              id="user-expires"
-              type="datetime-local"
-              error={errors.expires_at?.message}
-              {...register("expires_at")}
-            />
+              <SubscriptionFields />
+            </>
+          )}
 
-            <div className={s.subscriptionQuick}>
-              <FormLabel>Быстрое продление</FormLabel>
-              <div className={s.subscriptionActions}>
-                <button
-                  type="button"
-                  onClick={extendActiveSubscription}
-                  disabled={!hasActiveSubscription}
-                  className={s.subscriptionButton}
-                >
-                  Продлить
-                </button>
-                <button
-                  type="button"
-                  onClick={startExpiredSubscription}
-                  disabled={!canStartSubscription}
-                  className={s.subscriptionButton}
-                >
-                  Активировать
-                </button>
-              </div>
-              <p className={s.subscriptionHint}>
-                Активировать — для неактивных: +29 дней от текущей даты.
-                <br />
-                Продлить — для активных: +29 дней от конечной даты.
-              </p>
-            </div>
-          </>
-        )}
-
-        {tab === "statuses" && (
-          <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
-        )}
-      </form>
+          {tab === "statuses" && (
+            <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
+          )}
+        </form>
+      </FormProvider>
     </Modal>
   );
 }

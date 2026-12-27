@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { useId, useState } from "react";
+import { Eye, EyeOff, RefreshCw } from "lucide-react";
 
 import {
   useServerStore,
@@ -11,7 +11,6 @@ import { initServerData } from "@/app/initServerData";
 import { ApiRequestError } from "@/api/client";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { useToast } from "@/hooks/useToast";
-import { cn } from "@/lib/cn";
 import s from "./ConnectionCard.module.css";
 
 /**
@@ -27,10 +26,13 @@ import s from "./ConnectionCard.module.css";
  * - Если сервер выбран, но URL еще не загружен: показывается индикатор загрузки.
  * - Если данные доступны: отображается URL и кнопка копирования.
  */
-export function ConnectionCard() {
+export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
   // Состояние индикации процесса обновления данных серверов
+  const keyId = useId();
   const [visible, setVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  const busy = refreshing || spinning;
 
   // Извлекаем данные из глобальных хранилищ (Zustand)
   const selectedServer = useServerStore(selectSelectedServer);
@@ -49,9 +51,10 @@ export function ConnectionCard() {
    */
   async function handleRefresh() {
     // Защита от повторных кликов и вызова без авторизации
-    if (!user || refreshing) return;
+    if (!user || busy) return;
 
     setRefreshing(true);
+    setSpinning(true);
     try {
       // Вызываем хук инициализации данных серверов
       await initServerData(user.username);
@@ -67,56 +70,103 @@ export function ConnectionCard() {
     }
   }
 
+  const key = hasServers ? connectionUrl : null;
+  const visibilityLabel = visible ? "Скрыть ключ" : "Показать ключ";
+
   return (
     <div className={s.root}>
-      <div className={s.header}>
-        {connectionUrl && (
-          <button
-            type="button"
-            onClick={() => setVisible(!visible)}
-            className={s.show}
-            aria-expanded={visible}
-          >
-            Ключ Hysteria2
-            <ChevronDown size={16} />
-          </button>
-        )}
-        {/* Кнопка обновления данных */}
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          title="Обновить ключи"
-          aria-label="Обновить ключи"
-          className={s.refreshBtn}
-        >
-          <RefreshCw size={12} className={cn(refreshing && s.spin)} />
-          <span className={s.refreshLabel}>Обновить</span>
-        </button>
-      </div>
-
-      {/* -- Основная область контента (URL или Состояния) --------------- */}
-      {!selectedServer ? (
-        // Состояние: Сервер еще не выбран
-        <div className={s.statePlaceholder}>
-          Выберите сервер для получения ключа
-        </div>
-      ) : !connectionUrl ? (
-        // Состояние: Сервер выбран, но URL еще загружается
-        <div className={s.stateLoading}>
-          <RefreshCw size={13} className={s.spin} />
-          Загрузка ключа...
-        </div>
-      ) : (
-        // Состояние: URL успешно получен и готов к копированию
+      {key && (
         <>
-          {/* Блок с отображением URL */}
-          <div className={s.urlBox} hidden={!visible}>
-            <code className={s.urlCode}>{connectionUrl}</code>
+          <h2>Ключ Hysteria2</h2>
+          <div className={s.reveal} id={keyId} inert={!visible}>
+            <div className={s.clip}>
+              <ConnectionKey url={key} visible={visible} />
+            </div>
           </div>
-
-          <CopyButton variant="block" text={connectionUrl} />
         </>
       )}
+      <div className={s.actions}>
+        {key ? (
+          <>
+            <button
+              type="button"
+              className={s.iconButton}
+              aria-expanded={visible}
+              aria-controls={keyId}
+              aria-label={visibilityLabel}
+              title={visibilityLabel}
+              onClick={() => setVisible((value) => !value)}
+            >
+              <Eye className={s.eye} size="var(--icon-size-action)" aria-hidden />
+              <EyeOff className={s.eyeOff} size="var(--icon-size-action)" aria-hidden />
+            </button>
+            <CopyButton key={selectedServer?.id} variant="block" text={key} />
+          </>
+        ) : (
+          hasServers && (
+            <div className={s.placeholder}>
+              {selectedServer
+                ? "Загрузка ключа…"
+                : "Выберите сервер для получения ключа"}
+            </div>
+          )
+        )}
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={busy}
+          aria-busy={busy}
+          title="Обновить ключи"
+          aria-label="Обновить ключи"
+          className={s.iconButton}
+        >
+          <RefreshCw
+            size="var(--icon-size-action)"
+            className={spinning ? s.spin : undefined}
+            onAnimationIteration={() => {
+              if (!refreshing) setSpinning(false);
+            }}
+            onAnimationEnd={() => setSpinning(false)}
+          />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ConnectionKey({ url, visible }: { url: string; visible: boolean }) {
+  const [current, setCurrent] = useState(url);
+  const [outgoing, setOutgoing] = useState<string | null>(null);
+
+  // При быстром переключении оставляем только последнюю пару ключей.
+  if (current !== url) {
+    setOutgoing(visible ? current : null);
+    setCurrent(url);
+  } else if (!visible && outgoing) {
+    setOutgoing(null);
+  }
+
+  return (
+    <div className={s.urlBox}>
+      {outgoing && (
+        <code
+          key={outgoing}
+          className={s.urlCode}
+          inert
+          aria-hidden="true"
+          onAnimationEnd={() => setOutgoing(null)}
+        >
+          {outgoing}
+        </code>
+      )}
+      <code
+        key={url}
+        className={s.urlCode}
+        tabIndex={0}
+        aria-label="Ключ подключения Hysteria2"
+      >
+        {url}
+      </code>
     </div>
   );
 }

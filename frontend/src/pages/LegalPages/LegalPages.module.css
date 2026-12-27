@@ -1,106 +1,43 @@
-.root {
-  padding: var(--pad) var(--pad) 48px;
+.article {
   overflow-wrap: anywhere;
+  line-height: var(--leading-prose);
 }
-.inner {
-  composes: page from "../../styles/patterns.module.css";
+.panel {
   composes: stack from "../../styles/patterns.module.css";
-  --page-width: var(--rules-page-width);
-}
-.topNav {
-  composes: between from "../../styles/patterns.module.css";
-  flex-wrap: wrap;
-  margin-bottom: var(--space-md);
-}
-.backLink {
-  composes: row from "../../styles/patterns.module.css";
-  min-height: 44px;
-}
-.navLinks {
-  composes: tabs from "../../styles/patterns.module.css";
-  flex-wrap: wrap;
-}
-.navLink {
-  font-size: var(--font-size-secondary);
-  padding: var(--space-sm);
-  border-radius: var(--radius-cell);
-}
-.navLink:hover {
+  gap: var(--space-lg);
+  padding: var(--panel-padding);
+  border-radius: var(--radius-panel);
   background: var(--color-surface-modal);
 }
-.header {
-  margin-bottom: var(--space-10);
+.article h1,
+.article h2 {
+  line-height: var(--leading-tight);
+  text-wrap: balance;
 }
-.title {
-  margin-bottom: var(--space-12);
+.article h1 {
+  margin-bottom: var(--space-sm);
 }
-.subtitle {
-  line-height: var(--leading-prose);
+.article h2 {
+  font: var(--font-section);
+  letter-spacing: var(--tracking-normal);
 }
-.meta {
-  composes: hint from "../../styles/patterns.module.css";
-  margin-top: var(--space-sm);
+.article section > * + * {
+  margin-top: var(--space-xs);
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
-  gap: var(--gap);
+.article li {
+  position: relative;
+  padding-inline-start: var(--size-20);
 }
-.factCard,
-.sectionCard {
-  padding: var(--pad);
+.article li + li {
+  margin-top: var(--space-xs);
 }
-.factCard,
-.sectionHead,
-.bulletItem {
-  display: flex;
-  gap: var(--space-12);
-  align-items: flex-start;
-}
-.sectionHead {
-  align-items: center;
-}
-.iconWrap {
-  padding: var(--space-10);
-  border-radius: var(--radius-cell);
-  background: var(--color-surface-modal);
-  flex: none;
-  color: var(--color-planned-text);
-}
-.factTextWrap {
-  min-width: 0;
-}
-.sectionTitle {
-  font-size: var(--font-size-title);
-}
-.text {
-  line-height: var(--leading-prose);
-}
-.text:not(:first-child) {
-  margin-top: var(--space-10);
+.article li::before {
+  content: "→";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-text-muted);
 }
 .inlineLink {
   color: var(--color-focus);
   text-decoration: underline;
-}
-.bulletList {
-  composes: stack from "../../styles/patterns.module.css";
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-.bulletItem svg {
-  margin-top: var(--space-xs);
-}
-@media (max-width: 500px) {
-  .topNav {
-    justify-content: center;
-    gap: var(--space-xs);
-  }
-  .navLinks {
-    justify-content: center;
-  }
-  .navLink {
-    font-size: var(--font-size-label);
-    padding: var(--space-sm) var(--space-xs);
-  }
 }

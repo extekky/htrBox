@@ -1,23 +1,21 @@
 .root {
   background: var(--color-surface-modal);
-  border-radius: var(--radius-period-block);
+  border-radius: var(--radius-panel);
   composes: stack from "../../../styles/patterns.module.css";
-  padding: var(--pad);
+  padding: var(--space-md);
 }
 .header {
   composes: between from "../../../styles/patterns.module.css";
   flex-wrap: wrap;
 }
 .headerBody {
-  flex: 1 1 96px;
+  flex: 1 1 var(--size-96);
 }
 .title {
-  font-size: var(--font-size-secondary);
-  color: var(--color-text-muted);
+  font: var(--font-section);
 }
 .total {
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-title);
+  font: var(--font-title);
   font-variant-numeric: var(--font-numbers);
 }
 .totalPlaceholder,
@@ -25,27 +23,13 @@
 .stateText,
 .spinner {
   color: var(--color-text-muted);
-  font-size: var(--font-size-secondary);
-}
-.tabs {
-  composes: tabs from "../../../styles/patterns.module.css";
-}
-.tabButton {
-  composes: tab from "../../../styles/patterns.module.css";
-  min-width: 38px;
-  min-height: 36px;
-}
-.tabButtonActive {
-  composes: selected from "../../../styles/patterns.module.css";
-}
-.tabButtonDefault {
-  composes: idle from "../../../styles/patterns.module.css";
+  font: var(--font-caption);
 }
 .chartSurface {
-  height: clamp(176px, 40vw, 236px);
+  height: var(--chart-height);
   position: relative;
   background: var(--color-surface-modal);
-  border-radius: var(--radius-period-block);
+  border-radius: var(--radius-panel);
 }
 .chartSvg,
 .chartOverlay {
@@ -65,14 +49,14 @@
 .tooltipRoot {
   position: absolute;
   pointer-events: none;
-  width: 150px;
-  padding: var(--space-10);
-  border-radius: var(--radius-cell);
+  width: var(--size-150);
+  padding: var(--size-10);
+  border-radius: var(--radius-control);
   background: var(--color-button-primary-bg);
   color: var(--color-button-primary-text);
 }
 .tooltipLabel {
-  font-size: var(--font-size-label);
+  font: var(--font-caption);
 }
 .tooltipValue {
   font-weight: var(--font-weight-title);
@@ -80,6 +64,102 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .line {
-    transition: d 220ms ease-out;
+    transition: d var(--duration-plot) ease-out;
   }
+}
+.vpn {
+  padding: var(--panel-padding);
+}
+.totalValue {
+  display: inline-block;
+  white-space: nowrap;
+}
+.vpn .chartSurface {
+  height: var(--profile-chart-height);
+}
+.chartSurface.empty {
+  display: grid;
+  place-items: center;
+  height: auto;
+  min-height: var(--button-height);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-card);
+  border-radius: var(--radius-panel);
+  text-align: center;
+}
+.empty .stateText {
+  color: var(--color-text-muted);
+  line-height: var(--leading-body);
+}
+.vpn .stateText {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+.plot {
+  composes: caption from "../../../styles/patterns.module.css";
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  /* Подписи оси расположены абсолютно между столбцами и разделителем. */
+  gap: calc(1lh + 2 * var(--space-xs));
+  padding-top: var(--space-sm);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.graph {
+  position: relative;
+  margin-inline: var(--size-62) var(--space-xs);
+  flex: 1;
+}
+.gridLine {
+  position: absolute;
+  inset-inline: 0;
+  border-top: var(--border-width) dashed var(--color-surface-cell-free);
+}
+.gridLine span {
+  position: absolute;
+  right: calc(100% + var(--size-6));
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+}
+.column {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.bar {
+  width: 72%;
+  background: color-mix(
+    in srgb,
+    var(--color-chart) 48%,
+    var(--color-planned-soft)
+  );
+  border-radius: var(--radius-panel);
+  transition: background-color var(--duration-fast);
+}
+.bar[data-active="true"] {
+  background: var(--color-chart);
+}
+.tick {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  white-space: nowrap;
+}
+.tick[data-edge="true"] {
+  right: 0;
+}
+.readout {
+  composes: between from "../../../styles/patterns.module.css";
+  padding-top: var(--size-10);
+  border-top: var(--divider);
 }

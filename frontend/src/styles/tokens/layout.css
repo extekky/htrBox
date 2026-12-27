@@ -1,44 +1,84 @@
 :root {
-  --space-2: 2px;
-  --space-xs: 4px;
-  --space-6: 6px;
-  --space-sm: 8px;
-  --space-10: 10px;
-  --space-12: 12px;
-  --space-14: 14px;
-  --space-md: 16px;
-  --space-20: 20px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --gap: var(--space-md);
-  --pad: clamp(var(--space-md), 3vw, var(--space-lg));
+  /* Общая шкала размеров и отступов */
+  --size-1: 1px;
+  --size-2: 2px;
+  --size-3: 3px;
+  --size-4: 4px;
+  --size-5: 5px;
+  --size-6: 6px;
+  --size-7: 7px;
+  --size-8: 8px;
+  --size-9: 9px;
+  --size-10: 10px;
+  --size-12: 12px;
+  --size-14: 14px;
+  --size-15: 15px;
+  --size-16: 16px;
+  --size-18: 18px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --size-26: 26px;
+  --size-28: 28px;
+  --size-30: 30px;
+  --size-32: 32px;
+  --size-34: 34px;
+  --size-36: 36px;
+  --size-38: 38px;
+  --size-40: 40px;
+  --size-42: 42px;
+  --size-44: 44px;
+  --size-46: 46px;
+  --size-48: 48px;
+  --size-52: 52px;
+  --size-56: 56px;
+  --size-62: 62px;
+  --size-96: 96px;
+  --size-108: 108px;
+  --size-114: 114px;
+  --size-120: 120px;
+  --size-134: 134px;
+  --size-150: 150px;
+  --size-155: 155px;
+  --size-180: 180px;
+  --size-190: 190px;
+  --mobile-nav-width: 338px;
+  --size-360: 360px;
+  --size-420: 420px;
+  --size-440: 440px;
+  --size-520: 520px;
 
-  --radius-small: 6px;
-  --radius-control: 10px;
-  --radius-cell: 12px;
-  --radius-field: 14px;
-  --radius-panel: 16px;
-  --radius-badge: 18px;
-  --radius-period-block: 20px;
-  --radius-card: 24px;
+  --space-xs: var(--size-4);
+  --space-sm: var(--size-8);
+  --space-md: var(--size-16);
+  --space-lg: var(--size-24);
+  --space-xl: var(--size-32);
+
+  --radius-small: var(--size-6);
+  --radius-control: var(--size-12);
+  --radius-panel: var(--size-28);
+  --radius-card: calc(var(--radius-panel) + var(--space-sm));
+  --radius-pill: var(--size-96);
   --radius-round: 50%;
 
-  --app-shell-padding: var(--space-xl);
-  --account-form-width: 344px;
-  --layout-left-sidebar-width: 240px;
-  --content-width: 510px;
-  --page-width: var(--content-width);
-  --rules-page-width: 720px;
-  --wide-width: 1000px;
-  --tab-gap: var(--space-10);
-  --tab-height: 36px;
-  --round-button-size: calc(var(--tab-height) + 2 * var(--space-sm));
-  --input-height: 44px;
-  --auth-input-height: 48px;
+  --account-form-width: var(--size-360);
+  --workspace-width: 944px;
+  --page-width: 640px;
+  --navigation-height: var(--size-52);
+  --navigation-highlight-height: var(--size-40);
+  --icon-size-action: var(--size-20);
+  --icon-size-inline: var(--size-16);
+  --tab-height: var(--size-40);
+  --button-height: var(--size-48);
+
+  --chart-height: clamp(176px, 40vw, 236px);
+  --profile-chart-height: clamp(152px, 32vw, 176px);
 }
 
-@media (max-width: 339px) {
+@media (min-width: 760px) {
   :root {
-    --round-button-size: 44px;
+    --radius-panel: var(--size-32);
+    --radius-card: calc(var(--radius-panel) + var(--size-12));
+    --button-height: var(--size-40);
+    --tab-height: var(--size-32);
   }
 }

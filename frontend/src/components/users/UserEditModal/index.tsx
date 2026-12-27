@@ -1,26 +1,23 @@
+import { useAuthStore } from "@/stores/authStore";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   RefreshCw,
   Shield,
   ShieldOff,
   KeyRound,
-  Check,
-  Copy,
-  Settings,
   Loader2,
   AlertTriangle,
-  Activity,
   RotateCcw,
-  BadgeCheck,
 } from "lucide-react";
 
 import { Modal } from "@/components/ui/Modal";
-import { FormLabel } from "@/components/ui/FormLabel";
+import type { UseFormRegister, FieldErrors } from "react-hook-form";
 import { FormInput } from "@/components/ui/FormInput";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { ModalActions } from "@/components/ui/ModalActions";
-import { ToggleCard } from "@/components/ui/ToggleCard";
+import { SubscriptionFields } from "@/components/users/SubscriptionFields";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { UserStatusPicker } from "@/components/users/UserStatusPicker";
 
@@ -39,26 +36,14 @@ import {
 } from "@/lib/formatters";
 import { DEFAULT_TRAFFIC_LIMIT_GB } from "@/lib/constants";
 import { cn } from "@/lib/cn";
-import type { UserResponse, UserStatusKey } from "@/api/types";
+import type {
+  UpdateUserRequest,
+  UserResponse,
+  UserStatusKey,
+} from "@/api/types";
 import s from "./UserEditModal.module.css";
 
 type Tab = "main" | "statuses" | "access" | "traffic";
-
-function addDays(date: Date, days: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
-
-function parseFormExpiry(value: string | null | undefined) {
-  if (!value) return null;
-
-  const iso = fromInputDatetimeLocal(value);
-  if (!iso) return null;
-
-  const date = new Date(iso);
-  return isNaN(date.getTime()) ? null : date;
-}
 
 // -------------------------------------------------------------
 // Вкладка «Доступ» — роль и Hysteria-пароль
@@ -68,10 +53,12 @@ function AccessTab({
   user,
   register,
   errors,
+  isDirty,
 }: {
+  isDirty: boolean;
   user: UserResponse;
-  register: any;
-  errors: any;
+  register: UseFormRegister<UpdateUserFormValues>;
+  errors: FieldErrors<UpdateUserFormValues>;
 }) {
   const { mutate: setRole, isPending: rolePending } = useSetRole();
   const { mutate: regenerateHy, isPending: regenPending } = useRegenerateHy();
@@ -80,7 +67,6 @@ function AccessTab({
   const [confirmRole, setConfirmRole] = useState(false);
   const [confirmRegen, setConfirmRegen] = useState(false);
   const [newHyPass, setNewHyPass] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   function handleRoleToggle() {
     const newRole = user.role === "admin" ? "user" : "admin";
@@ -88,7 +74,12 @@ function AccessTab({
       { username: user.username, data: { role: newRole } },
       {
         onSuccess: () => {
-          success(`Роль изменена -> ${newRole}`, user.username);
+          success(
+            newRole === "admin"
+              ? "Права администратора выданы"
+              : "Права администратора сняты",
+            user.username,
+          );
           setConfirmRole(false);
         },
         onError: (e) => {
@@ -113,15 +104,10 @@ function AccessTab({
     });
   }
 
-  function copyHyPass() {
-    if (!newHyPass) return;
-    navigator.clipboard.writeText(newHyPass).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
-
   const isAdmin = user.role === "admin";
+  const ownAccount = useAuthStore(
+    (state) => state.user?.username === user.username,
+  );
 
   return (
     <div className={s.accessRoot}>
@@ -138,33 +124,39 @@ function AccessTab({
           </div>
           <div>
             <p className={s.accessRoleTitle}>
-              Роль:{" "}
               <span
                 className={cn(
                   isAdmin ? s.accessRoleValueAdmin : s.accessRoleValueDefault,
                 )}
               >
-                {user.role}
+                {user.role === "admin" ? "Администратор" : "Пользователь"}
               </span>
             </p>
             <p className={s.accessRoleHint}>
-              {isAdmin ? "Полный доступ к панели" : "Обычный пользователь"}
+              {isAdmin ? "Полный доступ к панели" : "Без доступа к панели"}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setConfirmRole(true)}
-          disabled={rolePending}
-          className={s.accessRoleButton}
-        >
-          {rolePending ? (
-            <Loader2 size={12} className={s.spinner} />
-          ) : (
-            <RefreshCw size={12} />
-          )}
-          Сменить
-        </button>
+        {!ownAccount && (
+          <button
+            type="button"
+            onClick={() => setConfirmRole(true)}
+            disabled={rolePending || isDirty}
+            className={s.accessRoleButton}
+          >
+            {rolePending ? (
+              <Loader2 size={12} className={s.spinner} />
+            ) : (
+              <RefreshCw size={12} />
+            )}
+            Сменить роль
+          </button>
+        )}
+        {!ownAccount && isDirty && (
+          <p className={s.accessRoleHint}>
+            Сохраните изменения перед сменой роли.
+          </p>
+        )}
       </div>
 
       {/* Регенерация Hysteria-пароля */}
@@ -177,7 +169,7 @@ function AccessTab({
             <div>
               <p className={s.accessHyTitle}>Hysteria-пароль</p>
               <p className={s.accessHyHint}>
-                Инвалидирует текущую строку подключения
+                После замены понадобится новый ключ подключения
               </p>
             </div>
           </div>
@@ -192,7 +184,7 @@ function AccessTab({
             ) : (
               <RefreshCw size={12} />
             )}
-            Сгенерировать
+            Заменить пароль
           </button>
         </div>
 
@@ -200,17 +192,7 @@ function AccessTab({
           <>
             <div className={s.accessNewPassWrap}>
               <code className={s.accessNewPassCode}>{newHyPass}</code>
-              <button
-                type="button"
-                onClick={copyHyPass}
-                className={s.accessCopyButton}
-              >
-                {copied ? (
-                  <Check size={13} className={s.accessCopyDoneIcon} />
-                ) : (
-                  <Copy size={13} />
-                )}
-              </button>
+              <CopyButton text={newHyPass} />
             </div>
             <p className={s.accessNewPassHint}>
               <AlertTriangle size={11} />
@@ -220,27 +202,29 @@ function AccessTab({
         )}
       </div>
 
-      <div className={s.divider} />
-
-      {/* Новый пароль */}
-      <FormInput
-        label="Новый пароль"
-        type="password"
-        placeholder="Оставьте пустым, чтобы не менять"
-        autoComplete="new-password"
-        error={errors.password?.message}
-        {...register("password")}
-      />
+      {(!isAdmin || ownAccount) && (
+        <>
+          <div className={s.divider} />
+          <FormInput
+            label="Новый пароль аккаунта"
+            type="password"
+            placeholder="Минимум 8 символов"
+            autoComplete="new-password"
+            error={errors.password?.message}
+            {...register("password")}
+          />
+        </>
+      )}
 
       <ConfirmDialog
         open={confirmRole}
         onClose={() => setConfirmRole(false)}
         onConfirm={handleRoleToggle}
-        title={`Сменить роль на «${isAdmin ? "user" : "admin"}»?`}
+        title={`${isAdmin ? "Снять права администратора" : "Назначить администратором"}?`}
         description={
           isAdmin
-            ? `«${user.username}» потеряет доступ к панели администратора.`
-            : `«${user.username}» получит полный доступ к панели администратора.`
+            ? `«${user.username}» потеряет доступ к панели администратора. Подписка отключится.`
+            : `«${user.username}» получит полный доступ к панели администратора. Доступ к сервису включится без ограничения срока.`
         }
         confirmLabel="Сменить"
         loading={rolePending}
@@ -293,8 +277,7 @@ function TrafficTab({ user }: { user: UserResponse }) {
           <div>
             <p className={s.trafficResetTitle}>Сбросить счётчик</p>
             <p className={s.trafficResetHint}>
-              Обнулить траффик пользователя. Исторические данные графика
-              сохранятся.
+              Трафик обнулится. Данные на графике сохранятся.
             </p>
           </div>
         </div>
@@ -336,18 +319,13 @@ interface UserEditModalProps {
 }
 
 export function UserEditModal({ user, onClose }: UserEditModalProps) {
-  const [tab, setTab] = useState<Tab>("main");
+  const admin = user.role === "admin";
+  const [tab, setTab] = useState<Tab>(admin ? "access" : "main");
 
   const { mutate: updateUser, isPending } = useUpdateUser();
   const { success, error } = useToast();
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<UpdateUserFormValues>({
+  const form = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserSchema),
     defaultValues: {
       allowed: user.allowed,
@@ -358,62 +336,35 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
     },
   });
 
-  const allowed = watch("allowed");
-  const active = watch("active");
-  const expiresAt = watch("expires_at");
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, dirtyFields, isDirty },
+  } = form;
   const statuses = watch("statuses");
-
-  const now = new Date();
-  const expiryDate = parseFormExpiry(expiresAt);
-  const hasActiveSubscription = !!active && !!expiryDate && expiryDate > now;
-  const canStartSubscription = !expiryDate || expiryDate <= now;
 
   function toggleStatus(status: UserStatusKey) {
     const next = statuses.includes(status)
       ? statuses.filter((item) => item !== status)
       : [...statuses, status];
 
-    setValue("statuses", next, { shouldValidate: true });
-  }
-
-  function extendActiveSubscription() {
-    if (!hasActiveSubscription || !expiryDate) return;
-
-    setValue(
-      "expires_at",
-      toInputDatetimeLocal(addDays(expiryDate, 29).toISOString()),
-      {
-        shouldDirty: true,
-        shouldValidate: true,
-      },
-    );
-  }
-
-  function startExpiredSubscription() {
-    if (!canStartSubscription) return;
-
-    setValue("active", true, { shouldDirty: true, shouldValidate: true });
-    setValue(
-      "expires_at",
-      toInputDatetimeLocal(addDays(now, 29).toISOString()),
-      {
-        shouldDirty: true,
-        shouldValidate: true,
-      },
-    );
+    setValue("statuses", next, { shouldValidate: true, shouldDirty: true });
   }
 
   function onSubmit(values: UpdateUserFormValues) {
-    const data: UpdateUserFormValues = {
-      allowed: values.allowed,
-      active: values.active,
-      expires_at: values.expires_at
-        ? fromInputDatetimeLocal(values.expires_at as string)
-        : null,
-      statuses: values.statuses,
+    const data: UpdateUserRequest = {
+      ...(dirtyFields.allowed && { allowed: values.allowed }),
+      ...(dirtyFields.active && { active: values.active }),
+      ...(dirtyFields.expires_at && {
+        expires_at: fromInputDatetimeLocal(values.expires_at ?? ""),
+      }),
+      ...(dirtyFields.statuses && { statuses: values.statuses }),
     };
     if (values.password) data.password = values.password;
 
+    if (!Object.keys(data).length) return;
     updateUser(
       { username: user.username, data },
       {
@@ -429,11 +380,11 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
   const usedGb = toGB(user.usedTraffic);
   const trafficPct = Math.min(100, (usedGb / DEFAULT_TRAFFIC_LIMIT_GB) * 100);
 
-  const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: "main", label: "Основное", icon: <Settings size={13} /> },
-    { id: "statuses", label: "Статусы", icon: <BadgeCheck size={13} /> },
-    { id: "access", label: "Доступ", icon: <Shield size={13} /> },
-    { id: "traffic", label: "Трафик", icon: <Activity size={13} /> },
+  const TABS: { id: Tab; label: string }[] = [
+    { id: "main", label: "Основное" },
+    { id: "statuses", label: "Статусы" },
+    { id: "access", label: "Доступ" },
+    { id: "traffic", label: "Трафик" },
   ];
 
   return (
@@ -443,18 +394,14 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
       onClose={onClose}
       title="Редактировать пользователя"
       footer={
-        tab !== "traffic" ? (
+        isDirty ? (
           <ModalActions
             formId="user-edit-form"
             label="Сохранить"
             onCancel={onClose}
             loading={isPending}
           />
-        ) : (
-          <button type="button" onClick={onClose} className={s.closeButton}>
-            Закрыть
-          </button>
-        )
+        ) : null
       }
     >
       <div className={s.root}>
@@ -462,7 +409,9 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
         <div className={s.summary}>
           <div className={s.summaryInfo}>
             <p className={s.summaryName}>{user.username}</p>
-            <p className={s.summaryRole}>{user.role}</p>
+            <p className={s.summaryRole}>
+              {user.role === "admin" ? "Администратор" : "Пользователь"}
+            </p>
           </div>
           <div className={s.summaryTraffic}>
             <span className={s.summaryTrafficText}>
@@ -486,96 +435,48 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
 
         {/* Вкладки */}
         <div className={s.tabs}>
-          {TABS.map((t) => (
+          {TABS.filter(
+            (t) => !admin || t.id === "access" || t.id === "traffic",
+          ).map((t) => (
             <button
               key={t.id}
               type="button"
+              aria-pressed={tab === t.id}
               onClick={() => setTab(t.id)}
               className={cn(
                 s.tabButton,
                 tab === t.id ? s.tabButtonActive : s.tabButtonDefault,
               )}
             >
-              {t.icon}
               {t.label}
             </button>
           ))}
         </div>
 
-        <form
-          id="user-edit-form"
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          className={s.mainForm}
-        >
-          {/* Основная вкладка */}
-          {tab === "main" && (
-            <>
-              <div className={s.mainToggles}>
-                <ToggleCard
-                  label="Доступ к сервису"
-                  description={allowed ? "Не забанен" : "Будет забанен"}
-                  checked={!!allowed}
-                  onChange={(v) => setValue("allowed", v)}
-                />
-                <ToggleCard
-                  label="Подписка"
-                  description={
-                    active ? "Будет активирована" : "Будет отключена"
-                  }
-                  checked={!!active}
-                  onChange={(v) => setValue("active", v)}
-                />
-              </div>
+        <FormProvider {...form}>
+          <form
+            id="user-edit-form"
+            onSubmit={handleSubmit(onSubmit, (invalid) =>
+              setTab(invalid.password ? "access" : "main"),
+            )}
+            noValidate
+            className={s.mainForm}
+          >
+            {tab === "main" && <SubscriptionFields />}
+            {tab === "statuses" && (
+              <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
+            )}
 
-              <div className={s.divider} />
-
-              {/* Дата истечения — нативный datetime-local */}
-              <FormInput
-                label="Истекает"
-                id="user-expires"
-                type="datetime-local"
-                error={errors.expires_at?.message}
-                {...register("expires_at")}
+            {tab === "access" && (
+              <AccessTab
+                isDirty={isDirty}
+                user={user}
+                register={register}
+                errors={errors}
               />
-
-              <div className={s.subscriptionQuick}>
-                <FormLabel>Быстрое продление</FormLabel>
-                <div className={s.subscriptionActions}>
-                  <button
-                    type="button"
-                    onClick={extendActiveSubscription}
-                    disabled={!hasActiveSubscription}
-                    className={s.subscriptionButton}
-                  >
-                    Продлить
-                  </button>
-                  <button
-                    type="button"
-                    onClick={startExpiredSubscription}
-                    disabled={!canStartSubscription}
-                    className={s.subscriptionButton}
-                  >
-                    Активировать
-                  </button>
-                </div>
-                <p className={s.subscriptionHint}>
-                  Продлить — для активных: +29 дней от конечной даты.
-                  <br />
-                  Активировать — для неактивных: +29 дней от текущей даты.
-                </p>
-              </div>
-            </>
-          )}
-
-          {tab === "statuses" && (
-            <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
-          )}
-
-          {tab === "access" && (
-            <AccessTab user={user} register={register} errors={errors} />
-          )}
-        </form>
+            )}
+          </form>
+        </FormProvider>
 
         {tab === "traffic" && <TrafficTab user={user} />}
       </div>

@@ -13,7 +13,7 @@ export type Platform = {
   Icon: ComponentType<{ size?: number }>;
   clientName: string;
   clientIcon: ReactNode | null;
-  clientNote: string | null;
+  clientNote: string;
   clientLink?: {
     label: string;
     url: string;
@@ -114,9 +114,9 @@ export const PLATFORMS: Platform[] = [
     clientName: "Happ",
     clientIcon: <IconHapp />,
     clientNote:
-      "Если приложения нет в вашем App Store — смените регион аккаунта на Армению или США.",
+      "Откройте App Store и установите Happ Proxy Utility. Если приложения нет в магазине, проверьте регион аккаунта.",
     clientLink: {
-      label: "Как сменить регион App Store",
+      label: "Как сменить регион",
       url: "https://support.apple.com/ru-ru/118283",
     },
     downloadUrl:
@@ -131,10 +131,10 @@ export const PLATFORMS: Platform[] = [
     Icon: IconAndroid,
     clientName: "Happ",
     clientIcon: <IconHapp />,
-    clientNote: null,
-    downloadUrl:
-      "https://play.google.com/store/apps/details?id=com.happproxy&pcampaignid=web_share",
-    downloadLabel: "Google Play",
+    clientNote:
+      "На сайте Happ откройте раздел загрузки, выберите Android и скачайте APK. Откройте файл и нажмите «Установить».",
+    downloadUrl: "https://happ.info/",
+    downloadLabel: "Скачать Happ",
     importAction: "Импорт из буфера обмена",
     connectAction: "Выберите профиль в списке и нажмите «Connect».",
   },
@@ -145,10 +145,10 @@ export const PLATFORMS: Platform[] = [
     clientName: "Happ",
     clientIcon: <IconHapp />,
     clientNote:
-      "Если приложения нет в вашем App Store — смените регион аккаунта на Армению или США.",
+      "Установите Happ из Mac App Store. Если приложение недоступно, скачайте DMG для macOS с сайта Happ.",
     clientLink: {
-      label: "Как сменить регион App Store",
-      url: "https://support.apple.com/ru-ru/118283",
+      label: "Сайт Happ",
+      url: "https://happ.info/",
     },
     downloadUrl:
       "https://apps.apple.com/am/app/happ-proxy-utility/id6504287215",
@@ -162,10 +162,10 @@ export const PLATFORMS: Platform[] = [
     Icon: IconWindows,
     clientName: "Happ",
     clientIcon: <IconHapp />,
-    clientNote: null,
+    clientNote: "На сайте Happ откройте раздел загрузки и выберите Windows x64. Запустите установщик и следуйте подсказкам.",
     downloadUrl: "https://happ.info/",
-    downloadLabel: "Happ Info",
-    importAction: "«+» Вставить из буфера обмена",
+    downloadLabel: "Скачать Happ",
+    importAction: "Вставить из буфера обмена",
     connectAction: "Включите переключатель рядом с профилем.",
   },
   {
@@ -175,10 +175,10 @@ export const PLATFORMS: Platform[] = [
     clientName: "Happ",
     clientIcon: <IconHapp />,
     clientNote:
-      "Доступен как AppImage или .deb — выберите вариант под свой дистрибутив.",
+      "На сайте Happ выберите Linux. Для Ubuntu и Debian скачайте DEB, для Fedora — RPM, для Arch — PKG. Установите пакет через менеджер программ.",
     downloadUrl: "https://happ.info/",
-    downloadLabel: "Happ Info",
-    importAction: "«+» Вставить из буфера обмена",
+    downloadLabel: "Скачать Happ",
+    importAction: "Вставить из буфера обмена",
     connectAction: "Выберите профиль и нажмите «Подключиться».",
   },
 ];

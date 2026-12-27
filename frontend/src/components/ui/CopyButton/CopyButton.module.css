@@ -1,23 +1,88 @@
 .iconRoot {
   composes: icon from "../../../styles/patterns.module.css";
 }
-.iconCopied {
-  color: var(--color-success);
-}
 .blockRoot {
-  width: 100%;
-}
-.blockDefault {
+  border-radius: var(--radius-pill);
   composes: primary from "../../../styles/patterns.module.css";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-sm);
 }
-.blockCopied {
-  composes: button from "../../../styles/patterns.module.css";
+@container (max-width: 310px) {
+  .blockRoot {
+    padding-inline: var(--space-xs);
+  }
+  .blockRoot .normal svg {
+    display: none;
+  }
+}
+.iconRoot[data-copied="true"] {
   color: var(--color-success);
   background: var(--color-success-bg);
 }
 
+/* Обе подписи занимают одну ячейку, размер кнопки при смене текста постоянен. */
+.normal,
+.success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+.success,
+[data-copied="true"] > .normal {
+  opacity: 0;
+}
+[data-copied="true"] > .success {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blockRoot {
+    transition:
+      transform var(--duration-base) var(--tab-easing),
+      background-color var(--duration-fast);
+  }
+  .blockRoot[data-copied="false"]:enabled:active {
+    transform: scale(0.97);
+    transition-duration: var(--duration-delay);
+  }
+  .iconRoot {
+    transition:
+      background-color var(--duration-slow) var(--tab-easing),
+      color var(--duration-slow) var(--tab-easing);
+  }
+  .iconRoot > span {
+    transition: opacity var(--duration-quick) ease-out;
+  }
+  .iconRoot[data-copied="true"] > .success,
+  .iconRoot[data-copied="false"] > .normal {
+    transition-delay: var(--duration-stagger);
+  }
+  .blockRoot > span {
+    transition:
+      opacity var(--duration-base) linear,
+      transform var(--duration-base) var(--tab-easing);
+  }
+  .blockRoot[data-copied="true"] .normal {
+    transform: translateY(calc(-1 * var(--space-lg)));
+  }
+  .blockRoot[data-copied="false"] .success {
+    transform: translateY(var(--space-lg));
+  }
+}
 .clipboard {
   position: fixed;
+  top: 50%;
+  left: 50%;
+  width: var(--size-1);
+  height: var(--size-1);
+  padding: 0;
   opacity: 0;
   pointer-events: none;
+  font-size: var(--font-size-input);
 }

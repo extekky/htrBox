@@ -5,7 +5,7 @@ import s from "./ProgressBar.module.css";
 // Типы
 // -------------------------------------------------------------
 
-export type ProgressVariant = "traffic" | "expiry";
+export type ProgressVariant = "traffic" | "expiry" | "share";
 
 export interface ProgressBarProps {
   /** Процент заполнения (0–100). Значения обрезаются до этого диапазона. */
@@ -38,7 +38,11 @@ function getExpiryFill(pct: number): string {
 export function ProgressBar({ value, variant, className }: ProgressBarProps) {
   const clamped = Math.min(100, Math.max(0, value));
   const fill =
-    variant === "traffic" ? getTrafficFill(clamped) : getExpiryFill(clamped);
+    variant === "share"
+      ? s.fillPrimary
+      : variant === "traffic"
+        ? getTrafficFill(clamped)
+        : getExpiryFill(clamped);
 
   return (
     <div className={cn(s.root, className)}>

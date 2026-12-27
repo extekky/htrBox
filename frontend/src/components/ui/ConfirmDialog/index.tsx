@@ -1,6 +1,5 @@
 import { Modal } from "@/components/ui/Modal";
 import { ModalActions } from "@/components/ui/ModalActions";
-import s from "./ConfirmDialog.module.css";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -32,7 +31,6 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal
-      className={s.confirm}
       confirm
       size="sm"
       open={open}

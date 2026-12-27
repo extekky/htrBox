@@ -57,8 +57,10 @@ def list_servers(current_user=Depends(optional_user)):
     if current_user is not None:
         with get_db() as conn:
             with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
-                cur.execute("SELECT role, active FROM users WHERE username = %s", (current_user.username,))
+                cur.execute("SELECT role, active, allowed FROM users WHERE username = %s", (current_user.username,))
                 row = cur.fetchone()
+            if row and not row["allowed"]:
+                raise HTTPException(403, "Account is banned")
             caller_is_admin = row is not None and row["role"] == "admin"
             caller_is_active = row is not None and row["active"] == True
         if not caller_is_active:

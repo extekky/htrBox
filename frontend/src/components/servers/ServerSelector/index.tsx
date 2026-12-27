@@ -1,19 +1,39 @@
-import { ChevronDown, ServerOff } from "lucide-react";
-import { cn } from "@/lib/cn";
+import type { CSSProperties } from "react";
+import { ServerOff } from "lucide-react";
 import s from "./ServerSelector.module.css";
 import type { ServerPublicResponse } from "@/api/types";
 
-interface ServerSelectorProps {
-  servers: ServerPublicResponse[];
+interface ServerSelectorProps<T extends ServerPublicResponse> {
+  servers: T[];
   selectedServerId: string | null;
-  onSelect: (server: ServerPublicResponse) => void;
+  getDetail?: (server: T) => string;
+  onSelect: (server: T) => void;
 }
 
-export function ServerSelector({
+function Location({
+  server,
+  detail,
+}: {
+  server: ServerPublicResponse;
+  detail?: string;
+}) {
+  return (
+    <>
+      <span className={s.itemBody}>
+        <span>{server.country}</span>
+        <span className={s.itemCity}>{server.city}</span>
+      </span>
+      {detail && <span className={s.detail}>{detail}</span>}
+    </>
+  );
+}
+
+export function ServerSelector<T extends ServerPublicResponse>({
   servers,
   selectedServerId,
   onSelect,
-}: ServerSelectorProps) {
+  getDetail,
+}: ServerSelectorProps<T>) {
   if (servers.length === 0) {
     return (
       <div className={s.empty}>
@@ -28,69 +48,35 @@ export function ServerSelector({
     );
   }
 
-  const selected = servers.find((server) => server.id === selectedServerId);
+  const index = servers.findIndex((server) => server.id === selectedServerId);
   return (
-    <>
-      <label className={s.compact}>
-        <span>Сервер</span>
-        <span className={s.current}>
-          {selected
-            ? `${selected.country} · ${selected.city}`
-            : "Выберите сервер"}
-        </span>
-        <select
-          aria-label="Выбор сервера"
-          value={selectedServerId ?? ""}
-          onChange={(event) => {
-            const server = servers.find(
-              (server) => server.id === event.currentTarget.value,
-            );
-            if (server) onSelect(server);
-          }}
+    <div className={s.list} role="group" aria-label="Выбор сервера">
+      {servers.map((server) => (
+        <button
+          key={server.id}
+          type="button"
+          aria-pressed={server.id === selectedServerId}
+          onClick={() => onSelect(server)}
+          className={s.item}
         >
-          {!selectedServerId && (
-            <option value="" disabled>
-              Выберите сервер
-            </option>
-          )}
-          {servers.map((server) => (
-            <option key={server.id} value={server.id}>
-              {server.country} · {server.city}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={16} />
-      </label>
-      <div className={s.list} role="group" aria-label="Выбор сервера">
-        {servers.map((server) => {
-          const isSelected = server.id === selectedServerId;
-
-          return (
-            <button
-              key={server.id}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => onSelect(server)}
-              className={cn(
-                s.item,
-                isSelected ? s.itemSelected : s.itemDefault,
-              )}
-            >
-              {/* Location */}
-              <div className={s.itemBody}>
-                <p
-                  className={
-                    isSelected ? s.itemNameSelected : s.itemNameDefault
-                  }
-                >
-                  {server.country}
-                </p>
-                <p className={s.itemCity}>{server.city}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </>
+          <Location server={server} detail={getDetail?.(server)} />
+        </button>
+      ))}
+      {index >= 0 && (
+        <div
+          className={s.highlight}
+          aria-hidden="true"
+          style={{ "--row": index } as CSSProperties}
+        >
+          <div className={s.labels}>
+            {servers.map((server) => (
+              <span key={server.id} className={s.item}>
+                <Location server={server} detail={getDetail?.(server)} />
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

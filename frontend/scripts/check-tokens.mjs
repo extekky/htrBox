@@ -9,7 +9,7 @@ const files = ["src", "public"].flatMap((dir) =>
 );
 const defined = new Set();
 const reserved =
-  /^--(?:color|font|space|leading|tracking|radius|shadow|duration|motion)-/;
+  /^--(?:color|font|space|size|leading|tracking|radius|shadow|duration|motion)-/;
 const references = [];
 const literalColor =
   /#[\da-f]{3,4}(?:[\da-f]{2}){0,2}\b|\b(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color)\(/i;
@@ -23,16 +23,45 @@ function error(file, line, message) {
   process.exitCode = 1;
 }
 
+const tokenGroups = {
+  font: "font",
+  "font-family": "font-family",
+  "font-size": "font-size",
+  "font-weight": "font-weight",
+  "font-variant-numeric": "font-numbers",
+  "line-height": "leading",
+  "letter-spacing": "tracking",
+};
+
 function check(file, line, prop, value) {
   if (reserved.test(prop)) {
     error(file, line, `Описывайте ${prop} только в src/styles/tokens`);
     return;
   }
-  if (allowed.test(value)) return;
+  if (
+    file.endsWith(".css") &&
+    /\b(?!0(?:px|ms|s)\b)\d+(?:\.\d+)?(?:px|ms|s)\b/.test(value)
+  ) {
+    error(file, line, `Вынесите размер или время в токены: ${prop}: ${value}`);
+  }
   const name = prop.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+  if (typography.test(name)) {
+    if (value === "inherit") return;
+    const token = /^var\(--([\w-]+)\)$/.exec(value)?.[1];
+    const group = tokenGroups[name];
+    if (
+      !token ||
+      !group ||
+      (name === "font" && /^font-(size|family|weight|numbers)-?/.test(token)) ||
+      !(token === group || token.startsWith(group + "-"))
+    ) {
+      error(file, line, `Используйте токен типографики для ${prop}: ${value}`);
+    }
+    return;
+  }
+  if (allowed.test(value)) return;
   if (
     literalColor.test(value) ||
-    (typography.test(name) && !/^var\(--[\w-]+\)$/.test(value)) ||
     (paint.test(name) && !/var\(--|currentColor/i.test(value))
   ) {
     error(
@@ -90,6 +119,13 @@ for (const file of files) {
     postcss.parse(text, { from: file }).walkDecls((decl) => {
       const { prop, value } = decl;
       if (prop.startsWith("--")) defined.add(prop);
+      if (
+        isToken &&
+        /^--(font|leading|tracking)-/.test(prop) &&
+        file !== "src/styles/tokens/typography.css"
+      ) {
+        error(file, decl.source.start.line, "Токены шрифтов определяются в typography.css");
+      }
       if (!isToken) check(file, decl.source.start.line, prop, value);
     });
   } else if (file.endsWith(".svg")) {

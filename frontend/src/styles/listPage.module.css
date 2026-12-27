@@ -1,0 +1,25 @@
+.root {
+  width: min(100%, var(--workspace-width));
+  margin-inline: auto;
+  --page-width: var(--workspace-width);
+}
+.createButton {
+  composes: primary from "./patterns.module.css";
+}
+.toolbar {
+  composes: row from "./patterns.module.css";
+  flex-wrap: wrap;
+  margin: 0 var(--space-xs) var(--space-sm);
+}
+.counter {
+  composes: caption from "./patterns.module.css";
+  padding-inline: var(--space-sm);
+}
+.error {
+  composes: center from "./patterns.module.css";
+  flex-wrap: wrap;
+  padding: var(--space-lg);
+}
+.retry {
+  composes: button from "./patterns.module.css";
+}

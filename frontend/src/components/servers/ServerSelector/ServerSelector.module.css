@@ -1,37 +1,47 @@
 .list {
+  position: relative;
+  grid-auto-rows: 1fr;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
-  gap: var(--space-10);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
 }
 .item {
   composes: row from "../../../styles/patterns.module.css";
-  border-radius: var(--radius-period-block);
+  border-radius: var(--radius-pill);
   padding: var(--space-sm) var(--space-md);
   text-align: left;
+  min-height: var(--button-height);
+  font: var(--font-control);
 }
-.itemSelected {
-  background: var(--color-button-primary-bg);
-  color: var(--color-button-primary-text);
+.list > button {
+  background: var(--color-surface-card);
+  -webkit-tap-highlight-color: transparent;
 }
-.itemDefault {
-  background: var(--color-surface-period);
+@media (hover: hover) {
+  .list > button:hover {
+    background: var(--color-surface-cell-free);
+  }
 }
-.itemDefault:hover {
-  background: var(--color-surface-cell-free);
+.list > button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--size-2);
 }
 .itemBody {
+  composes: controlText from "../../../styles/patterns.module.css";
   overflow-wrap: anywhere;
   min-width: 0;
-}
-.itemNameSelected,
-.itemNameDefault {
-  font-weight: var(--font-weight-regular);
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--space-sm);
 }
 .itemCity {
-  font-size: var(--font-size-label);
-  opacity: 0.8;
+  composes: caption from "../../../styles/patterns.module.css";
 }
 .empty {
+  padding: var(--space-md);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-card);
   composes: center from "../../../styles/patterns.module.css";
 }
 .emptyIcon {
@@ -41,48 +51,47 @@
   font-weight: var(--font-weight-title);
 }
 .emptyHint {
-  composes: hint from "../../../styles/patterns.module.css";
+  composes: caption from "../../../styles/patterns.module.css";
 }
 
-.compact {
-  display: none;
+/* Подписи движутся навстречу плашке и остаются на месте при смене сервера. */
+.highlight {
+  --y: calc(var(--row) * (100% + var(--space-sm)));
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  transform: translateY(var(--y));
 }
-@media (max-width: 1099px) {
-  .list {
-    display: none;
+.labels {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 100%;
+  gap: var(--space-sm);
+  transform: translateY(calc(-1 * var(--y)));
+}
+.labels .itemCity {
+  color: var(--color-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .highlight,
+  .labels {
+    transition: transform var(--tab-motion);
   }
-  .compact {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    position: relative;
-    padding: var(--space-sm) 40px var(--space-sm) var(--space-md);
-    min-height: 56px;
-    font-weight: var(--font-weight-button);
-  }
-  .current {
-    margin-left: auto;
-    text-align: right;
-    font-weight: var(--font-weight-regular);
-    overflow-wrap: anywhere;
-    min-width: 0;
-  }
-  .compact:focus-within {
-    outline: 2px solid var(--color-focus);
-    border-radius: var(--radius-card);
-  }
-  .compact select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .compact svg {
-    position: absolute;
-    right: 16px;
-    pointer-events: none;
-    color: var(--color-text-muted);
-  }
+}
+
+.detail {
+  composes: caption from "../../../styles/patterns.module.css";
+  margin-left: auto;
+  flex: none;
+}
+.labels .detail {
+  color: var(--color-button-primary-text);
 }

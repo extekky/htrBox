@@ -3,20 +3,18 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  border-radius: var(--radius-period-block);
-  padding: var(--space-xs) 9px;
-  font-size: var(--font-size-label);
-  line-height: var(--leading-body);
-  font-weight: var(--font-weight-button);
+  border-radius: var(--radius-pill);
+  padding: var(--space-xs) var(--size-9);
+  font: var(--font-badge);
 }
 .iconOnly {
-  padding: 5px;
+  padding: var(--size-5);
 }
 .compact {
-  padding: 3px var(--space-6);
+  padding: var(--size-3) var(--size-6);
 }
 .interactive {
-  min-height: 30px;
+  min-height: var(--size-30);
 }
 .interactive:hover {
   filter: brightness(0.94);

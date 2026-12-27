@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import s from "./ToggleCard.module.css";
 
@@ -6,6 +7,7 @@ import s from "./ToggleCard.module.css";
 // -------------------------------------------------------------
 
 export interface ToggleCardProps {
+  icon?: ReactNode;
   /** Текст метки, отображаемый в карточке. */
   label: string;
   /** Описание, отображаемое под меткой. */
@@ -39,6 +41,7 @@ export interface ToggleCardProps {
  */
 
 export function ToggleCard({
+  icon,
   label,
   description,
   checked,
@@ -52,7 +55,8 @@ export function ToggleCard({
       onClick={() => onChange(!checked)}
       className={cn(s.root, checked ? s.rootChecked : s.rootUnchecked)}
     >
-      <span>
+      {icon}
+      <span className={s.text}>
         <span className={s.label}>{label}</span>
         <span className={s.description}>{description}</span>
       </span>

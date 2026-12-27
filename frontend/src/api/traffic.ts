@@ -3,7 +3,7 @@ import type { TrafficBucketResponse } from "@/api/types";
 
 /**
  * Получает трафик текущего пользователя за указанный период.
- * - `days` может быть 1, 2 или 3 — это параметр API для выбора периода.
+ * - `days` может быть от 1 до 7 — это параметр API для выбора периода.
  * - Возвращает массив бакетов с трафиком за 5-минутные интервалы.
  */
 export function fetchMyTraffic(days: number): Promise<TrafficBucketResponse[]> {
@@ -13,7 +13,7 @@ export function fetchMyTraffic(days: number): Promise<TrafficBucketResponse[]> {
 /**
  * Получает трафик конкретного пользователя за указанный период.
  * - `username` — имя пользователя.
- * - `days` может быть 1, 2 или 3 — это параметр API для выбора периода.
+ * - `days` может быть от 1 до 7 — это параметр API для выбора периода.
  * - Возвращает массив бакетов с трафиком за 5-минутные интервалы.
  */
 export function fetchUserTraffic(

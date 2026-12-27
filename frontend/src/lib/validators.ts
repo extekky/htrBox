@@ -8,21 +8,14 @@ const usernameSchema = z
   .string()
   .min(1, "Введите имя пользователя")
   .max(64, "Не более 64 символов")
-  .regex(
-    /^[a-zA-Z0-9_]+$/,
-    "Только латинские буквы, цифры и подчёркивание _",
-  );
+  .regex(/^[a-zA-Z0-9_]+$/, "Только латинские буквы, цифры и подчёркивание _");
 
 const passwordSchema = z
   .string()
   .min(8, "Минимум 8 символов")
   .max(128, "Не более 128 символов");
 
-const passwordOptionalSchema = z
-  .string()
-  .max(128, "Не более 128 символов")
-  .optional()
-  .or(z.literal(""));
+const passwordOptionalSchema = passwordSchema.optional().or(z.literal(""));
 
 const expiresAtSchema = z
   .string()

@@ -1,203 +1,21 @@
-.sections {
-  composes: stack from "../../styles/patterns.module.css";
-  gap: var(--space-10);
-}
-.sectionCard {
-  background: var(--color-surface-modal);
-  border-radius: var(--radius-card);
-}
-.sectionCardClosed:hover {
-  background: var(--color-surface-period);
-}
-.sectionButton {
-  composes: between from "../../styles/patterns.module.css";
-  padding: var(--space-md);
-  width: 100%;
-  text-align: left;
-  border-radius: inherit;
-}
-.sectionHead {
-  composes: row from "../../styles/patterns.module.css";
-}
-.sectionAccentBase {
-  composes: icon from "../../styles/patterns.module.css";
-  background: var(--color-surface-period);
-}
-.sectionAccentPrimary,
-.sectionAccentEmerald {
-  color: var(--color-planned-text);
-}
-.sectionAccentAmber,
-.sectionAccentRose {
-  color: var(--color-warning);
-}
-.sectionTitle {
-  font-weight: var(--font-weight-title);
-  font-size: var(--font-size-summary);
-}
-.sectionChevron {
-  transition: transform var(--duration-base);
-}
-.sectionChevronOpen {
-  transform: rotate(180deg);
-}
-.sectionBody {
-  padding: 0 var(--space-md) var(--space-md);
-  font-size: var(--font-size-secondary);
-  line-height: var(--leading-prose);
-}
-.sectionInner,
-.sectionInnerRules {
+.statuses {
   display: grid;
-  gap: var(--space-10);
+  gap: var(--size-12);
 }
-.textMuted {
-  color: var(--color-text-muted);
-}
-.statusCard,
-.ruleCard {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-10);
-  border-radius: var(--radius-field);
-  padding: var(--space-14);
-}
-.statusIcon,
-.ruleIcon {
-  flex: none;
-  margin-top: 3px;
-}
-.statusLabel {
-  font-weight: var(--font-weight-title);
-}
-.statusDescription {
-  margin-top: var(--space-2);
-}
-.statusSuccessWrap,
-.statusMutedWrap,
-.ruleDefaultWrap {
-  background: var(--color-surface-period);
-}
-.statusSuccessLabel,
-.statusSuccessIcon {
-  color: var(--color-success);
-}
-.statusWarningWrap,
-.ruleWarningWrap {
-  background: var(--color-warning-bg);
-}
-.statusWarningLabel,
-.statusWarningIcon,
-.ruleWarningText,
-.ruleWarningIcon {
-  color: var(--color-warning);
-}
-.statusMutedIcon,
-.ruleDefaultIcon {
-  color: var(--color-text-muted);
-}
-.statusMutedLabel,
-.ruleDefaultText {
-  color: var(--color-text-primary);
-}
-.ruleDangerWrap {
-  background: var(--color-error-bg);
-}
-.ruleDangerIcon,
-.ruleDangerText {
-  color: var(--color-error);
-}
-.paymentGrid {
+.statuses li {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-  gap: var(--space-10);
+  grid-template-columns: var(--size-134) minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: var(--size-12);
 }
-.paymentPlanCard {
-  border-radius: var(--radius-period-block);
-  padding: var(--space-md);
+.statuses li > :first-child {
+  width: var(--size-134);
+  min-height: var(--size-30);
 }
-.paymentPlanBase {
-  background: var(--color-planned-bg);
-  color: var(--color-planned-text);
-}
-.paymentPlanPlus {
-  background: var(--color-surface-period);
-}
-.paymentPlanHeader {
-  composes: between from "../../styles/patterns.module.css";
-}
-.paymentPlanName {
-  composes: row from "../../styles/patterns.module.css";
-}
-.paymentPlanIcon,
-.paymentPlanPlusIcon {
-  width: 16px;
-  height: 16px;
-}
-.paymentPlanTitle,
-.paymentPlanPlusTitle {
-  font-weight: var(--font-weight-title);
-}
-.paymentPrice {
-  margin: var(--space-sm) 0;
-}
-.paymentPriceValue {
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-title);
-}
-.paymentPriceUnit {
-  margin-left: 5px;
-}
-.paymentFeatures {
-  display: grid;
-  gap: var(--space-6);
-}
-.paymentFeaturesBase,
-.paymentFeaturesPlus {
-  font-size: var(--font-size-label);
-}
-.paymentFeature {
-  composes: row from "../../styles/patterns.module.css";
-}
-.paymentFeatureIcon,
-.paymentFeaturePlusIcon {
-  flex: none;
-}
-.paymentPlanSoon {
-  font-size: var(--font-size-label);
-  color: var(--color-warning);
-}
-.paymentPlanTeaser {
-  margin: var(--space-12) 0;
-}
-.supportCard {
-  composes: stack from "../../styles/patterns.module.css";
-}
-.supportCopy {
-  line-height: var(--leading-prose);
-}
-.supportHint {
-  color: var(--color-text-muted);
-}
-.supportLinks {
-  composes: row from "../../styles/patterns.module.css";
-  flex-wrap: wrap;
-}
-.supportLink {
-  composes: primary from "../../styles/patterns.module.css";
-}
-.supportLinkSecondary {
-  composes: accent from "../../styles/patterns.module.css";
-}
-.supportLinkIcon {
-  flex: none;
-}
-.supportLinkText {
-  display: flex;
-}
-.supportLinkTitle {
-  font-size: var(--font-size-secondary);
-}
-.ruleText {
-  line-height: var(--leading-prose);
+@media (max-width: 520px) {
+  .statuses li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
 }

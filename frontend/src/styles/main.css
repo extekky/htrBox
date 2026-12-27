@@ -7,9 +7,7 @@
 @layer base, patterns;
 @layer base {
   :root {
-    font-family: var(--font-family-base);
-    font-size: var(--font-size-summary);
-    line-height: var(--leading-body);
+    font: var(--font-body);
     color: var(--color-text-primary);
     background: var(--color-surface-modal);
     -webkit-text-size-adjust: 100%;
@@ -79,15 +77,15 @@
   textarea::placeholder {
     color: var(--color-text-muted);
     opacity: 1;
-    font-size: var(--font-size-label);
+    font: inherit;
   }
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
+    outline: var(--focus-ring);
+    outline-offset: var(--size-3);
   }
   input:focus,
   textarea:focus {
-    outline: 2px solid var(--color-focus);
+    outline: var(--focus-ring);
     outline-offset: 0;
   }
   svg,
@@ -96,10 +94,7 @@
     flex-shrink: 0;
   }
   strong,
-  b,
-  h1,
-  h2,
-  h3 {
+  b {
     font-weight: var(--font-weight-title);
   }
   code,
@@ -114,8 +109,8 @@
   h1,
   h2,
   h3 {
-    line-height: var(--leading-tight);
-    font-size: var(--font-size-title);
+    font: var(--font-title);
+    letter-spacing: var(--tracking-tight);
   }
   table {
     border-collapse: collapse;
@@ -146,9 +141,9 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: var(--duration-reduced) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: var(--duration-reduced) !important;
   }
 }
 

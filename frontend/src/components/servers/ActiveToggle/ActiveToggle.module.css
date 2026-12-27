@@ -1,10 +1,10 @@
 .root {
   display: flex;
   align-items: center;
-  width: 56px;
-  height: 30px;
-  padding: 3px;
-  border-radius: var(--radius-badge);
+  width: var(--size-56);
+  height: var(--size-30);
+  padding: var(--size-3);
+  border-radius: var(--radius-panel);
 }
 .on {
   background: var(--color-button-primary-bg);
@@ -13,14 +13,14 @@
   background: var(--color-border);
 }
 .thumb {
-  width: 24px;
-  height: 24px;
+  width: var(--size-24);
+  height: var(--size-24);
   background: var(--color-surface-modal);
   border-radius: var(--radius-round);
   transition: transform var(--duration-base);
 }
 .thumbOn {
-  transform: translateX(26px);
+  transform: translateX(var(--size-26));
 }
 .thumbOff {
   transform: translateX(0);

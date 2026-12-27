@@ -1,6 +1,6 @@
 .root {
   composes: stack from "../../../styles/patterns.module.css";
-  gap: 7px;
+  gap: var(--field-gap, var(--size-7));
 }
 .inputWrap {
   position: relative;
@@ -9,13 +9,14 @@
 .input {
   width: 100%;
   display: block;
-  height: var(--field-height, var(--input-height));
-  border-radius: var(--radius-cell);
-  padding: 0 var(--space-md);
+  height: var(--button-height);
+  border-radius: var(--radius-control);
+  padding: var(--field-gap, 0) var(--space-md);
   background: var(--field-bg, var(--color-surface-card));
 }
 .input[type="date"],
 .input[type="datetime-local"] {
+  padding-block: 0;
   appearance: none;
   min-width: 0;
   max-width: 100%;
@@ -26,15 +27,15 @@
   margin: 0;
 }
 .inputError {
-  box-shadow: inset 0 0 0 1px var(--color-error);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-error);
 }
 .inputPadBoth,
 .inputPadLeft {
-  padding-left: 42px;
+  padding-left: var(--size-42);
 }
 .inputPadBoth,
 .inputPadRight {
-  padding-right: 46px;
+  padding-right: var(--size-46);
 }
 .iconLeft,
 .iconRight {
@@ -44,21 +45,21 @@
   color: var(--color-text-muted);
 }
 .iconLeft {
-  left: 14px;
+  left: var(--size-14);
   pointer-events: none;
 }
 .iconRight {
-  right: 2px;
+  right: var(--size-2);
 }
 .eyeBtn {
   composes: center from "../../../styles/patterns.module.css";
-  width: 44px;
-  height: 44px;
+  width: var(--button-height);
+  height: var(--button-height);
 }
 .eyeBtn:hover {
   color: var(--color-text-primary);
 }
 .errorText {
-  font-size: var(--font-size-label);
+  font: var(--font-caption);
   color: var(--color-error);
 }
