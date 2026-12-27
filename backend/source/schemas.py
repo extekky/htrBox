@@ -27,12 +27,18 @@ from pydantic import BaseModel, Field, field_validator
 # DB row type returned by require_user / require_admin dependencies
 # ---------------------------------------------------------------------------
 
+RoleType = Literal["admin", "user"]
+UserStatusType = Literal["friend", "paid", "school", "trial"]
+
+
 class UserRow(TypedDict):
     username: str
-    role:     str
-    allowed:  bool
-    active:   bool
-    statuses: list[str]
+    role: RoleType
+    allowed: bool
+    active: bool
+    usedTraffic: float
+    expires_at: datetime | None
+    statuses: list[UserStatusType]
 
 
 # ---------------------------------------------------------------------------
@@ -40,10 +46,6 @@ class UserRow(TypedDict):
 # ---------------------------------------------------------------------------
 
 _USERNAME_PATTERN = r"^[a-zA-Z0-9_-]+$"
-
-# Valid role values
-RoleType = Literal["admin", "user"]
-UserStatusType = Literal["friend", "paid", "school", "trial"]
 
 
 def _parse_expires_at(value: str | datetime | None) -> datetime | None:
