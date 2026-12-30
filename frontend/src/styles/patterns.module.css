@@ -36,6 +36,10 @@
   .hint {
     composes: caption;
   }
+  .itemText {
+    font: var(--font-item);
+    letter-spacing: var(--tracking-item);
+  }
   .controlText {
     font: var(--font-control);
   }

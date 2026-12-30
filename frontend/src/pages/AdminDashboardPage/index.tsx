@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Users, UserRoundX, Pencil, RefreshCw, Search, X } from "lucide-react";
-import { MenuLink } from "@/components/layout/PageMenu";
+import { Pencil, Search, X } from "lucide-react";
+import { ActivityChart } from "./ActivityChart";
 
 import { PageCard } from "@/components/layout/PageCard";
 import { ServerSelector } from "@/components/servers/ServerSelector";
 import { StatusBadge } from "@/components/users/StatusBadge";
 import { useAuthStore } from "@/stores/authStore";
-import { Spinner } from "@/components/ui/Spinner";
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { SectionCard, SectionEmpty } from "@/components/dashboard/SectionCard";
 import { UserViewModal } from "@/components/users/UserViewModal";
@@ -42,19 +41,13 @@ export function AdminDashboardPage() {
   const [query, setQuery] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
 
-  const refreshing = people.isFetching || hosts.isFetching || online.isFetching;
   function refresh() {
     void people.refetch();
     void hosts.refetch();
     void online.refetch();
   }
 
-  if (people.isLoading)
-    return (
-      <div className={s.state}>
-        <Spinner size="lg" />
-      </div>
-    );
+  if (people.isLoading) return null;
   if (!people.data)
     return (
       <div className={s.state} role="alert">
@@ -96,34 +89,11 @@ export function AdminDashboardPage() {
   const current = users.find((u) => u.username === dialog?.name);
   const activeServers = servers.filter((server) => server.active).length;
   const activeUsers = users.filter((u) => u.active && u.allowed).length;
-  const blocked = users.filter((u) => !u.allowed).length;
-  const compact = connections.length < 2 && expiring.length < 2;
-  const updated =
-    online.dataUpdatedAt &&
-    new Date(online.dataUpdatedAt).toLocaleTimeString("ru-RU", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
   const Avatar = pickAvatar(username);
-  const links = (
-    <section className={s.links} aria-label="Управление пользователями">
-      <MenuLink
-        href="/users"
-        icon={Users}
-        label={`Все пользователи · ${users.length}`}
-      />
-      <MenuLink
-        href="/users?status=blocked"
-        icon={UserRoundX}
-        label={`Заблокированы · ${blocked}`}
-      />
-    </section>
-  );
   return (
     <div className={s.root}>
       <PageCard>
-        <div className={s.grid} data-compact={compact}>
+        <div className={s.grid}>
           <div className={s.column}>
             <header className={s.identity}>
               <div aria-hidden="true">
@@ -131,23 +101,6 @@ export function AdminDashboardPage() {
               </div>
               <h1>{username}</h1>
               <StatusBadge type="role" role="admin" />
-              <button
-                type="button"
-                className={s.icon}
-                aria-label="Обновить данные"
-                title={
-                  updated
-                    ? `Обновить данные · онлайн на ${updated}`
-                    : "Обновить данные"
-                }
-                onClick={refresh}
-                disabled={refreshing}
-              >
-                <RefreshCw
-                  size={16}
-                  className={refreshing ? s.spin : undefined}
-                />
-              </button>
             </header>
             {people.isError && (
               <p role="alert">Не удалось обновить пользователей</p>
@@ -223,17 +176,9 @@ export function AdminDashboardPage() {
                 </button>
               )}
             </SectionCard>
-            {!compact && links}
           </div>
           <div className={s.column}>
-            <SectionCard
-              title="Серверы"
-              action={
-                <Link className={s.link} href="/servers">
-                  Управление
-                </Link>
-              }
-            >
+            <SectionCard title="Серверы">
               {hosts.isLoading ? (
                 <SectionEmpty label="Загружаем серверы…" />
               ) : hosts.isError ? (
@@ -347,7 +292,11 @@ export function AdminDashboardPage() {
               )}
             </SectionCard>
           </div>
-          {compact && links}
+          <ActivityChart
+            servers={servers}
+            serverId={selected?.id ?? null}
+            onSelect={setServerId}
+          />
         </div>
       </PageCard>
       {current &&

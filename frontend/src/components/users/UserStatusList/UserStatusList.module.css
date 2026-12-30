@@ -7,3 +7,11 @@
   width: var(--size-15);
   height: var(--size-15);
 }
+.statusTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--size-12) var(--space-md);
+  border-radius: var(--radius-pill);
+  vertical-align: middle;
+}

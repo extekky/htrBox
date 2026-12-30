@@ -1,19 +1,17 @@
 .statuses {
+  container-type: inline-size;
   display: grid;
   gap: var(--size-12);
+  list-style: none;
 }
 .statuses li {
   display: grid;
-  grid-template-columns: var(--size-134) minmax(0, 1fr);
+  grid-template-columns: var(--size-108) minmax(0, 1fr);
   align-items: center;
   justify-items: start;
   gap: var(--size-12);
 }
-.statuses li > :first-child {
-  width: var(--size-134);
-  min-height: var(--size-30);
-}
-@media (max-width: 520px) {
+@container (max-width: 290px) {
   .statuses li {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xs);

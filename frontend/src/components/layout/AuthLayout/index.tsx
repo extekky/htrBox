@@ -38,8 +38,8 @@ export function AuthLayout({
               Поддержка
             </a>
             <span aria-hidden="true">·</span>
-            <Link href="/service" state={{ registration, fromAuth: true }}>
-              Об услуге
+            <Link href="/service" state={{ registration }}>
+              Условия подписки
             </Link>
           </nav>
         </footer>

@@ -15,14 +15,14 @@ interface SubscriptionValue {
 
 /**
  * Вернуть лейбл и CSS-классы для бейджа статуса аккаунта.
- * Приоритет: заблокирован -> неактивен -> активен.
+ * Приоритет: бан -> неактивен -> активен.
  */
 export function getAccountStatus(
   profile: Pick<UserResponse | UserSessionInfo, "allowed" | "active">,
 ) {
   if (!profile.allowed) {
     return {
-      label: "Заблокирован",
+      label: "Бан",
       color: tones.danger,
     };
   }

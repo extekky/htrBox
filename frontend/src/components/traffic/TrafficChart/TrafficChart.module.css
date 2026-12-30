@@ -11,11 +11,10 @@
 .headerBody {
   flex: 1 1 var(--size-96);
 }
-.title {
-  font: var(--font-section);
-}
 .total {
+  margin-top: var(--size-6);
   font: var(--font-title);
+  letter-spacing: var(--tracking-tight);
   font-variant-numeric: var(--font-numbers);
 }
 .totalPlaceholder,
@@ -40,7 +39,7 @@
 }
 .axisLabel {
   fill: var(--color-text-muted);
-  font-size: var(--font-size-micro);
+  font: var(--font-micro);
 }
 .stateWrap {
   composes: center from "../../../styles/patterns.module.css";
@@ -59,7 +58,7 @@
   font: var(--font-caption);
 }
 .tooltipValue {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -89,14 +88,14 @@
 }
 .empty .stateText {
   color: var(--color-text-muted);
-  line-height: var(--leading-body);
 }
 .vpn .stateText {
   font: var(--font-caption);
   color: var(--color-text-muted);
 }
 .plot {
-  composes: caption from "../../../styles/patterns.module.css";
+  font: var(--font-micro);
+  color: var(--color-text-muted);
   height: 100%;
   display: flex;
   flex-direction: column;

@@ -7,6 +7,8 @@
 }
 .title {
   font: var(--font-section);
+  color: var(--color-text-section);
+  letter-spacing: var(--tracking-section);
 }
 .hint {
   composes: hint from "../../../styles/patterns.module.css";

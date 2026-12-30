@@ -1,0 +1,69 @@
+.root {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.controls {
+  composes: between from "../../styles/patterns.module.css";
+  flex-wrap: wrap;
+}
+.controls > * {
+  flex: 1 1 var(--size-190);
+}
+.periods {
+  composes: tabs from "../../styles/patterns.module.css";
+  overflow: clip;
+}
+.track {
+  composes: track from "../../components/ui/TabHighlight/TabHighlight.module.css";
+  --tab-radius: calc(var(--tab-height) / 2);
+  --tab-gap: var(--space-xs);
+  width: 100%;
+}
+.period {
+  composes: tab from "../../styles/patterns.module.css";
+  color: var(--color-text-muted);
+}
+.server {
+  font: var(--font-control);
+  color: var(--color-text-primary);
+  background: var(--color-surface-card);
+  min-width: 0;
+  height: calc(var(--tab-height) + 2 * var(--space-xs));
+  border: none;
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-md);
+  text-overflow: ellipsis;
+}
+.detail {
+  font: var(--font-badge);
+  margin-block: var(--space-md) var(--space-sm);
+}
+.chart {
+  display: flex;
+  height: var(--size-96);
+}
+.chart button {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding-inline: var(--size-1);
+}
+.chart span {
+  width: 100%;
+  min-height: var(--size-2);
+  background: var(--color-button-primary-bg);
+  border-radius: var(--size-6);
+  opacity: 0.35;
+}
+.chart button[aria-pressed="true"] span {
+  opacity: 1;
+}
+.axis {
+  composes: between caption from "../../styles/patterns.module.css";
+  margin-top: var(--space-xs);
+}
+@media (max-width: 480px) {
+  .axis span:nth-child(2) {
+    display: none;
+  }
+}

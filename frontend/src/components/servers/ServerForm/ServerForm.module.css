@@ -16,6 +16,8 @@
 }
 .section {
   font: var(--font-section);
+  color: var(--color-text-section);
+  letter-spacing: var(--tracking-section);
 }
 .mode {
   composes: button from "../../../styles/patterns.module.css";

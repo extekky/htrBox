@@ -21,7 +21,7 @@ export type StatusFilter =
 export const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "Все" },
   { value: "active", label: "Активные" },
-  { value: "blocked", label: "Заблокированные" },
+  { value: "blocked", label: "Бан" },
   { value: "inactive", label: "Неактивные" },
   { value: "expiring", label: "Истекают за 7 дней" },
 ];
@@ -50,7 +50,7 @@ interface UserTableToolbarProps {
  * Панель инструментов для управления списком пользователей.
  *
  * - Поиск по имени в реальном времени.
- * - Фильтрация по статусу (активные, заблокированные и т.д.).
+ * - Фильтрация по статусу (активные, в бане и т.д.).
  * - Массовые действия (отключение выбранных пользователей).
  * - Отображение счетчика результатов.
  */

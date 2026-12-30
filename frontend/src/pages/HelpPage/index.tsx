@@ -1,8 +1,6 @@
-import { useHistoryState } from "wouter/use-browser-location";
 import {
   BookOpen,
   CircleHelp,
-  FileText,
   Files,
   Info,
   Mail,
@@ -12,7 +10,6 @@ import { PageCard } from "@/components/layout/PageCard";
 import { MenuLink } from "@/components/layout/PageMenu";
 import s from "@/components/layout/PageMenu/PageMenu.module.css";
 import {
-  LEGAL_DOCUMENTS,
   SUPPORT_EMAIL_URL,
   SUPPORT_TELEGRAM_URL,
 } from "@/lib/constants";
@@ -30,30 +27,28 @@ export function SupportLinks() {
       <MenuLink
         href={SUPPORT_EMAIL_URL}
         icon={Mail}
-        label="Написать на почту"
+        label="Электронная почта"
         hint="Ответ может занять больше времени"
       />
     </section>
   );
 }
 
-export function SupportAndProject({
-  fromHelp = false,
-}: {
-  fromHelp?: boolean;
-}) {
+function ProjectLinks() {
+  return (
+    <section className={s.section}>
+      <h2>О проекте</h2>
+      <MenuLink href="/about" icon={Info} label="О HtrBox" />
+      <MenuLink href="/service" icon={Files} label="Условия подписки" />
+    </section>
+  );
+}
+
+export function SupportAndProject() {
   return (
     <>
       <SupportLinks />
-      <section className={s.section}>
-        <h2>О проекте</h2>
-        <MenuLink href="/about" icon={Info} label="О сервисе" />
-        {fromHelp ? (
-          <MenuLink href="/service" icon={Files} label="Об услуге" />
-        ) : (
-          <MenuLink href="/documents" icon={Files} label="Документы" />
-        )}
-      </section>
+      <ProjectLinks />
     </>
   );
 }
@@ -64,29 +59,10 @@ export function HelpPage() {
       <section className={s.section}>
         <h2>Начало работы</h2>
         <MenuLink href="/chekavo" icon={BookOpen} label="Как подключиться" />
-        <MenuLink href="/manual" icon={CircleHelp} label="Справка" />
+        <MenuLink href="/manual" icon={CircleHelp} label="Частые вопросы" />
       </section>
-      <SupportAndProject fromHelp />
-    </PageCard>
-  );
-}
-
-export function DocumentsPage() {
-  const registration =
-    useHistoryState<{ registration?: boolean }>()?.registration === true;
-  return (
-    <PageCard title="Документы">
-      <section className={s.section}>
-        {LEGAL_DOCUMENTS.map(({ href, title }) => (
-          <MenuLink
-            key={href}
-            href={href}
-            icon={FileText}
-            label={title}
-            state={{ registration }}
-          />
-        ))}
-      </section>
+      <ProjectLinks />
+      <SupportLinks />
     </PageCard>
   );
 }

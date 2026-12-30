@@ -11,7 +11,10 @@
 }
 .label {
   font: var(--font-section);
+  color: var(--color-text-section);
+  letter-spacing: var(--tracking-section);
   margin-bottom: auto;
+  hyphens: auto;
 }
 .value {
   font: var(--font-metric);

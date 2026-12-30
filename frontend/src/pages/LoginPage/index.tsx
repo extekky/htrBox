@@ -65,7 +65,7 @@ export function LoginPage() {
           toastError("Неверные данные", "Проверьте имя пользователя и пароль");
           setFocus("password");
         } else if (err.status === 403) {
-          toastError("Аккаунт заблокирован", "Обратитесь к администратору");
+          toastError("Бан аккаунта", "Обратитесь к администратору");
         } else if (err.status === 429) {
           toastError(
             "Слишком много попыток",

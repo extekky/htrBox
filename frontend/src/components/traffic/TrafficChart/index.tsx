@@ -10,7 +10,6 @@ import {
 
 import {
   getTrafficPeriod,
-  trafficPeriods,
   type TrafficPeriod,
 } from "@/lib/trafficPeriod";
 import { VpnPlot } from "./VpnPlot";
@@ -23,7 +22,7 @@ import {
 } from "./formatters";
 import { cn } from "@/lib/cn";
 import s from "./TrafficChart.module.css";
-import range from "./TrafficPeriod.module.css";
+import { TrafficPeriodSwitch, periodText } from "./TrafficPeriodSwitch";
 import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { useTraffic, type TrafficDays } from "@/hooks/useTraffic";
@@ -49,17 +48,6 @@ const PADDING = {
   bottom: 26,
   left: 42,
 } as const;
-
-const RANGE_OPTIONS = trafficPeriods.map((value) => ({
-  value,
-  label: `${value}д`,
-}));
-
-const PERIOD_TEXT: Record<TrafficPeriod, string> = {
-  1: "сутки",
-  3: "3 дня",
-  7: "7 дней",
-};
 
 interface TrafficChartProps {
   username?: string;
@@ -101,11 +89,14 @@ export function TrafficChart({
   // useTraffic заполняет пропуски нулями даже при пустом ответе API.
   const isEmpty = !isLoading && !isError && totalGb === 0;
   const total = formatTraffic(totalGb, vpn);
+  const periodLabel = days === 1 ? "день" : periodText[days];
   return (
     <Card className={cn(s.root, vpn && s.vpn)}>
       <div className={s.header}>
         <div className={s.headerBody}>
-          <p className={s.title}>{vpn ? "График" : "Трафик"}</p>
+          <h2>
+            {vpn ? "График" : "Трафик"} за {periodLabel}
+          </h2>
           <p className={s.total} aria-busy={isLoading}>
             {vpn ? (
               <span className={s.totalValue}>
@@ -120,54 +111,11 @@ export function TrafficChart({
           {!vpn && isLoading && <p className={s.subtitle}>Обновляем данные</p>}
         </div>
 
-        <div
-          className={range.tabs}
-          data-days={days}
-          role="tablist"
-          aria-label="Период графика трафика"
-        >
-          {RANGE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              id={`traffic-tab-${chartUid}-${option.value}`}
-              role="tab"
-              aria-selected={days === option.value}
-              tabIndex={days === option.value ? 0 : -1}
-              aria-controls={panelId}
-              onKeyDown={(event) => {
-                if (
-                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
-                    event.key,
-                  )
-                )
-                  return;
-                event.preventDefault();
-                const index = RANGE_OPTIONS.indexOf(option);
-                const count = RANGE_OPTIONS.length;
-                const next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? count - 1
-                      : (index +
-                          (event.key === "ArrowRight" ? 1 : -1) +
-                          count) %
-                        count;
-                const button =
-                  event.currentTarget.parentElement?.querySelectorAll("button")[
-                    next
-                  ];
-                button?.focus();
-                button?.click();
-              }}
-              className={range.tabButton}
-              onClick={() => setDays(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <TrafficPeriodSwitch
+          value={days}
+          onChange={setDays}
+          chart={{ uid: chartUid, panelId }}
+        />
       </div>
 
       <div
@@ -186,7 +134,7 @@ export function TrafficChart({
             <p className={s.stateText}>Не удалось загрузить трафик</p>
           </div>
         ) : isEmpty ? (
-          <p className={s.stateText}>Нет трафика за {PERIOD_TEXT[days]}</p>
+          <p className={s.stateText}>Нет трафика за {periodLabel}</p>
         ) : vpn ? (
           <VpnPlot key={days} data={rawData} days={days} />
         ) : (

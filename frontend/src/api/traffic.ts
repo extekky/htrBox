@@ -24,3 +24,22 @@ export function fetchUserTraffic(
     `/traffic/user/${encodeURIComponent(username)}?days=${days}`,
   );
 }
+
+export type ActivityPeriod = "hour" | "day" | "week";
+
+/**
+ * Получает число уникальных пользователей с трафиком. Доступно только администраторам.
+ * - `period` — последний час, сутки или неделя.
+ * - `serverId` — идентификатор сервера или `null` для всех серверов.
+ * - `counts` содержит число пользователей по интервалам, `total` — за весь период без повторов.
+ */
+export function fetchActivity(period: ActivityPeriod, serverId: string | null) {
+  const params = new URLSearchParams({ period });
+  if (serverId) params.set("server_id", serverId);
+  return get<{
+    start: string;
+    minutes: number;
+    total: number;
+    counts: number[];
+  }>(`/traffic/activity?${params}`);
+}

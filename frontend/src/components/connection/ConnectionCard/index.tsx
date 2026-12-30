@@ -10,6 +10,7 @@ import { useAuthStore, selectUser } from "@/stores/authStore";
 import { initServerData } from "@/app/initServerData";
 import { ApiRequestError } from "@/api/client";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { happUrl } from "@/lib/happUrl";
 import { useToast } from "@/hooks/useToast";
 import s from "./ConnectionCard.module.css";
 
@@ -100,7 +101,11 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
               <Eye className={s.eye} size="var(--icon-size-action)" aria-hidden />
               <EyeOff className={s.eyeOff} size="var(--icon-size-action)" aria-hidden />
             </button>
-            <CopyButton key={selectedServer?.id} variant="block" text={key} />
+            <CopyButton
+              key={selectedServer?.id}
+              variant="block"
+              text={happUrl(key, selectedServer)}
+            />
           </>
         ) : (
           hasServers && (

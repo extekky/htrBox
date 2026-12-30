@@ -37,7 +37,7 @@ export const USER_STATUS_OPTIONS: UserStatusKey[] = [
   "trial",
 ];
 
-const STATUS_ORDER: ResolvedUserStatusKey[] = [
+const STATUS_ORDER: readonly ResolvedUserStatusKey[] = [
   "admin",
   "paid",
   "school",

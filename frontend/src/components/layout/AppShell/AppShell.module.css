@@ -11,8 +11,29 @@
   .main {
     animation: pageEnter var(--page-motion);
   }
+  :root[data-page-transition] {
+    view-transition-name: none;
+  }
+  :root[data-page-transition="capture"] .main {
+    view-transition-name: page;
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(page) {
+    animation: none;
+  }
+  ::view-transition-old(page) {
+    animation: pageExit var(--duration-quick) ease-out both;
+  }
+  @keyframes pageExit {
+    to {
+      opacity: 0;
+    }
+  }
   @keyframes pageEnter {
-    from {
+    /* Сначала даём старому тексту погаснуть. */
+    0%, 38% {
       opacity: 0;
       transform: translateY(var(--page-offset));
     }

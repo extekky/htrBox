@@ -70,6 +70,7 @@
   input,
   textarea,
   select {
+    font: var(--font-body);
     font-size: var(--font-size-input);
     scroll-margin-block: var(--space-lg);
   }
@@ -101,16 +102,26 @@
   pre,
   kbd,
   samp {
-    font-family: var(--font-family-mono);
+    font: var(--font-mono);
   }
   small {
     font-size: var(--font-size-label);
   }
-  h1,
-  h2,
-  h3 {
+  h1 {
     font: var(--font-title);
     letter-spacing: var(--tracking-tight);
+  }
+  h2 {
+    font: var(--font-section);
+    color: var(--color-text-section);
+    letter-spacing: var(--tracking-section);
+  }
+  h3 {
+    font: var(--font-item);
+    letter-spacing: var(--tracking-item);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
   }
   table {
     border-collapse: collapse;

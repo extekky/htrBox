@@ -11,10 +11,9 @@
 }
 .header {
   text-align: center;
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--size-28);
 }
 .title {
-  font: var(--font-title);
   margin-top: var(--space-md);
 }
 .footer {
@@ -24,9 +23,11 @@
 }
 .link {
   color: var(--color-text-primary);
+  font: var(--font-label);
   display: inline-block;
 }
 .links {
+  flex-wrap: wrap;
   composes: center from "../../../styles/patterns.module.css";
   margin-top: var(--size-12);
 }

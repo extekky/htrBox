@@ -60,7 +60,8 @@
   min-width: 0;
 }
 .title {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
+  letter-spacing: var(--tracking-section);
 }
 .description {
   composes: hint from "../../../styles/patterns.module.css";

@@ -12,16 +12,7 @@ export const SUPPORT_EMAIL_URL = "mailto:garryerel@gmail.com";
 export const SUPPORT_TELEGRAM_URL = "https://t.me/stdoq";
 
 export const LEGAL_DOCUMENTS = [
-  {
-    href: "/service",
-    label: "Услуга",
-    title: "Описание услуги и условия предоставления",
-  },
-  { href: "/refund", label: "Возврат", title: "Возврат и отмена платежа" },
-  { href: "/offer", label: "Оферта", title: "Договор оферты" },
-  {
-    href: "/privacy",
-    label: "Данные",
-    title: "Политика обработки персональных данных",
-  },
+  { href: "/service", label: "Услуга" },
+  { href: "/offer", label: "Условия" },
+  { href: "/privacy", label: "Данные" },
 ] as const;

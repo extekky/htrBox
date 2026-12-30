@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   ClipboardPaste,
-  Globe,
   Plus,
 } from "lucide-react";
 import {
@@ -14,6 +13,8 @@ import {
   DropDownMenuItem,
   DropDownMenuTrigger,
 } from "@/components/ui/DropDownMenu";
+import { TabHighlight } from "@/components/ui/TabHighlight";
+import { useTabHighlight } from "@/hooks/useTabHighlight";
 import { Link } from "wouter";
 import { PLATFORMS, type Platform } from "./platforms";
 import { Steps, Step } from "./Panel";
@@ -44,8 +45,20 @@ function initialPlatform() {
   return PLATFORMS.find((item) => item.id === id) ?? PLATFORMS[0];
 }
 
+function PlatformLabel({ item }: { item: Platform }) {
+  return (
+    <>
+      <span aria-hidden>
+        <item.Icon />
+      </span>
+      {item.name}
+    </>
+  );
+}
+
 export function Guide() {
   const [platform, setPlatform] = useState(initialPlatform);
+  const track = useTabHighlight<HTMLDivElement>(platform.id);
 
   function choose(item: Platform) {
     setPlatform(item);
@@ -65,29 +78,33 @@ export function Guide() {
           role="group"
           aria-label="Выберите устройство"
         >
-          {PLATFORMS.map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              aria-pressed={platform.id === item.id}
-              onClick={() => choose(item)}
-            >
-              <span aria-hidden>
-                <item.Icon size={18} />
-              </span>
-              {item.name}
-            </button>
-          ))}
+          <div className={s.track} ref={track}>
+            {PLATFORMS.map((item) => (
+              <button
+                type="button"
+                className={s.platform}
+                key={item.id}
+                aria-pressed={platform.id === item.id}
+                onClick={() => choose(item)}
+              >
+                <PlatformLabel item={item} />
+              </button>
+            ))}
+            <TabHighlight>
+              {PLATFORMS.map((item) => (
+                <span className={s.platform} key={item.id}>
+                  <PlatformLabel item={item} />
+                </span>
+              ))}
+            </TabHighlight>
+          </div>
         </div>
         <DropDownMenu>
           <DropDownMenuTrigger
             className={s.device}
             aria-label={`Устройство: ${platform.name}`}
           >
-            <span aria-hidden>
-              <platform.Icon size={18} />
-            </span>
-            {platform.name}
+            <PlatformLabel item={platform} />
             <ChevronDown size={16} aria-hidden />
           </DropDownMenuTrigger>
           <DropDownMenuContent align="end" aria-label="Выберите устройство">
@@ -171,10 +188,9 @@ export function Guide() {
             ещё раз и повторите импорт.
           </p>
           <div className={s.verify}>
-            <Globe size={18} aria-hidden />
             <p>
               Когда Happ покажет, что соединение установлено, откройте любой
-              сайт в браузере.
+              сайт в браузере для проверки.
             </p>
           </div>
         </Step>

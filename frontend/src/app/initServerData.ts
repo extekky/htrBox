@@ -5,7 +5,7 @@ import { useServerStore } from "@/stores/serverStore";
 
 /** Загружает активные серверы и обновляет ссылки для текущего пользователя. */
 export async function initServerData(username: string): Promise<void> {
-  const { setSelectedServer, setUrlMap, setServers, selectedServer } =
+  const { setSelectedServer, setUrlMap, setServers } =
     useServerStore.getState();
 
   // Получаем список всех серверов и оставляем только те, что помечены как активные
@@ -33,13 +33,7 @@ export async function initServerData(username: string): Promise<void> {
   // Сохраняем полученную карту URL в глобальный store
   setUrlMap(urlMap);
 
-  // Логика автоматического выбора сервера:
-  // Проверяем, существует ли ранее выбранный сервер и остался ли он в списке активных
-  const isPersistedValid =
-    selectedServer && active.some((s) => s.id === selectedServer.id);
-
-  if (!isPersistedValid) {
-    // Если сохраненный сервер невалиден или отсутствует — выбираем первый из списка активных
-    setSelectedServer(active[0]);
-  }
+  // Берём актуальные страну и город, сохраняя выбор даже при смене сервера во время загрузки.
+  const selectedId = useServerStore.getState().selectedServer?.id;
+  setSelectedServer(active.find((server) => server.id === selectedId) ?? active[0] ?? null);
 }

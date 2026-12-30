@@ -37,7 +37,7 @@ export function SubscriptionFields() {
       <div className={s.toggles}>
         <ToggleCard
           label="Доступ к сервису"
-          description={allowed ? "Разрешён" : "Заблокирован"}
+          description={allowed ? "Разрешён" : "Бан"}
           checked={allowed}
           onChange={(v) => setValue("allowed", v, { shouldDirty: true })}
         />

@@ -1,5 +1,5 @@
 import { useVisibilityPreference } from "@/hooks/useVisibilityPreference";
-import range from "@/components/traffic/TrafficChart/TrafficPeriod.module.css";
+import { TrafficPeriodSwitch } from "@/components/traffic/TrafficChart/TrafficPeriodSwitch";
 import { ToggleCard } from "@/components/ui/ToggleCard";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,8 @@ import {
   CalendarDays,
   ChartLine,
   ChevronRight,
+  Eye,
+  EyeOff,
   KeyRound,
   LockKeyhole,
   Sparkles,
@@ -22,7 +24,6 @@ import {
   getTrafficPeriod,
   saveTrafficPeriod,
   type TrafficPeriod,
-  trafficPeriods,
 } from "@/lib/trafficPeriod";
 import { initServerData } from "@/app/initServerData";
 import { useServerStore } from "@/stores/serverStore";
@@ -63,7 +64,7 @@ function HysteriaSection({
     } catch {
       // Повторная загрузка доступна в профиле.
     }
-    error("Не удалось загрузить новый ключ", "Обновите ключи в профиле.");
+    error("Не удалось загрузить новые ключи", "Обновите ключи в профиле.");
   }
 
   function replaceKey() {
@@ -76,7 +77,7 @@ function HysteriaSection({
       },
       onError: () => {
         error(
-          "Не удалось перевыпустить ключ",
+          "Не удалось перевыпустить ключи",
           "Проверьте соединение и попробуйте снова.",
         );
       },
@@ -97,10 +98,8 @@ function HysteriaSection({
       >
         <MenuIcon icon={KeyRound} />
         <span>
-          Перевыпустить ключ
-          <small>
-            {active ? "Старый ключ отключится" : "Доступно после активации"}
-          </small>
+          Перевыпустить ключи
+          {!active && <small>Доступно после активации</small>}
         </span>
         <ChevronRight size={18} aria-hidden />
       </button>
@@ -109,8 +108,8 @@ function HysteriaSection({
         onClose={close}
         onConfirm={replaceKey}
         loading={isPending}
-        title="Перевыпустить ключ?"
-        description="Старый ключ сразу перестанет работать. Добавьте новый ключ на каждом устройстве. Пароль для входа не изменится."
+        title="Перевыпустить ключи?"
+        description="Старые ключи сразу перестанут работать. Добавьте новые ключи на каждом устройстве. Пароль для входа не изменится."
         confirmLabel="Перевыпустить"
       />
       <Modal
@@ -118,7 +117,7 @@ function HysteriaSection({
         size="sm"
         onClose={close}
         title="Готово"
-        description="Старый ключ больше не действует. Замените его на новый."
+        description="Старые ключи больше не действуют. Замените их на новые."
         footer={<ModalActions label="Закрыть" onConfirm={close} />}
       />
     </>
@@ -138,6 +137,17 @@ function AccountPasswordSection({
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const [, navigate] = useLocation();
 
+  const [visible, setVisible] = useState(false);
+  const visibilityLabel = visible ? "Скрыть все пароли" : "Показать все пароли";
+  const VisibilityIcon = visible ? EyeOff : Eye;
+  const passwordProps = {
+    type: visible ? "text" : "password",
+    rightSlot: null,
+    readOnly: isPending,
+    autoCapitalize: "none",
+    autoCorrect: "off",
+    spellCheck: false,
+  };
   const [editing, setEditing] = useState(false);
   const {
     register,
@@ -151,6 +161,7 @@ function AccountPasswordSection({
   });
 
   function closeEditor() {
+    setVisible(false);
     setEditing(false);
     reset();
   }
@@ -211,9 +222,7 @@ function AccountPasswordSection({
         }}
       >
         <MenuIcon icon={LockKeyhole} />
-        <span>
-          Сменить пароль<small>Нужно будет войти заново</small>
-        </span>
+        <span>Сменить пароль</span>
         <ChevronRight size={18} />
       </button>
       <Modal
@@ -226,11 +235,23 @@ function AccountPasswordSection({
             formId="change-password"
             onCancel={closeEditor}
             loading={isPending}
-          />
+          >
+            <button
+              type="button"
+              className={s.visibilityButton}
+              aria-label={visibilityLabel}
+              title={visibilityLabel}
+              disabled={isPending}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => setVisible((value) => !value)}
+            >
+              <VisibilityIcon size={20} aria-hidden />
+            </button>
+          </ModalActions>
         }
         loading={isPending}
         title="Смена пароля"
-        description="После смены пароля войдите заново на всех устройствах. Ключ останется прежним."
+        description="После смены пароля войдите заново на всех устройствах. Ключи останутся прежними."
       >
         <form
           id="change-password"
@@ -240,9 +261,9 @@ function AccountPasswordSection({
         >
           {!isAdmin && (
             <FormInput
-              label="Текущий пароль"
-              type="password"
-              readOnly={isPending}
+              aria-label="Текущий пароль"
+              placeholder="Текущий пароль"
+              {...passwordProps}
               autoComplete="current-password"
               error={errors.password?.message}
               {...register("password")}
@@ -250,19 +271,18 @@ function AccountPasswordSection({
           )}
 
           <FormInput
-            label="Новый пароль"
-            type="password"
-            readOnly={isPending}
+            aria-label="Новый пароль"
+            placeholder="Новый пароль"
+            {...passwordProps}
             autoComplete="new-password"
-            placeholder="От 8 до 128 символов"
             error={errors.new_password?.message}
             {...register("new_password")}
           />
 
           <FormInput
-            label="Повторите новый пароль"
-            type="password"
-            readOnly={isPending}
+            aria-label="Повторите новый пароль"
+            placeholder="Повторите новый пароль"
+            {...passwordProps}
             autoComplete="new-password"
             error={errors.confirm_password?.message}
             {...register("confirm_password")}
@@ -290,48 +310,7 @@ function TrafficPeriodPicker() {
     }
   }
 
-  return (
-    <div
-      role="radiogroup"
-      aria-labelledby="chart-period"
-      className={range.tabs}
-      data-days={period}
-    >
-      {trafficPeriods.map((days, index) => (
-        <button
-          key={days}
-          type="button"
-          role="radio"
-          className={range.tabButton}
-          aria-label={days === 1 ? "1 день" : days === 3 ? "3 дня" : "7 дней"}
-          aria-checked={period === days}
-          tabIndex={period === days ? 0 : -1}
-          onClick={() => select(days)}
-          onKeyDown={(event) => {
-            const count = trafficPeriods.length;
-            let next: number;
-            switch (event.key) {
-              case "ArrowLeft":
-              case "ArrowUp":
-                next = (index + count - 1) % count;
-                break;
-              case "ArrowRight":
-              case "ArrowDown":
-                next = (index + 1) % count;
-                break;
-              default:
-                return;
-            }
-            event.preventDefault();
-            event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
-            select(trafficPeriods[next]);
-          }}
-        >
-          {days}д
-        </button>
-      ))}
-    </div>
-  );
+  return <TrafficPeriodSwitch value={period} onChange={select} labelledBy="chart-period" />;
 }
 
 function InterfaceSettings({ isAdmin }: { isAdmin: boolean }) {
@@ -364,7 +343,7 @@ function InterfaceSettings({ isAdmin }: { isAdmin: boolean }) {
             <div className={s.periodCard}>
               <MenuIcon icon={CalendarDays} />
               <p className={s.periodTitle} id="chart-period">
-                Период по умолчанию
+                Период по умолчанию, дней
               </p>
               <TrafficPeriodPicker />
             </div>

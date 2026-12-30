@@ -1,4 +1,4 @@
 .root {
-  composes: hint from "../../../styles/patterns.module.css";
-  font-weight: var(--font-weight-regular);
+  font: var(--font-label);
+  color: var(--color-text-muted);
 }

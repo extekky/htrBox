@@ -1,16 +1,16 @@
 import { useLayoutEffect, useRef } from "react";
 
-export function useTabHighlight<T extends HTMLElement>(active: string) {
+export function useTabHighlight<T extends HTMLElement>(active: string | number) {
   const nav = useRef<T>(null);
 
   useLayoutEffect(() => {
     const bar = nav.current;
     if (!bar) return;
-    const buttons = bar.querySelectorAll("a");
+    const buttons = bar.querySelectorAll("a, button");
 
     const align = () => {
       const current = bar.querySelector(
-        '[aria-current="page"], [aria-pressed="true"]',
+        '[aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]',
       );
       if (!current) {
         bar.style.setProperty("--tab-left", "0px");

@@ -15,7 +15,7 @@
   max-width: calc(100% - var(--button-height) - var(--action-gap));
 }
 
-.group[data-settings="true"] {
+.group[data-right="true"] {
   transform: translateX(
     calc((var(--button-height) + var(--action-gap)) / -2)
   );
@@ -31,13 +31,21 @@
   right: calc(100% + var(--action-gap));
   color: var(--color-text-primary);
 }
-.logout {
+:is(.logout, .loading) {
   left: calc(100% + var(--action-gap));
+}
+.logout {
   color: var(--color-error);
+}
+.loading {
+  color: var(--color-planned-text);
+}
+.spin {
+  composes: spin from "../../../styles/patterns.module.css";
 }
 
 .back,
-.logout {
+:is(.logout, .loading) {
   background: var(--color-surface-card);
   position: absolute;
   top: 50%;
@@ -45,7 +53,7 @@
 }
 
 .back[inert],
-.logout[inert] {
+:is(.logout, .loading)[inert] {
   visibility: hidden;
   opacity: 0;
   transform: translateY(-50%) scale(0.7);
@@ -59,14 +67,7 @@
 }
 
 .nav {
-  position: relative;
-}
-
-.nav,
-.labels {
-  display: flex;
-  align-items: center;
-  gap: var(--size-2);
+  composes: track from "../../ui/TabHighlight/TabHighlight.module.css";
 }
 
 .item {
@@ -92,40 +93,6 @@
   );
 }
 
-/* Два края плашки движутся независимо, а подписи компенсируют оба сдвига. */
-.highlight,
-.end,
-.labels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  user-select: none;
-}
-
-.highlight {
-  inset-block: var(--highlight-inset);
-  overflow: hidden;
-  border-radius: var(--tab-radius) 0 0 var(--tab-radius);
-  transform: translateX(var(--tab-left, 0px));
-}
-
-.end {
-  overflow: hidden;
-  border-radius: 0 var(--tab-radius) var(--tab-radius) 0;
-  background: var(--color-button-primary-bg);
-  transform: translateX(
-    calc(0px - var(--tab-left, 0px) - var(--tab-right, 100%))
-  );
-}
-
-.labels {
-  transform: translateX(var(--tab-right, 100%));
-}
-
-.highlight .item {
-  color: var(--color-button-primary-text);
-}
-
 .item:focus-visible {
   outline: var(--focus-ring);
   outline-offset: calc(-1 * var(--size-2));
@@ -143,7 +110,7 @@
   }
 
   .back,
-  .logout {
+  :is(.logout, .loading) {
     transition:
       transform var(--duration-slide) ease-out var(--duration-delay),
       opacity var(--duration-fade) ease var(--duration-delay),
@@ -161,23 +128,16 @@
   }
 
   .back[inert],
-  .logout[inert] {
+  :is(.logout, .loading)[inert] {
     transition:
       transform var(--duration-base) ease,
       opacity var(--duration-feedback) ease,
       visibility 0s var(--duration-base);
   }
-
-  .highlight,
-  .end,
-  .labels {
-    will-change: transform;
-    transition: transform var(--tab-motion);
-  }
 }
 
 .back,
-.logout {
+:is(.logout, .loading) {
   display: grid;
   place-items: center;
   border-radius: var(--radius-round);
@@ -196,14 +156,6 @@
     --action-gap: var(--space-xs);
   }
   .group .item {
-    font-size: var(--font-size-label);
+    font-size: var(--font-size-badge);
   }
-}
-
-.returnLink {
-  composes: button from "../../../styles/patterns.module.css";
-  display: flex;
-  width: fit-content;
-  margin-inline: auto;
-  background: var(--color-surface-card);
 }

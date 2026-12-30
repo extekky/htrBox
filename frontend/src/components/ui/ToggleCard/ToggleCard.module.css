@@ -16,7 +16,7 @@
   margin-right: auto;
 }
 .label {
-  composes: controlText from "../../../styles/patterns.module.css";
+  composes: itemText from "../../../styles/patterns.module.css";
   display: block;
 }
 .description {

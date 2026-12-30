@@ -15,7 +15,7 @@ import s from "./Modal.module.css";
 interface ModalProps {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   description?: string;
   size?: "sm" | "md" | "lg";
   footer?: ReactNode;

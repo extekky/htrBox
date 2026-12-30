@@ -7,16 +7,21 @@ import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
 import { UsersPage } from "@/pages/UsersPage";
 import { ServersPage } from "@/pages/ServersPage";
 import { ProfilePage } from "@/pages/ProfilePage";
-import { DocumentsPage, HelpPage } from "@/pages/HelpPage";
+import { HelpPage } from "@/pages/HelpPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { ManualPage } from "@/pages/ManualPage";
 import { ChekavoPage } from "@/pages/ChekavoPage";
 import { AboutPage } from "@/pages/AboutPage";
 import { OfferPage } from "@/pages/LegalPages/OfferPage";
 import { PrivacyPage } from "@/pages/LegalPages/PrivacyPage";
-import { RefundPage } from "@/pages/LegalPages/RefundPage";
+import { useHistoryState } from "wouter/use-browser-location";
 import { ServicePage } from "@/pages/LegalPages/ServicePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+
+function DocumentRedirect({ to }: { to: string }) {
+  const state = useHistoryState();
+  return <Redirect to={to} replace state={state} />;
+}
 
 // -------------------------------------------------------------
 // Тип пропса — общий для всех гардов
@@ -105,10 +110,14 @@ export function AppRouter() {
         <PublicOnlyRoute component={RegisterPage} />
       </Route>
 
-      <Route path="/documents" component={DocumentsPage} />
+      <Route path="/documents">
+        <DocumentRedirect to="/service" />
+      </Route>
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/service" component={ServicePage} />
-      <Route path="/refund" component={RefundPage} />
+      <Route path="/refund">
+        <DocumentRedirect to="/offer#refund" />
+      </Route>
       <Route path="/offer" component={OfferPage} />
 
       {/* -- Только для администраторов ----------------------- */}

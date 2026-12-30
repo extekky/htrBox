@@ -25,6 +25,8 @@
 }
 .userName {
   font: var(--font-section);
+  color: var(--color-text-section);
+  letter-spacing: var(--tracking-section);
 }
 .badges {
   flex-wrap: wrap;

@@ -14,7 +14,7 @@ const sections = new Set([
   "/users",
   "/servers",
 ]);
-const helpPages = new Set(["/manual", "/about", "/documents", "/chekavo"]);
+const helpPages = new Set(["/manual", "/about", "/chekavo"]);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -30,9 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [location]);
-  const showDocuments =
-    (isDocument && !admin) || (!signedIn && location === "/documents");
-  if (!sections.has(location) && !(signedIn && parentTab) && !showDocuments)
+  if (!sections.has(location) && !(signedIn && parentTab) && !isDocument)
     return (
       <div key={location} className={s.main}>
         {children}
@@ -40,14 +38,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   return (
     <div className={s.root}>
-      {showDocuments ? (
-        <DocumentBar location={location} fromHelp={signedIn} />
+      {isDocument ? (
+        <DocumentBar location={location} parentTab={signedIn ? parentTab : null} />
       ) : (
         <TopBar
           location={location}
           admin={admin}
           parentTab={parentTab}
-          backTo={isDocument ? "/documents" : parentTab}
         />
       )}
       <main key={location} className={s.main}>

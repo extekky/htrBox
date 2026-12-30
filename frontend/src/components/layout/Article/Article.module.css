@@ -1,0 +1,33 @@
+.article {
+  padding: var(--panel-padding);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-modal);
+  font: var(--font-body);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.article header {
+  padding-bottom: var(--size-20);
+  border-bottom: var(--divider);
+}
+.article h1,
+.article h3 {
+  color: var(--color-text-primary);
+}
+.article h1 {
+  margin-bottom: var(--size-12);
+}
+.article h2 {
+  margin: var(--space-lg) 0 var(--size-6);
+}
+.article h3 {
+  margin: var(--space-md) 0 var(--size-6);
+}
+.article p + p {
+  margin-top: var(--space-sm);
+}
+.article a {
+  color: var(--color-focus);
+  text-decoration: underline;
+}

@@ -21,13 +21,11 @@ export function MenuLink({
   icon: Icon,
   label,
   hint,
-  state,
 }: {
   href: string;
   icon: LucideIcon;
   label: string;
   hint?: string;
-  state?: { registration: boolean };
 }) {
   const internal = href.startsWith("/");
   const Arrow = internal ? ChevronRight : ArrowUpRight;
@@ -43,7 +41,7 @@ export function MenuLink({
   );
   if (internal)
     return (
-      <Link className={s.row} href={href} state={state}>
+      <Link className={s.row} href={href}>
         {content}
       </Link>
     );
@@ -60,15 +58,15 @@ export function MenuLink({
 }
 
 export function Question({
-  icon: Icon,
   title,
+  defaultOpen = false,
   children,
 }: {
-  icon: LucideIcon;
   title: string;
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
     <div className={s.question}>
@@ -79,7 +77,6 @@ export function Question({
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
       >
-        <MenuIcon icon={Icon} />
         {title}
         <ChevronDown className={s.chevron} size={18} aria-hidden />
       </button>

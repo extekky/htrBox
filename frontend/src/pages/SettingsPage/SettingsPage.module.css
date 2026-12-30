@@ -1,12 +1,9 @@
-.accountForm input[name="new_password"]::placeholder {
-  font-size: var(--font-size-label);
-}
 .switches {
   display: grid;
 }
 .hint {
   composes: hint from "../../styles/patterns.module.css";
-  line-height: var(--leading-body);
+  text-align: center;
   margin: var(--size-10) 0 var(--space-sm);
 }
 .periodReveal {
@@ -28,7 +25,19 @@
 }
 .switches > [role="switch"] + [role="switch"],
 .periodCard {
+  position: relative;
+}
+.switches > [role="switch"] + [role="switch"]::before,
+.periodCard::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto var(--menu-indent);
   border-top: var(--divider);
+}
+@media (hover: hover) {
+  .switches > [role="switch"]:hover {
+    background-color: var(--color-surface-period);
+  }
 }
 .periodCard {
   composes: between from "../../styles/patterns.module.css";
@@ -36,13 +45,23 @@
   padding-top: var(--size-12);
 }
 .periodTitle {
-  composes: controlText from "../../styles/patterns.module.css";
+  composes: itemText from "../../styles/patterns.module.css";
   flex: 1;
   overflow-wrap: anywhere;
-  hyphens: auto;
+  text-wrap: balance;
 }
-.periodCard [role="radiogroup"]::before {
-  will-change: transform;
+@media (max-width: 420px) {
+  .periodCard {
+    display: grid;
+    grid-template-columns: var(--menu-icon) minmax(0, 1fr);
+  }
+  .periodCard > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+.visibilityButton {
+  composes: cancel from "../../components/ui/ModalActions/ModalActions.module.css";
 }
 .accountForm {
   composes: stack from "../../styles/patterns.module.css";

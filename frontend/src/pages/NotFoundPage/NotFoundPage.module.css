@@ -6,12 +6,15 @@
   composes: stack from "../../styles/patterns.module.css";
   max-width: var(--size-420);
   text-align: center;
+  padding-inline: var(--space-md);
 }
 .title {
   margin-bottom: var(--space-sm);
 }
 .subtitle {
-  composes: caption from "../../styles/patterns.module.css";
+  font: var(--font-body);
+  color: var(--color-text-secondary);
+  text-wrap: balance;
 }
 .card {
   composes: stack from "../../styles/patterns.module.css";

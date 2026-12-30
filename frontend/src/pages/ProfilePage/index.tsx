@@ -1,9 +1,8 @@
 import { useVisibilityPreference } from "@/hooks/useVisibilityPreference";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { AlertTriangle, Clock, Loader2 } from "lucide-react";
 
 import { Card } from "@/components/ui/Card";
-import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
 import { ConnectionCard } from "@/components/connection/ConnectionCard";
 import { TrafficChart } from "@/components/traffic/TrafficChart";
@@ -11,7 +10,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ServerSelector } from "@/components/servers/ServerSelector";
 
 import { pickAvatar } from "@/components/users/Avatars";
-import { StatusChip } from "@/components/users/StatusBadge";
+import { AccountStatusChip } from "@/components/users/StatusBadge";
 import { UserStatusList } from "@/components/users/UserStatusList";
 import { PageCard } from "@/components/layout/PageCard";
 import { useMe } from "@/hooks/useUsers";
@@ -42,7 +41,7 @@ import {
   getSubscriptionValue,
   getExpiryPct,
 } from "@/lib/account";
-import { getResolvedUserStatuses, getStatusPayload } from "@/lib/userStatuses";
+import { getStatusPayload } from "@/lib/userStatuses";
 
 import { SbpLogo } from "./SbpLogo";
 import s from "./ProfilePage.module.css";
@@ -144,10 +143,10 @@ function PaymentCard() {
     <section className={s.paymentCard}>
       <div className={s.paymentMain}>
         <div>
-          <h2 className={s.statLabel}>Оплата через СБП</h2>
+          <h2>Оплата через СБП</h2>
           <p className={s.statValue}>
             {paymentAmount}{" "}
-            <span className={s.statUnit}>за {paymentPeriodDays} дней</span>
+            <span className={s.statSub}>за {paymentPeriodDays} дней</span>
           </p>
         </div>
         <SbpLogo />
@@ -184,9 +183,6 @@ export function ProfilePage() {
   const selectedServer = useServerStore(selectSelectedServer);
   const setSelectedServer = useServerStore(selectSetSelectedServer);
   const servers = useServerStore((s) => s.servers);
-  const [selectedStatusKey, setSelectedStatusKey] = useState<string | null>(
-    null,
-  );
 
   // Фильтруем только активные серверы
   const activeServers = useMemo(
@@ -223,9 +219,6 @@ export function ProfilePage() {
   // Бейдж статуса (цвет + лейбл) из общей утилиты
   const accountStatus = getAccountStatus(profile);
   const statusPayload = getStatusPayload(profile);
-  const userStatuses = getResolvedUserStatuses(statusPayload);
-  const selectedStatus =
-    userStatuses.find((status) => status.key === selectedStatusKey) ?? null;
   const subscriptionValue = getSubscriptionValue(expiresAt, daysLeft, timeLeft);
 
   const subscriptionColor = !expiresAt
@@ -260,26 +253,21 @@ export function ProfilePage() {
                 <Avatar />
               </div>
               <h1>{profile.username}</h1>
-              <StatusChip className={cn(s.status, accountStatus.color)}>
-                {accountStatus.label}
-              </StatusChip>
+              <AccountStatusChip {...accountStatus} />
               <UserStatusList
                 user={statusPayload}
                 className={s.badges}
                 interactive={profile.allowed}
-                onSelect={setSelectedStatusKey}
               />
             </header>
             <section className={s.summary}>
               {/* Плитка трафика */}
               <Card className={s.statCard}>
-                <p className={s.statLabel}>Трафик</p>
+                <h2>Трафик</h2>
                 <div className={s.statBody}>
                   <div className={s.statPrimaryRow}>
-                    <p className={s.statValue}>
-                      {usedGb.toFixed(2)}
-                      <span className={s.statUnit}>ГБ</span>
-                    </p>
+                    <p className={s.statValue}>{usedGb.toFixed(2)}</p>
+                    <span className={s.statSub}>ГБ</span>
                   </div>
                   <div className={s.statSecondaryRow}>
                     <p className={s.statSub}>
@@ -292,7 +280,7 @@ export function ProfilePage() {
 
               {/* Плитка подписки — значение зависит от expiryTier */}
               <Card className={s.statCard}>
-                <p className={s.statLabel}>Подписка</p>
+                <h2>Подписка</h2>
                 <div className={s.statBody}>
                   <div className={s.statPrimaryRow}>
                     <div className={s.subValueWrap}>
@@ -300,7 +288,13 @@ export function ProfilePage() {
                       {subscriptionValue.icon && (
                         <Clock size={14} className={subscriptionColor} />
                       )}
-                      <p className={cn(s.subValue, subscriptionColor)}>
+                      <p
+                        className={cn(
+                          s.subValue,
+                          subscriptionValue.icon && s.countdown,
+                          subscriptionColor,
+                        )}
+                      >
                         {subscriptionValue.text}
                       </p>
                       {/* Единица измерения «дн.» — только для дней */}
@@ -332,7 +326,7 @@ export function ProfilePage() {
             </section>
             {isActive && (
               <section className={s.connectionCard}>
-                <h2 className={s.statLabel}>Подключение</h2>
+                <h2>Подключение</h2>
                 <ServerSelector
                   servers={activeServers}
                   selectedServerId={selectedServer?.id ?? null}
@@ -346,28 +340,6 @@ export function ProfilePage() {
           </div>
         </PageCard>
       </div>
-
-      {profile.allowed && selectedStatus && (
-        <Modal
-          open
-          onClose={() => setSelectedStatusKey(null)}
-          title={selectedStatus.label}
-          description="Что означает этот статус"
-          size="sm"
-        >
-          <div className={s.statusModalBody}>
-            <UserStatusList
-              user={{
-                role: selectedStatus.key === "admin" ? "admin" : "user",
-                statuses:
-                  selectedStatus.key === "admin" ? [] : [selectedStatus.key],
-              }}
-              className={s.statusModalStatus}
-            />
-            <p className={s.statusModalText}>{selectedStatus.description}</p>
-          </div>
-        </Modal>
-      )}
     </>
   );
 }

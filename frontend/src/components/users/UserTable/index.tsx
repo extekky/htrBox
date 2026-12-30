@@ -189,7 +189,7 @@ export function UserTable({ onEdit }: UserTableProps) {
 
     kickUsers.mutate(usernames, {
       onSuccess: ({ blocked_in_db, kick_errors }) => {
-        const message = `Заблокировано пользователей: ${blocked_in_db}`;
+        const message = `Бан получили: ${blocked_in_db}`;
         if (kick_errors?.length) {
           error(
             message,

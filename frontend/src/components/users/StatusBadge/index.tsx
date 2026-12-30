@@ -56,8 +56,12 @@ export function StatusChip({
   );
 }
 
+export function AccountStatusChip({ label, color }: { label: string; color: string }) {
+  return <StatusChip className={cn(s.account, color)}>{label}</StatusChip>;
+}
+
 // -------------------------------------------------------------
-// Статус "Разрешён / Заблокирован"
+// Статус "Разрешён / Бан"
 // -------------------------------------------------------------
 
 interface AllowedBadgeProps {
@@ -68,7 +72,7 @@ function AllowedBadge({ value }: AllowedBadgeProps) {
   return value ? (
     <StatusChip className={s.allowed}>Доступ открыт</StatusChip>
   ) : (
-    <StatusChip className={s.danger}>Заблокирован</StatusChip>
+    <StatusChip className={s.danger}>Бан</StatusChip>
   );
 }
 
@@ -133,7 +137,7 @@ function ExpiryBadge({ iso }: ExpiryBadgeProps) {
 
 /**
  * Универсальный компонент для отображения различных статусов в виде "пилюль".
- * Поддерживает: разрешён/заблокирован, активен/неактивен, роль и срок действия.
+ * Поддерживает: разрешён/бан, активен/неактивен, роль и срок действия.
  */
 export type StatusBadgeProps =
   | { type: "allowed"; value: boolean }

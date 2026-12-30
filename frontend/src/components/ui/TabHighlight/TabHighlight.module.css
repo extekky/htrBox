@@ -1,0 +1,53 @@
+.track {
+  position: relative;
+}
+
+.track,
+.labels {
+  display: flex;
+  align-items: center;
+  gap: var(--tab-gap, var(--size-2));
+}
+
+/* Два края плашки движутся независимо, а подписи компенсируют оба сдвига. */
+.highlight,
+.end,
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.highlight {
+  inset-block: var(--highlight-inset, 0px);
+  overflow: hidden;
+  border-radius: var(--tab-radius) 0 0 var(--tab-radius);
+  transform: translateX(var(--tab-left, 0px));
+}
+
+.end {
+  overflow: hidden;
+  border-radius: 0 var(--tab-radius) var(--tab-radius) 0;
+  background: var(--color-button-primary-bg);
+  transform: translateX(
+    calc(0px - var(--tab-left, 0px) - var(--tab-right, 100%))
+  );
+}
+
+.labels {
+  transform: translateX(var(--tab-right, 100%));
+}
+
+.labels > span {
+  color: var(--color-button-primary-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .highlight,
+  .end,
+  .labels {
+    will-change: transform;
+    transition: transform var(--tab-motion);
+  }
+}

@@ -10,18 +10,34 @@ interface ServerSelectorProps<T extends ServerPublicResponse> {
   onSelect: (server: T) => void;
 }
 
+function formatCountries(servers: ServerPublicResponse[]) {
+  const names = servers.map(({ country }) =>
+    country.replace(/ *(\d+)$/, (_, n: string) => ` ${n.padStart(2, "0")}`),
+  );
+  const countries = new Set(names);
+
+  // У первого узла в паре «Германия», «Германия2» номер опущен.
+  return names.map((name) =>
+    countries.has(`${name} 02`) && !countries.has(`${name} 01`)
+      ? `${name} 01`
+      : name,
+  );
+}
+
 function Location({
-  server,
+  country,
+  city,
   detail,
 }: {
-  server: ServerPublicResponse;
+  country: string;
+  city: string;
   detail?: string;
 }) {
   return (
     <>
       <span className={s.itemBody}>
-        <span>{server.country}</span>
-        <span className={s.itemCity}>{server.city}</span>
+        <span>{country}</span>
+        <span className={s.itemCity}>{city}</span>
       </span>
       {detail && <span className={s.detail}>{detail}</span>}
     </>
@@ -48,10 +64,23 @@ export function ServerSelector<T extends ServerPublicResponse>({
     );
   }
 
+  const countries = getDetail ? null : formatCountries(servers);
+  const locations = servers.map((server, i) => (
+    <Location
+      key={server.id}
+      country={countries?.[i] ?? server.country}
+      city={server.city}
+      detail={getDetail?.(server)}
+    />
+  ));
   const index = servers.findIndex((server) => server.id === selectedServerId);
   return (
-    <div className={s.list} role="group" aria-label="Выбор сервера">
-      {servers.map((server) => (
+    <div
+      className={getDetail ? s.list : `${s.list} ${s.locations}`}
+      role="group"
+      aria-label="Выбор сервера"
+    >
+      {servers.map((server, i) => (
         <button
           key={server.id}
           type="button"
@@ -59,7 +88,7 @@ export function ServerSelector<T extends ServerPublicResponse>({
           onClick={() => onSelect(server)}
           className={s.item}
         >
-          <Location server={server} detail={getDetail?.(server)} />
+          {locations[i]}
         </button>
       ))}
       {index >= 0 && (
@@ -69,9 +98,9 @@ export function ServerSelector<T extends ServerPublicResponse>({
           style={{ "--row": index } as CSSProperties}
         >
           <div className={s.labels}>
-            {servers.map((server) => (
+            {servers.map((server, i) => (
               <span key={server.id} className={s.item}>
-                <Location server={server} detail={getDetail?.(server)} />
+                {locations[i]}
               </span>
             ))}
           </div>

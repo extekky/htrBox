@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./app/App";
 import { queryClient } from "./app/queryClient";
 
+import "@fontsource-variable/inter/standard.css";
 import "./styles/main.css";
 
 const rootElement = document.getElementById("root");

@@ -4,6 +4,8 @@
   /* Текст и поверхности */
   --color-text-primary: #1a1a1a;
   --color-text-muted: #676767;
+  --color-text-secondary: #404040;
+  --color-text-section: var(--color-text-primary);
   --color-surface-modal: var(--color-white);
   --color-surface-period: #fafafa;
   --color-surface-card: #f2f2f2;

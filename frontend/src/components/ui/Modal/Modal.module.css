@@ -43,11 +43,13 @@
   composes: between from "../../../styles/patterns.module.css";
 }
 .title {
-  font: var(--font-title);
+  font: var(--font-heading);
+  letter-spacing: var(--tracking-section);
   outline: none;
 }
 .description {
-  composes: caption from "../../../styles/patterns.module.css";
+  font: var(--font-body);
+  color: var(--color-text-secondary);
   margin-top: var(--space-md);
 }
 .footer {

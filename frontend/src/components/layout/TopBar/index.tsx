@@ -3,9 +3,11 @@ import { Link } from "wouter";
 import { useHistoryState } from "wouter/use-browser-location";
 import { LEGAL_DOCUMENTS } from "@/lib/constants";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { useIsFetching } from "@tanstack/react-query";
+import { ArrowLeft, LogOut, RefreshCw } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 import { useLogout } from "@/hooks/useAuth";
+import { TabHighlight } from "@/components/ui/TabHighlight";
 import { useTabHighlight } from "@/hooks/useTabHighlight";
 import s from "./TopBar.module.css";
 
@@ -37,7 +39,7 @@ function Tabs({
   tabs: readonly Tab[];
   active: string;
   ariaLabel: string;
-  state?: { registration: boolean; fromAuth?: boolean };
+  state?: { registration: boolean };
 }) {
   const nav = useTabHighlight<HTMLElement>(active);
   return (
@@ -54,54 +56,38 @@ function Tabs({
             {item.label}
           </Link>
         ))}
-        <span className={s.highlight} aria-hidden="true">
-          <span className={s.end}>
-            <span className={s.labels}>
-              {tabs.map((item) => (
-                <span className={s.item} key={item.href}>
-                  {item.label}
-                </span>
-              ))}
+        <TabHighlight>
+          {tabs.map((item) => (
+            <span className={s.item} key={item.href}>
+              {item.label}
             </span>
-          </span>
-        </span>
+          ))}
+        </TabHighlight>
       </nav>
     </div>
   );
 }
 
+type ParentTab = "/settings" | "/help" | null;
+
 export function DocumentBar({
   location,
-  fromHelp,
+  parentTab,
 }: {
   location: string;
-  fromHelp: boolean;
+  parentTab: ParentTab;
 }) {
-  const state = useHistoryState<{ registration?: boolean; fromAuth?: boolean }>();
-  const registration = state?.registration === true;
-  const fromAuth = state?.fromAuth === true;
+  const registration = useHistoryState<{ registration?: boolean }>()?.registration === true;
   const form = registration ? "/register" : "/login";
   const formLabel = registration ? "Назад к регистрации" : "Назад ко входу";
-  const backTo = fromHelp ? "/help" : fromAuth ? form : "/documents";
-  if (location === "/documents") {
-    return (
-      <header className={s.bar}>
-        <Link className={s.returnLink} href={form} replace>
-          <ArrowLeft aria-hidden size="var(--icon-size-inline)" />
-          {registration ? "К регистрации" : "Ко входу"}
-        </Link>
-      </header>
-    );
-  }
   return (
     <header className={s.bar}>
       <div className={s.group} data-documents="true">
         <Link
-          href={backTo}
-          state={backTo === "/documents" ? { registration } : undefined}
+          href={parentTab ?? form}
           replace
           className={s.back}
-          aria-label={fromHelp ? backLabels["/help"] : fromAuth ? formLabel : backLabels["/documents"]}
+          aria-label={parentTab ? backLabels[parentTab] : formLabel}
         >
           <ArrowLeft aria-hidden size="var(--icon-size-action)" />
         </Link>
@@ -109,7 +95,7 @@ export function DocumentBar({
           tabs={LEGAL_DOCUMENTS}
           active={location}
           ariaLabel="Документы"
-          state={{ registration, fromAuth }}
+          state={{ registration }}
         />
       </div>
     </header>
@@ -119,23 +105,22 @@ export function DocumentBar({
 const backLabels = {
   "/settings": "Назад в настройки",
   "/help": "Назад в раздел помощи",
-  "/documents": "Назад к документам",
 };
 
 export function TopBar({
   location,
   admin,
   parentTab,
-  backTo,
 }: {
   location: string;
   admin: boolean;
-  parentTab: "/settings" | "/help" | null;
-  backTo: keyof typeof backLabels | null;
+  parentTab: ParentTab;
 }) {
   const blocked = useAuthStore((state) => state.user?.allowed === false);
   const tabs = blocked ? readOnlyTabs : admin ? adminTabs : userTabs;
   const showLogout = location === (blocked ? profile.href : settings.href);
+  const fetching = useIsFetching({ type: "active" });
+  const loading = admin && location === "/admin" && fetching > 0;
   const active = parentTab ?? location;
   const { mutate: logout, isPending } = useLogout();
   const [confirming, setConfirming] = useState(false);
@@ -147,19 +132,27 @@ export function TopBar({
       <div
         className={s.group}
         data-admin={admin}
-        data-settings={showLogout}
+        data-right={showLogout || loading}
         data-back={!!parentTab}
       >
         <Link
-          href={backTo ?? (blocked ? profile.href : settings.href)}
+          href={parentTab ?? (blocked ? profile.href : settings.href)}
           replace
           className={s.back}
           inert={!parentTab}
-          aria-label={backTo ? backLabels[backTo] : undefined}
+          aria-label={parentTab ? backLabels[parentTab] : undefined}
         >
           <ArrowLeft aria-hidden size="var(--icon-size-action)" />
         </Link>
         <Tabs tabs={tabs} active={active} ariaLabel="Основная навигация" />
+        <span
+          className={s.loading}
+          role="status"
+          aria-label="Обновление данных"
+          inert={!loading}
+        >
+          <RefreshCw aria-hidden size="var(--icon-size-action)" className={s.spin} />
+        </span>
         <button
           className={s.logout}
           inert={!showLogout}

@@ -38,6 +38,20 @@
 .itemCity {
   composes: caption from "../../../styles/patterns.module.css";
 }
+.locations .item {
+  min-height: var(--size-44);
+}
+.locations .itemBody {
+  flex: 1;
+  justify-content: space-between;
+  font: var(--font-item);
+  font-weight: var(--font-weight-title);
+}
+.locations .itemCity {
+  margin-left: auto;
+  text-align: right;
+  font: var(--font-label);
+}
 .empty {
   padding: var(--space-md);
   border-radius: var(--radius-panel);
@@ -48,7 +62,7 @@
   composes: icon from "../../../styles/patterns.module.css";
 }
 .emptyTitle {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
 }
 .emptyHint {
   composes: caption from "../../../styles/patterns.module.css";
