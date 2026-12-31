@@ -7,7 +7,39 @@
   background: var(--color-surface-modal);
   box-shadow: var(--shadow-menu);
   border-radius: var(--size-20);
-  animation: var(--motion-appear) var(--duration-fast);
+  --menu-offset: calc(-1 * var(--size-12));
+}
+.content[data-side="top"] {
+  --menu-offset: var(--size-12);
+}
+.content[data-state="closed"] {
+  pointer-events: none;
+}
+[data-slot="dropdown-menu-trigger"][data-state="open"] > svg:last-child {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="dropdown-menu-trigger"] > svg:last-child {
+    transition: transform var(--tab-motion);
+  }
+  .content[data-state="open"] {
+    animation: menuEnter var(--tab-motion);
+  }
+  .content[data-state="closed"] {
+    animation: menuExit var(--duration-base) var(--tab-easing) forwards;
+  }
+  @keyframes menuEnter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--menu-offset));
+    }
+  }
+  @keyframes menuExit {
+    to {
+      opacity: 0;
+      transform: translateY(var(--menu-offset));
+    }
+  }
 }
 .item {
   composes: controlText from "../../../styles/patterns.module.css";

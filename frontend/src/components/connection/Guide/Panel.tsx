@@ -1,11 +1,12 @@
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import type { ReactNode } from "react";
 import s from "./Guide.module.css";
 
-export function Steps({ children }: { children: ReactNode }) {
+export function Steps({ platform, children }: { platform: string; children: ReactNode }) {
   return (
-    <ol className={s.steps} role="list" aria-label="Шаги подключения">
+    <ContentTransition as="ol" changeKey={platform} className={s.steps} role="list" aria-label="Шаги подключения">
       {children}
-    </ol>
+    </ContentTransition>
   );
 }
 

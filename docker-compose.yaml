@@ -56,9 +56,13 @@ services:
         ports:
             - "5173:5173"
         volumes:
-            # для разработки, чтобы изменения в коде фронтенда сразу отражались в контейнере
-            - ./frontend:/app/frontend
-            - node_modules:/app/frontend/node_modules
+            # Vite видит правки сразу, а node_modules остаётся из образа после npm ci.
+            - ./frontend/src:/app/frontend/src
+            - ./frontend/public:/app/frontend/public
+            - ./frontend/scripts:/app/frontend/scripts
+            - ./frontend/index.html:/app/frontend/index.html
+            - ./frontend/tsconfig.json:/app/frontend/tsconfig.json
+            - ./frontend/vite.config.ts:/app/frontend/vite.config.ts
         depends_on:
             - backend
         networks:
@@ -119,6 +123,5 @@ networks:
 
 volumes:
     pgdata:
-    node_modules:
     # prometheus_data:
     # grafana_data:

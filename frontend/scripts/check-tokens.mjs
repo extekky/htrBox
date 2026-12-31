@@ -96,6 +96,9 @@ function checkComponent(file, text) {
         value &&
         (ts.isStringLiteralLike(value) || ts.isNumericLiteral(value))
       ) {
+        // В параметрах Element.animate fill задаёт поведение за пределами анимации.
+        if (ts.isPropertyAssignment(node) && node.name.text === "fill" &&
+            /^(auto|both|backwards|forwards)$/.test(value.text)) return;
         check(file, line(), node.name.text ?? "", value.text);
         return;
       }

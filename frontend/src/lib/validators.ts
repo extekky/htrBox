@@ -98,15 +98,13 @@ export type UpdateUserFormValues = z.infer<typeof updateUserSchema>;
 
 // -------------------------------------------------------------
 // Смена пароля (самостоятельно пользователем или администратором)
-// Для пользователя требуется текущий пароль, для админа — нет
 // -------------------------------------------------------------
 
 export const changePasswordSchema = z
   .object({
-    password: z.string().optional().or(z.literal("")), // текущий пароль (только для пользователя)
+    password: z.string().min(1, "Введите текущий пароль"),
     new_password: passwordSchema,
     confirm_password: z.string().min(1, "Подтвердите пароль"),
-    apply_hy: z.boolean().default(false),
   })
   .refine((data) => data.new_password === data.confirm_password, {
     message: "Пароли не совпадают",

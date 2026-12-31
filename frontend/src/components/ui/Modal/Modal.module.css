@@ -68,3 +68,96 @@
     }
   }
 }
+
+/* В длинном подтверждении прокручивается только текст между заголовком и кнопками. */
+.compact {
+  max-height: 100%;
+}
+.compact .header,
+.compact .header > div {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+}
+.compact .description {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.compact .footer {
+  flex: none;
+}
+
+/* Верхняя граница редактора не зависит от высоты текущей вкладки. */
+.editorScreen {
+  padding-top: max(
+    env(safe-area-inset-top),
+    var(--space-md),
+    calc((100svh - var(--size-520)) / 2 - var(--size-52))
+  );
+  padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));
+}
+.editor {
+  --field-bg: var(--color-surface-card);
+  margin-block: 0 auto;
+  max-height: 100%;
+  gap: var(--size-12);
+}
+.editorHeader {
+  display: grid;
+  grid-template-columns: var(--navigation-height) minmax(0, 1fr) var(
+      --navigation-height
+    );
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+  flex: none;
+}
+.editorHeader > button {
+  width: var(--navigation-height);
+  height: var(--navigation-height);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--space-md));
+}
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-md);
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  min-height: 0;
+}
+.caption {
+  composes: caption from "../../../styles/patterns.module.css";
+  margin-bottom: var(--space-md);
+  text-align: center;
+}
+@media (max-height: 420px) {
+  .editorScreen {
+    padding-block: max(var(--space-sm), env(safe-area-inset-top))
+      max(var(--space-sm), env(safe-area-inset-bottom));
+  }
+  .editor {
+    gap: var(--space-xs);
+  }
+  .editorHeader .title {
+    font: var(--font-section);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor {
+    animation: editorEnter var(--motion-enter);
+  }
+  .editorHeader > button:last-child {
+    animation: openModal var(--motion-enter);
+  }
+  @keyframes editorEnter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--size-14));
+    }
+  }
+}

@@ -1,25 +1,6 @@
-.tabs {
-  composes: tabs from "../../../styles/patterns.module.css";
-}
-.tabButton {
-  composes: tab from "../../../styles/patterns.module.css";
-  padding: var(--size-6) var(--size-2);
-}
-.tabButtonActive {
-  composes: selected from "../../../styles/patterns.module.css";
-}
-.tabButtonDefault {
-  composes: idle from "../../../styles/patterns.module.css";
-}
 .divider {
   height: var(--size-1);
   background: var(--color-surface-cell-free);
-}
-@media (max-width: 375px) {
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .form {
   composes: stack from "../../../styles/patterns.module.css";
@@ -42,9 +23,6 @@
   color: var(--color-text-section);
   letter-spacing: var(--tracking-section);
 }
-.successSubtitle {
-  composes: hint from "../../../styles/patterns.module.css";
-}
 .successBlock {
   composes: stack from "../../../styles/patterns.module.css";
   gap: var(--space-sm);
@@ -65,7 +43,7 @@
 .successCode {
   flex: 1;
   overflow-wrap: anywhere;
-  font-size: var(--font-size-label);
+  font: var(--font-mono);
 }
 .successHint {
   composes: row from "../../../styles/patterns.module.css";

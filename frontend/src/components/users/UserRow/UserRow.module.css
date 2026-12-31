@@ -40,7 +40,7 @@
 }
 
 .username {
-  composes: controlText from "../../../styles/patterns.module.css";
+  composes: itemText from "../../../styles/patterns.module.css";
   overflow-wrap: anywhere;
   text-align: left;
   min-width: 0;
@@ -125,5 +125,10 @@
   }
   .actionsWrap {
     justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition: background-color var(--duration-fast);
   }
 }

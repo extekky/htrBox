@@ -137,11 +137,6 @@
       transform: rotate(1turn);
     }
   }
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
-  }
   @keyframes pulse {
     50% {
       opacity: 0.45;

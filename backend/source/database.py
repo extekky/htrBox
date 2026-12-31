@@ -184,6 +184,12 @@ def _create_users_table(conn: psycopg2.extensions.connection) -> None:
             )
         """)
 
+        # Only public registrations can establish that access has never been granted.
+        cur.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS awaiting_activation BOOLEAN NOT NULL DEFAULT FALSE
+        """)
+
 
 def _create_servers_table(conn: psycopg2.extensions.connection) -> None:
     # protocol field is a foundation for the future

@@ -1,39 +1,53 @@
+import { ApiRequestError } from "@/api/client";
 import { getServers } from "@/api/servers";
-import type { ServerPublicResponse } from "@/api/types";
 import { generateUrl } from "@/api/hysteria";
 import { useServerStore } from "@/stores/serverStore";
 
 /** Загружает активные серверы и обновляет ссылки для текущего пользователя. */
 export async function initServerData(username: string): Promise<void> {
-  const { setSelectedServer, setUrlMap, setServers } =
-    useServerStore.getState();
+  const loadId = Symbol();
+  const { getState, setState } = useServerStore;
+  const isCurrent = () => getState().keyLoad?.id === loadId;
+  setState({ keyLoad: { id: loadId, pending: null } });
 
-  // Получаем список всех серверов и оставляем только те, что помечены как активные
-  const allServers = (await getServers()) as ServerPublicResponse[];
-  const active = allServers.filter((s) => s.active);
+  try {
+    const active = (await getServers()).filter((server) => server.active);
+    if (!isCurrent()) return;
 
-  // Сохраняет список серверов в store
-  setServers(active);
+    const { selectedServer, urlMap } = getState();
+    const ids = active.map((server) => server.id);
+    setState({
+      servers: active,
+      rateLimitedServerIds: [],
+      selectedServer: active.find((s) => s.id === selectedServer?.id) ?? active[0] ?? null,
+      urlMap: Object.fromEntries(Object.entries(urlMap).filter(([id]) => ids.includes(id))),
+      keyLoad: { id: loadId, pending: ids },
+    });
 
-  // Запускаем параллельную генерацию URL для всех активных серверов.
-  // Используем Promise.allSettled, чтобы ошибка на одном сервере не блокировала остальные.
-  const results = await Promise.allSettled(
-    active.map((s) => generateUrl(username, s.id)),
-  );
+    // Запускаем все запросы вместе, показываем каждый ключ сразу после ответа.
+    await Promise.all(
+      ids.map(async (id) => {
+        let rateLimited = false;
+        const result = await generateUrl(username, id).catch((error: unknown) => {
+          rateLimited = error instanceof ApiRequestError && error.status === 429;
+          return null;
+        });
+        const { keyLoad, urlMap, rateLimitedServerIds } = getState();
+        if (keyLoad?.id !== loadId || !keyLoad.pending) return;
 
-  // Формируем карту соответствия { [serverId]: connectionUrl }
-  const urlMap: Record<string, string> = {};
-  results.forEach((result, i) => {
-    if (result.status === "fulfilled") {
-      // Сопоставляем результат с исходным сервером по индексу массива active
-      urlMap[active[i].id] = result.value.url;
-    }
-  });
-
-  // Сохраняем полученную карту URL в глобальный store
-  setUrlMap(urlMap);
-
-  // Берём актуальные страну и город, сохраняя выбор даже при смене сервера во время загрузки.
-  const selectedId = useServerStore.getState().selectedServer?.id;
-  setSelectedServer(active.find((server) => server.id === selectedId) ?? active[0] ?? null);
+        const next = { ...urlMap };
+        if (result?.url) next[id] = result.url;
+        else delete next[id];
+        setState({
+          urlMap: next,
+          rateLimitedServerIds: rateLimited
+            ? [...rateLimitedServerIds, id]
+            : rateLimitedServerIds,
+          keyLoad: { id: loadId, pending: keyLoad.pending.filter((item) => item !== id) },
+        });
+      }),
+    );
+  } finally {
+    if (isCurrent()) setState({ keyLoad: null });
+  }
 }

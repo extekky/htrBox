@@ -1,7 +1,8 @@
 .root {
-  composes: section from "../../layout/PageMenu/PageMenu.module.css";
   min-width: 0;
-  padding-bottom: var(--space-md);
+  padding: var(--panel-padding);
+  background: var(--color-surface-modal);
+  border-radius: var(--radius-panel);
 }
 .header {
   composes: row from "../../../styles/patterns.module.css";
@@ -9,15 +10,19 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
-.root .header h2 {
-  margin: 0;
-}
 .count {
   composes: caption from "../../../styles/patterns.module.css";
   min-width: 0;
   text-wrap: pretty;
 }
 .empty {
-  composes: caption from "../../../styles/patterns.module.css";
-  padding-block: var(--space-sm);
+  composes: emptyMessage from "../../../styles/patterns.module.css";
+}
+.error {
+  composes: between from "../../../styles/patterns.module.css";
+  flex-wrap: wrap;
+  margin-top: var(--space-sm);
+}
+.retry {
+  composes: button from "../../../styles/patterns.module.css";
 }

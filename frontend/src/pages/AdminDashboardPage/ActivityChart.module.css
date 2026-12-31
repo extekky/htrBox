@@ -2,43 +2,62 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
-.controls {
+.header {
   composes: between from "../../styles/patterns.module.css";
+  align-items: flex-start;
   flex-wrap: wrap;
+  container-type: inline-size;
 }
-.controls > * {
-  flex: 1 1 var(--size-190);
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
 }
-.periods {
-  composes: tabs from "../../styles/patterns.module.css";
-  overflow: clip;
-}
-.track {
-  composes: track from "../../components/ui/TabHighlight/TabHighlight.module.css";
-  --tab-radius: calc(var(--tab-height) / 2);
-  --tab-gap: var(--space-xs);
-  width: 100%;
-}
-.period {
-  composes: tab from "../../styles/patterns.module.css";
-  color: var(--color-text-muted);
+@container (max-width: 460px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .server {
-  font: var(--font-control);
-  color: var(--color-text-primary);
+  composes: between from "../../styles/patterns.module.css";
+  /* Ширину обеих колонок определяют подписи периодов, а не длина адреса. */
+  contain: inline-size;
+  width: 100%;
+  height: var(--size-40);
+  padding-inline: var(--size-12);
   background: var(--color-surface-card);
-  min-width: 0;
-  height: calc(var(--tab-height) + 2 * var(--space-xs));
-  border: none;
+  color: var(--color-text-primary);
+  font: var(--font-control);
   border-radius: var(--radius-pill);
-  padding-inline: var(--space-md);
+}
+.server:focus {
+  outline: none;
+}
+.serverMenu {
+  min-width: var(--radix-dropdown-menu-trigger-width);
+  max-width: var(--radix-dropdown-menu-content-available-width);
+  overflow-wrap: anywhere;
+}
+.server > span {
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
+.server > svg,
+.check {
+  flex: none;
+  margin-left: auto;
+}
 .detail {
-  font: var(--font-badge);
-  margin-block: var(--space-md) var(--space-sm);
+  font: var(--font-caption);
+  font-variant-numeric: var(--font-numbers);
+  margin-bottom: var(--space-sm);
 }
 .chart {
+  touch-action: pan-y;
   display: flex;
   height: var(--size-96);
 }
@@ -59,11 +78,31 @@
   opacity: 1;
 }
 .axis {
-  composes: between caption from "../../styles/patterns.module.css";
+  font: var(--font-micro);
+  color: var(--color-text-muted);
+  composes: between from "../../styles/patterns.module.css";
   margin-top: var(--space-xs);
 }
 @media (max-width: 480px) {
   .axis span:nth-child(2) {
     display: none;
+  }
+}
+
+.chart button:focus-visible {
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chart span {
+    transform-origin: bottom;
+    animation: grow var(--motion-enter);
+    transition:
+      opacity var(--duration-quick),
+      height var(--duration-plot);
+  }
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
   }
 }

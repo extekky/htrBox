@@ -29,3 +29,20 @@ export function SectionCard({
 export function SectionEmpty({ label }: { label: string }) {
   return <p className={s.empty}>{label}</p>;
 }
+
+export function SectionError({
+  label,
+  onRetry,
+}: {
+  label: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className={s.error} role="alert">
+      <span className={s.count}>{label}</span>
+      <button type="button" className={s.retry} onClick={onRetry}>
+        Повторить
+      </button>
+    </div>
+  );
+}

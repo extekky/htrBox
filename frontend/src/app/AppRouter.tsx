@@ -97,11 +97,11 @@ function PublicOnlyRoute({ component: Component }: RouteGuardProps) {
 // Корневой роутер приложения
 // -------------------------------------------------------------
 
-export function AppRouter() {
+export function AppRouter({ location }: { location: string }) {
   const user = useAuthStore((s) => s.user);
 
   return (
-    <Switch>
+    <Switch location={location}>
       {/* -- Публичные маршруты (только для незалогиненных) -- */}
       <Route path="/login">
         <PublicOnlyRoute component={LoginPage} />

@@ -161,8 +161,8 @@ def register_user(body: RegisterUserRequest):
         with get_db() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    'INSERT INTO users (username, password, "hyPassword", allowed, "usedTraffic", active, role) '
-                    "VALUES (%s, %s, %s, TRUE, 0, FALSE, 'user')",
+                    'INSERT INTO users (username, password, "hyPassword", allowed, "usedTraffic", active, role, awaiting_activation) '
+                    "VALUES (%s, %s, %s, TRUE, 0, FALSE, 'user', TRUE)",
                     (body.username, hash_password(body.password), hy_password),
                 )
             conn.commit()
@@ -201,6 +201,7 @@ def get_me(user_row: UserRow = Depends(require_session)):
         role        = user_row["role"],
         allowed     = bool(user_row["allowed"]),
         active      = bool(user_row["active"]),
+        awaiting_activation = user_row["awaiting_activation"],
         usedTraffic = user_row["usedTraffic"],
         expires_at  = user_row["expires_at"],
         statuses    = user_row["statuses"] or [],
@@ -234,6 +235,8 @@ def update_user(
     if "password" in sent and body.password is not None:
         updates.append("password = %s")
         params.append(hash_password(body.password))
+    if body.active or body.expires_at is not None:
+        updates.append("awaiting_activation = FALSE")
     if "active" in sent:
         updates.append("active = %s")
         params.append(bool(body.active))
@@ -253,7 +256,7 @@ def update_user(
             with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
                 # Guard: forbid editing admin accounts.
                 cur.execute(
-                    "SELECT role FROM users WHERE username = %s",
+                    "SELECT role FROM users WHERE username = %s FOR UPDATE",
                     (username,),
                 )
                 target = cur.fetchone()
@@ -261,18 +264,7 @@ def update_user(
                     raise HTTPException(404, "User not found")
 
                 if target["role"] == "admin":
-                    # Admins can only change their own password, nothing else.
-                    non_password_updates = [
-                        f
-                        for f in ("allowed", "active", "expires_at", "statuses", "note")
-                        if f in sent
-                    ]
-                    if non_password_updates:
-                        raise HTTPException(403, "Cannot edit an admin account")
-                    if body.password is None:
-                        raise HTTPException(403, "Cannot edit an admin account")
-                    if username != admin_row["username"]:
-                        raise HTTPException(403, "Cannot change another admin's password")
+                    raise HTTPException(403, "Cannot edit an admin account")
 
                 if not updates:
                     raise HTTPException(400, "Nothing to update")
@@ -418,7 +410,7 @@ def set_role(
             with conn.cursor() as cur:
                 if body.role == "admin":
                     cur.execute(
-                        "UPDATE users SET role = 'admin', allowed = TRUE, active = TRUE, expires_at = NULL "
+                        "UPDATE users SET role = 'admin', allowed = TRUE, active = TRUE, awaiting_activation = FALSE, expires_at = NULL "
                         "WHERE username = %s",
                         (username,),
                     )
@@ -516,8 +508,8 @@ def change_password(
     """
     Change the user's account password.
 
-    Admins can change any user's password without providing the old one.
-    Regular users can only change their own and must provide the current one.
+    Everyone must provide their current password when changing their own.
+    Admins can reset passwords for other non-admin users.
 
     If apply_hy=true, also updates hyPassword to the new plain-text value.
     On password change all existing refresh tokens for that user are revoked.
@@ -525,16 +517,20 @@ def change_password(
     with get_db() as conn:
         caller_is_admin = caller_row["role"] == "admin"
 
-        if not caller_is_admin and caller_row["username"] != username:
+        is_self = caller_row["username"] == username
+        if not caller_is_admin and not is_self:
             raise HTTPException(403, "Cannot change another user's password")
 
         with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
-            cur.execute("SELECT password FROM users WHERE username = %s", (username,))
+            cur.execute("SELECT password, role FROM users WHERE username = %s FOR UPDATE", (username,))
             target = cur.fetchone()
         if not target:
             raise HTTPException(404, "User not found")
 
-        if not caller_is_admin:
+        if not is_self and target["role"] == "admin":
+            raise HTTPException(403, "Cannot change another admin's password")
+
+        if is_self:
             if body.password is None:
                 raise HTTPException(422, "Current password is required")
             if not verify_password(body.password, target["password"]):

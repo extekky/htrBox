@@ -5,9 +5,6 @@
   overflow-x: auto;
   border-radius: var(--radius-panel);
 }
-.table {
-  font-size: var(--font-size-label);
-}
 .skeletonRow {
   animation: var(--motion-pulse) var(--duration-pulse) ease infinite;
   display: block;
@@ -29,7 +26,9 @@
   color: var(--color-text-muted);
 }
 .emptyTitle {
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
+  color: var(--color-text-section);
+  letter-spacing: var(--tracking-section);
 }
 .emptyHint {
   composes: hint from "../../../styles/patterns.module.css";
@@ -54,7 +53,7 @@
 }
 .heading,
 .th {
-  font: var(--font-badge);
+  font: var(--font-label);
   text-align: left;
   color: var(--color-text-muted);
   padding: var(--space-xs) 0;

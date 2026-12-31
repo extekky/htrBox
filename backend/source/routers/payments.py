@@ -625,7 +625,7 @@ async def lava_webhook(
                     cur.execute(
                         """
                         UPDATE users
-                        SET active = TRUE,
+                        SET active = TRUE, awaiting_activation = FALSE,
                             expires_at = %s
                         WHERE username = %s AND allowed = TRUE
                         """,

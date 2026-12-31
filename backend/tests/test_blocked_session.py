@@ -17,7 +17,7 @@ class BlockedSessionTests(TestCase):
         self.client = TestClient(app, base_url="https://testserver")
         self.addCleanup(self.client.close)
         self.row = dict(username="test", role="user", allowed=False, active=True,
-                        usedTraffic=0, statuses=[], expires_at=None, password="hash")
+                        awaiting_activation=False, usedTraffic=0, statuses=[], expires_at=None, password="hash")
         db = self.enterContext(patch.object(auth_jwt, "get_db"))
         for module in (auth, servers):
             self.enterContext(patch.object(module, "get_db", db))
@@ -61,13 +61,44 @@ class BlockedSessionTests(TestCase):
         self.assertEqual(self.client.post("/payments/sbp", json={}).status_code, 403)
         self.assertEqual(cur.execute.call_count, 2)
 
+    def test_trial_offer_does_not_return_after_deactivation(self):
+        import sqlite3
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.execute("""CREATE TABLE users (
+            username TEXT, password TEXT, hyPassword TEXT, allowed BOOL,
+            usedTraffic REAL, active BOOL, role TEXT, expires_at TEXT,
+            awaiting_activation BOOL DEFAULT FALSE
+        )""")
+        with patch.object(users, "get_db") as pool, patch.object(users, "hash_password", return_value="hash"):
+            cur = pool.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+            # SQLite does not support PostgreSQL row locks.
+            cur.execute.side_effect = lambda sql, params: db.execute(
+                sql.removesuffix(" FOR UPDATE").replace("%s", "?"), params
+            )
+            cur.fetchone.return_value = {"role": "user"}
+            users.register_user(users.RegisterUserRequest(username="trial", password="test-only"))
+
+            def profile():
+                row = db.execute("SELECT * FROM users").fetchone()
+                return users.get_me(dict(row, statuses=[]))
+
+            self.assertTrue(profile().awaiting_activation)
+            admin = {"username": "admin"}
+            users.update_user("trial", users.UpdateUserRequest(active=True), admin)
+            self.assertFalse(profile().awaiting_activation)
+            users.update_user("trial", users.UpdateUserRequest(active=False, expires_at=None), admin)
+            self.assertFalse(profile().awaiting_activation)
+
     def test_paid_invoice_cannot_unblock_account(self):
         import sqlite3
 
         db = sqlite3.connect(":memory:", check_same_thread=False)
         self.addCleanup(db.close)
-        db.execute("CREATE TABLE users (username TEXT, allowed BOOL, active BOOL, expires_at TEXT)")
-        db.execute("INSERT INTO users VALUES ('test', FALSE, FALSE, NULL)")
+        db.execute("CREATE TABLE users (username TEXT, allowed BOOL, active BOOL, expires_at TEXT, awaiting_activation BOOL)")
+        db.execute("INSERT INTO users VALUES ('test', FALSE, FALSE, NULL, TRUE)")
         cur = self.pay_db.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
         cur.fetchone.side_effect = [
             dict(id=1, username="test", status="pending", amount_minor=10000,

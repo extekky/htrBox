@@ -44,13 +44,10 @@
 .locations .itemBody {
   flex: 1;
   justify-content: space-between;
-  font: var(--font-item);
-  font-weight: var(--font-weight-title);
 }
 .locations .itemCity {
   margin-left: auto;
   text-align: right;
-  font: var(--font-label);
 }
 .empty {
   padding: var(--space-md);

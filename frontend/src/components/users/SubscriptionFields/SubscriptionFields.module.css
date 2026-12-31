@@ -3,7 +3,15 @@
 .period {
   composes: stack from "../../../styles/patterns.module.css";
 }
-.toggles,
+.toggles {
+  gap: 0;
+}
+.toggles > [role="switch"] + [role="switch"] {
+  margin-top: var(--space-sm);
+}
+.toggles .hint {
+  margin-top: var(--space-sm);
+}
 .period {
   gap: var(--space-sm);
 }
@@ -12,4 +20,58 @@
 }
 .hint {
   composes: hint from "../../../styles/patterns.module.css";
+}
+.expiry {
+  composes: stack from "../../../styles/patterns.module.css";
+  position: relative;
+  gap: var(--size-3);
+  background: var(--color-surface-period);
+  border-radius: var(--radius-panel);
+  padding: var(--size-12) var(--size-14);
+  cursor: pointer;
+}
+.expiryLabel {
+  composes: itemText from "../../../styles/patterns.module.css";
+}
+.zone {
+  composes: caption from "../../../styles/patterns.module.css";
+}
+.dateControl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dateControl input,
+.dateValue {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+}
+.dateControl input {
+  font: var(--font-item);
+  background: transparent;
+  color: var(--color-text-primary);
+  padding: 0;
+  cursor: pointer;
+}
+.dateValue {
+  padding-right: var(--size-24);
+  composes: caption from "../../../styles/patterns.module.css";
+  pointer-events: none;
+}
+.dateValue svg {
+  position: absolute;
+  right: var(--size-14);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-primary);
+}
+.dateControl input:not(:focus) {
+  opacity: 0;
+}
+.dateControl input:focus + .dateValue {
+  visibility: hidden;
+}
+.error {
+  font: var(--font-caption);
+  color: var(--color-error);
 }

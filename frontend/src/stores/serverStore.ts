@@ -7,6 +7,10 @@ import type { ServerPublicResponse } from "@/api/types";
 // -------------------------------------------------------------
 
 interface ServerStore {
+  // null в pending означает, что ещё запрашивается список серверов.
+  keyLoad: { id: symbol; pending: readonly string[] | null } | null;
+  rateLimitedServerIds: string[];
+
   // Выбранный пользователем сервер
   selectedServer: ServerPublicResponse | null;
 
@@ -29,6 +33,8 @@ interface ServerStore {
 export const useServerStore = create<ServerStore>()(
   persist(
     (set) => ({
+      keyLoad: null,
+      rateLimitedServerIds: [],
       selectedServer: null,
       servers: [],
       urlMap: {},
@@ -49,13 +55,19 @@ export const useServerStore = create<ServerStore>()(
        * Сохранить карту URL подключений для всех серверов.
        * Вызывается после загрузки списка серверов с бэкенда.
        */
-      setUrlMap: (map) => set({ urlMap: map }),
+      setUrlMap: (map) => set({ urlMap: map, rateLimitedServerIds: [] }),
 
       /**
        * Сбросить выбранный сервер и все URL подключений.
        * Вызывается при выходе из аккаунта (clearAuth).
        */
-      clearServer: () => set({ selectedServer: null, servers: [], urlMap: {} }),
+      clearServer: () => set({
+        keyLoad: null,
+        rateLimitedServerIds: [],
+        selectedServer: null,
+        servers: [],
+        urlMap: {},
+      }),
     }),
     {
       // Ключ в localStorage

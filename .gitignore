@@ -27,6 +27,8 @@ dist/
 prod
 ansible/.env
 secrets.yml
+/dbdump_*.sql
+/.db-backups/
 
 # Other files and directories to ignore
 # -------------------------------------------------------------

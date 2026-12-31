@@ -25,3 +25,6 @@
 .thumbOff {
   transform: translateX(0);
 }
+.root[aria-busy="true"] {
+  cursor: progress;
+}

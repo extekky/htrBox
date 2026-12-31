@@ -1,3 +1,4 @@
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { useState, useMemo } from "react";
 import { Users } from "lucide-react";
 
@@ -46,7 +47,7 @@ function EmptyState({
             </p>
             <p className={s.emptyHint}>
               {isFiltered
-                ? "Измените запрос или фильтр"
+                ? "Измените имя или выберите другой статус"
                 : "Создайте первого пользователя"}
             </p>
           </div>
@@ -189,7 +190,7 @@ export function UserTable({ onEdit }: UserTableProps) {
 
     kickUsers.mutate(usernames, {
       onSuccess: ({ blocked_in_db, kick_errors }) => {
-        const message = `Бан получили: ${blocked_in_db}`;
+        const message = `Заблокировано: ${blocked_in_db}`;
         if (kick_errors?.length) {
           error(
             message,
@@ -276,7 +277,7 @@ export function UserTable({ onEdit }: UserTableProps) {
                   checked={allSelected}
                   disabled={!filteredUsers.length}
                   onCheckedChange={toggleAll}
-                  aria-label="Выбрать всех пользователей"
+                  aria-label="Выбрать всех пользователей в списке"
                 />
               </th>
               <th className={s.th}>Выбрать всех</th>
@@ -286,7 +287,12 @@ export function UserTable({ onEdit }: UserTableProps) {
               <th className={s.heading}>Действия</th>
             </tr>
           </thead>
-          <tbody>{renderBody()}</tbody>
+          <ContentTransition
+            as="tbody"
+            changeKey={isLoading ? "loading" : JSON.stringify(filteredUsers.map((user) => user.username))}
+          >
+            {renderBody()}
+          </ContentTransition>
         </table>
       </div>
 
@@ -296,6 +302,7 @@ export function UserTable({ onEdit }: UserTableProps) {
 
       {/* Диалог подтверждения удаления */}
       <ConfirmDialog
+        scrollDescription
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
@@ -312,6 +319,7 @@ export function UserTable({ onEdit }: UserTableProps) {
 
       {/* Диалог подтверждения массового отключения */}
       <ConfirmDialog
+        scrollDescription
         open={showKickConfirm && selected.length > 0}
         onClose={() => setShowKickConfirm(false)}
         onConfirm={handleKickConfirm}

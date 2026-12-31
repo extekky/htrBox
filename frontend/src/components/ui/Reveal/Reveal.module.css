@@ -1,0 +1,27 @@
+.reveal {
+  height: var(--reveal-height, auto);
+  overflow: clip;
+}
+.reveal[inert] {
+  height: 0;
+  visibility: hidden;
+}
+.clip {
+  display: flow-root;
+}
+.reveal[inert] .clip {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--size-12)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition:
+      height var(--tab-motion),
+      visibility var(--tab-motion);
+  }
+  .clip {
+    transition:
+      transform var(--tab-motion),
+      opacity var(--duration-base) ease-out;
+  }
+}

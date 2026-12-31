@@ -1,3 +1,4 @@
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { useEffect, useState, type FormEventHandler } from "react";
 import { useFormContext } from "react-hook-form";
 import { FormInput } from "@/components/ui/FormInput";
@@ -107,19 +108,21 @@ export function ServerForm({ id, editing, onSubmit }: ServerFormProps) {
           <label htmlFor="management-url" className={s.section}>
             Управление Hysteria
           </label>
-          {automatic && (
-            <button
-              type="button"
-              aria-pressed={tlsEnabled}
-              onClick={() => setTlsEnabled(!tlsEnabled)}
-              className={cn(
-                s.tlsButton,
-                tlsEnabled ? s.tlsButtonOn : s.tlsButtonOff,
-              )}
-            >
-              {tlsEnabled ? "TLS ✓" : "Использовать TLS"}
-            </button>
-          )}
+          <ContentTransition changeKey={Number(automatic)}>
+            {automatic && (
+              <button
+                type="button"
+                aria-pressed={tlsEnabled}
+                onClick={() => setTlsEnabled(!tlsEnabled)}
+                className={cn(
+                  s.tlsButton,
+                  tlsEnabled ? s.tlsButtonOn : s.tlsButtonOff,
+                )}
+              >
+                {tlsEnabled ? "TLS ✓" : "Использовать TLS"}
+              </button>
+            )}
+          </ContentTransition>
         </div>
         <FormInput
           id="management-url"
@@ -146,9 +149,9 @@ export function ServerForm({ id, editing, onSubmit }: ServerFormProps) {
       <ToggleCard
         label={editing ? "Активен" : "Активен сразу"}
         description={
-          editing
-            ? "Сервер доступен для подключений"
-            : "Сервер будет доступен для подключений сразу после добавления"
+          active
+            ? "Пользователи увидят сервер в списке подключений"
+            : "Сервер будет скрыт из списка подключений"
         }
         checked={!!active}
         onChange={(v) => setValue("active", v)}

@@ -1,0 +1,63 @@
+.list {
+  --avatar-size: var(--size-40);
+  container-type: inline-size;
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--avatar-size) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--size-10);
+  width: 100%;
+  padding-block: var(--size-10);
+  text-align: left;
+  border-radius: var(--radius-control);
+  position: relative;
+}
+.row:not(.list > :first-child)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto calc(var(--avatar-size) + var(--size-10));
+  border-top: var(--divider);
+}
+.row:focus-visible {
+  outline-offset: calc(-1 * var(--outline-width));
+}
+.person {
+  composes: stack from "../../styles/patterns.module.css";
+  gap: var(--size-2);
+  overflow-wrap: anywhere;
+}
+.name {
+  composes: itemText from "../../styles/patterns.module.css";
+}
+.city {
+  composes: caption from "../../styles/patterns.module.css";
+}
+.total {
+  font: var(--font-badge);
+  font-variant-numeric: var(--font-numbers);
+  background: var(--color-surface-card);
+  color: var(--color-text-secondary);
+  padding: var(--space-xs) var(--size-10);
+  border-radius: var(--radius-pill);
+}
+.more {
+  composes: button from "../../styles/patterns.module.css";
+  margin-top: var(--space-sm);
+  width: 100%;
+}
+@container (max-width: 320px) {
+  .row {
+    grid-template-columns: var(--avatar-size) minmax(0, 1fr);
+    row-gap: var(--space-xs);
+  }
+  .total {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (hover: hover) {
+  .row:not(:disabled):hover {
+    background: var(--color-surface-period);
+  }
+}

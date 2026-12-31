@@ -180,7 +180,7 @@ export function formatDaysLeft(iso: string | null | undefined): string {
  * Склонение существительного в зависимости от числа по правилам русского языка.
  * Пример: pluralize(5, "день", "дня", "дней") -> "дней"
  */
-function pluralize(
+export function pluralize(
   count: number,
   one: string,
   few: string,

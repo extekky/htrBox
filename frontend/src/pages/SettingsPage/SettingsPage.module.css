@@ -6,17 +6,6 @@
   text-align: center;
   margin: var(--size-10) 0 var(--space-sm);
 }
-.periodReveal {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.periodReveal[inert] {
-  grid-template-rows: 0fr;
-}
-.periodClip {
-  min-height: 0;
-  overflow: clip;
-}
 .switches > [role="switch"] {
   gap: var(--menu-gap);
   padding: var(--size-10) 0;
@@ -35,7 +24,7 @@
   border-top: var(--divider);
 }
 @media (hover: hover) {
-  .switches > [role="switch"]:hover {
+  .switches > [role="switch"]:not(:disabled):hover {
     background-color: var(--color-surface-period);
   }
 }
@@ -65,9 +54,4 @@
 }
 .accountForm {
   composes: stack from "../../styles/patterns.module.css";
-}
-@media (prefers-reduced-motion: no-preference) {
-  .periodReveal {
-    transition: grid-template-rows var(--tab-motion);
-  }
 }

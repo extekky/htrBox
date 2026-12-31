@@ -1,46 +1,43 @@
 .root {
   composes: stack from "../../../styles/patterns.module.css";
-}
-.header {
-  composes: stack from "../../../styles/patterns.module.css";
-  gap: var(--space-xs);
-}
-.title {
-  font: var(--font-section);
-  color: var(--color-text-section);
-  letter-spacing: var(--tracking-section);
-}
-.hint {
-  composes: hint from "../../../styles/patterns.module.css";
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(var(--size-180), 100%), 1fr));
   gap: var(--space-sm);
 }
-.optionBase {
-  composes: row from "../../../styles/patterns.module.css";
-  padding: var(--size-12);
-  border-radius: var(--radius-control);
+.option {
+  composes: row itemText from "../../../styles/patterns.module.css";
+  min-height: max(var(--button-height), var(--size-44));
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
   text-align: left;
 }
-.optionDefault {
+.option[aria-pressed="false"] {
   background: var(--color-surface-card);
 }
-.optionDefault:hover {
-  background: var(--color-surface-cell-free);
+.option:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
 }
-.optionSelected {
-  box-shadow: inset 0 0 0 var(--border-width) currentColor;
+.check {
+  margin-left: auto;
 }
-.optionIcon {
-  width: var(--size-18);
-  height: var(--size-18);
+.option[aria-pressed="false"] .check {
+  opacity: 0;
+  transform: scale(0.7);
 }
-.optionLabel {
-  composes: controlText from "../../../styles/patterns.module.css";
+@media (hover: hover) {
+  .option[aria-pressed="false"]:hover {
+    background: var(--color-surface-cell-free);
+  }
 }
-.optionMeta {
+@media (prefers-reduced-motion: no-preference) {
+  .check {
+    transition:
+      opacity var(--duration-fast),
+      transform var(--motion-enter);
+  }
+}
+.hint {
   composes: caption from "../../../styles/patterns.module.css";
-  margin-top: var(--size-3);
+  padding-inline: var(--space-md);
+  margin-top: var(--space-xs);
 }

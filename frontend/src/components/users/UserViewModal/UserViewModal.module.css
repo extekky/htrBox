@@ -2,6 +2,9 @@
   composes: stack from "../../../styles/patterns.module.css";
 }
 .header {
+  padding: var(--space-md);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-card);
   composes: row from "../../../styles/patterns.module.css";
   gap: var(--size-14);
 }
@@ -60,11 +63,12 @@
   composes: hint from "../../../styles/patterns.module.css";
 }
 .trafficValue {
-  composes: controlText from "../../../styles/patterns.module.css";
+  composes: itemText from "../../../styles/patterns.module.css";
   font-variant-numeric: var(--font-numbers);
 }
 .details {
-  font-size: var(--font-size-summary);
+  font: var(--font-body);
+  padding-inline: var(--space-xs);
 }
 .infoRow {
   composes: between from "../../../styles/patterns.module.css";
@@ -78,7 +82,7 @@
   composes: caption from "../../../styles/patterns.module.css";
 }
 .infoValue {
-  composes: controlText from "../../../styles/patterns.module.css";
+  composes: itemText from "../../../styles/patterns.module.css";
   min-width: 0;
 }
 .noteBox {
@@ -89,7 +93,8 @@
   composes: between from "../../../styles/patterns.module.css";
 }
 .noteLabel {
-  composes: hint from "../../../styles/patterns.module.css";
+  font: var(--font-label);
+  color: var(--color-text-muted);
 }
 .noteCounter {
   composes: hint from "../../../styles/patterns.module.css";
@@ -100,22 +105,4 @@
   background: var(--field-bg);
   padding: var(--space-sm) var(--space-md);
   min-height: var(--size-96);
-}
-.allowedTrue,
-.allowedFalse,
-.activeTrue,
-.activeFalse {
-  display: flex;
-  gap: var(--size-6);
-  align-items: center;
-}
-.allowedTrue,
-.activeTrue {
-  color: var(--color-success);
-}
-.allowedFalse {
-  color: var(--color-error);
-}
-.activeFalse {
-  color: var(--color-text-muted);
 }

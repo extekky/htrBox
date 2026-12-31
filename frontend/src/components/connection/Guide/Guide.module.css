@@ -50,12 +50,6 @@
   border-radius: var(--radius-pill);
   padding-inline: var(--size-12);
 }
-.device > svg {
-  transition: transform var(--tab-motion);
-}
-.device[data-state="open"] > svg {
-  transform: rotate(180deg);
-}
 .check {
   margin-left: auto;
 }
@@ -168,11 +162,6 @@
   }
   .platforms {
     display: flex;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .steps {
-    animation: var(--motion-appear) var(--duration-base) ease-out;
   }
 }
 @media (hover: hover) {

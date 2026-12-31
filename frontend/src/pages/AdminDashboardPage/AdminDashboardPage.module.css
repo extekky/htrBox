@@ -35,39 +35,59 @@
   flex: 1;
   min-width: 0;
 }
+.identity > span::before {
+  content: none;
+}
 .person {
-  composes: row from "../../styles/patterns.module.css";
+  composes: row itemText from "../../styles/patterns.module.css";
   text-align: left;
   overflow-wrap: anywhere;
 }
 .person > span {
   min-width: 0;
 }
-.edit,
-.searchButton {
-  composes: icon from "../../styles/patterns.module.css";
-  width: var(--size-34);
-  height: var(--size-34);
-  background: var(--color-surface-card);
-  color: var(--color-planned-text);
+.actionButton {
+  composes: iconButton from "../../components/connection/ConnectionCard/ConnectionCard.module.css";
 }
-.link,
-.searchButton {
+.expiryHint {
+  position: relative;
   margin-left: auto;
 }
-.link {
-  color: var(--color-planned-text);
-  font: var(--font-badge);
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 100%;
+  width: min(calc(var(--size-190) + var(--size-52)), 75vw);
+  padding: var(--size-12) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font: var(--font-caption);
+  box-shadow: var(--shadow-menu);
 }
-.link:hover {
-  text-decoration: underline;
+.tooltip[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(var(--space-sm));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tooltip {
+    transition:
+      opacity var(--duration-fast),
+      transform var(--motion-enter),
+      visibility var(--duration-fast);
+  }
 }
 .filter,
 .more {
   composes: button from "../../styles/patterns.module.css";
 }
 .filter {
-  min-height: var(--size-30);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: var(--size-34);
   padding: var(--space-xs) var(--size-12);
   margin-bottom: var(--space-sm);
 }
@@ -75,27 +95,38 @@
   width: 100%;
   margin-top: var(--space-sm);
 }
+/* Поле поиска должно принимать фокус с первого кадра раскрытия. */
+.root [id="connection-search"]:not([inert]) {
+  transition-property: height;
+}
 .search {
   width: 100%;
   background: var(--color-surface-card);
   height: var(--button-height);
   padding-inline: var(--size-14);
-  border-radius: var(--radius-control);
-  margin-bottom: var(--size-12);
+  border-radius: var(--radius-pill);
+  margin-bottom: var(--space-sm);
 }
-.rows {
+.onlineCount {
+  display: inline-block;
+  padding: var(--size-2) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font: var(--font-badge);
+  font-variant-numeric: var(--font-numbers);
+}
+.subscriptions {
   --avatar-size: var(--size-32);
-  max-height: calc(var(--size-52) * 4);
-  overflow-y: auto;
+  container-type: inline-size;
 }
-.rows > * + * {
+.expiry + .expiry,
+.subscriptions > :not(.expiry) .expiry:first-child {
   border-top: var(--divider);
 }
 .profile,
-.expiry,
-.connection {
+.expiry {
   composes: between from "../../styles/patterns.module.css";
-  font: var(--font-control);
   min-height: var(--size-52);
 }
 .profile {
@@ -105,26 +136,11 @@
   flex: none;
   max-width: 52%;
 }
-.connection {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
-  padding-block: var(--space-sm);
-  text-align: left;
-}
-.rows button:focus-visible {
+.search:focus,
+.filter:focus-visible {
   outline-offset: calc(-1 * var(--size-2));
 }
-.city,
-.total {
-  composes: caption from "../../styles/patterns.module.css";
-}
-.city {
-  overflow-wrap: anywhere;
-}
-
-.profile:hover,
-.connection:hover:not(:disabled) {
+.profile:hover {
   color: var(--color-focus);
 }
 .state {
@@ -134,4 +150,17 @@
 }
 .retry {
   composes: button from "../../styles/patterns.module.css";
+}
+
+@container (max-width: 355px) {
+  .profile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding-block: var(--space-sm);
+  }
+  .profile > span {
+    max-width: 100%;
+    margin-left: calc(var(--avatar-size) + var(--size-10));
+  }
 }

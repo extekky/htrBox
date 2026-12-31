@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
 
 import {
@@ -9,6 +9,8 @@ import {
 import { useAuthStore, selectUser } from "@/stores/authStore";
 import { initServerData } from "@/app/initServerData";
 import { ApiRequestError } from "@/api/client";
+import { WeekDots } from "@/components/layout/WeekDots";
+import { Reveal } from "@/components/ui/Reveal";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { happUrl } from "@/lib/happUrl";
 import { useToast } from "@/hooks/useToast";
@@ -31,12 +33,15 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
   // Состояние индикации процесса обновления данных серверов
   const keyId = useId();
   const [visible, setVisible] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const keyLoad = useServerStore((state) => state.keyLoad);
   const [spinning, setSpinning] = useState(false);
-  const busy = refreshing || spinning;
+  const busy = !!keyLoad || spinning;
 
   // Извлекаем данные из глобальных хранилищ (Zustand)
   const selectedServer = useServerStore(selectSelectedServer);
+  const rateLimited = useServerStore((state) =>
+    !!selectedServer && state.rateLimitedServerIds.includes(selectedServer.id),
+  );
   const urlMap = useServerStore(selectUrlMap);
   const user = useAuthStore(selectUser);
   const { success, error } = useToast();
@@ -54,24 +59,40 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
     // Защита от повторных кликов и вызова без авторизации
     if (!user || busy) return;
 
-    setRefreshing(true);
     setSpinning(true);
     try {
       // Вызываем хук инициализации данных серверов
       await initServerData(user.username);
-      success("Ключи обновлены");
+      const state = useServerStore.getState();
+      if (state.rateLimitedServerIds.length) {
+        error("Слишком много запросов", "Подождите немного и попробуйте снова");
+      } else if (state.selectedServer && !state.urlMap[state.selectedServer.id]) {
+        error("Ошибка", "Не удалось загрузить ключ выбранного сервера");
+      } else if (state.servers.length) {
+        success("Ключи обновлены");
+      }
     } catch (e) {
       if (e instanceof ApiRequestError && e.status === 429) {
         error("Слишком много запросов", "Подождите немного и попробуйте снова");
       } else {
         error("Ошибка", "Не удалось обновить ключи");
       }
-    } finally {
-      setRefreshing(false);
     }
   }
 
   const key = hasServers ? connectionUrl : null;
+  const loading = !!keyLoad && (
+    keyLoad.pending === null ||
+    (!!selectedServer && keyLoad.pending.includes(selectedServer.id))
+  );
+  const loadId = keyLoad?.id;
+  const [slowLoadId, setSlowLoadId] = useState<symbol>();
+  useEffect(() => {
+    if (!loadId) return;
+    const timer = window.setTimeout(() => setSlowLoadId(loadId), 1000);
+    return () => window.clearTimeout(timer);
+  }, [loadId]);
+
   const visibilityLabel = visible ? "Скрыть ключ" : "Показать ключ";
 
   return (
@@ -79,15 +100,18 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
       {key && (
         <>
           <h2>Ключ Hysteria2</h2>
-          <div className={s.reveal} id={keyId} inert={!visible}>
-            <div className={s.clip}>
-              <ConnectionKey url={key} visible={visible} />
-            </div>
-          </div>
+          <Reveal id={keyId} open={visible}>
+            <ConnectionKey url={key} visible={visible} />
+          </Reveal>
         </>
       )}
       <div className={s.actions}>
-        {key ? (
+        {loading && slowLoadId === loadId ? (
+          <div className={s.centeredStatus} role="status">
+            <WeekDots mode="loading" />
+            Загрузка ключа
+          </div>
+        ) : key ? (
           <>
             <button
               type="button"
@@ -104,15 +128,18 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
             <CopyButton
               key={selectedServer?.id}
               variant="block"
+              disabled={loading}
               text={happUrl(key, selectedServer)}
             />
           </>
         ) : (
-          hasServers && (
-            <div className={s.placeholder}>
-              {selectedServer
-                ? "Загрузка ключа…"
-                : "Выберите сервер для получения ключа"}
+          !loading && hasServers && (
+            <div className={selectedServer ? s.centeredStatus : s.placeholder}>
+              {!selectedServer
+                ? "Выберите сервер для получения ключа"
+                : rateLimited
+                  ? "Слишком много запросов. Попробуйте позже"
+                  : "Не удалось загрузить ключ"}
             </div>
           )
         )}
@@ -120,7 +147,7 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
           type="button"
           onClick={handleRefresh}
           disabled={busy}
-          aria-busy={busy}
+          aria-busy={!!keyLoad}
           title="Обновить ключи"
           aria-label="Обновить ключи"
           className={s.iconButton}
@@ -128,9 +155,6 @@ export function ConnectionCard({ hasServers }: { hasServers: boolean }) {
           <RefreshCw
             size="var(--icon-size-action)"
             className={spinning ? s.spin : undefined}
-            onAnimationIteration={() => {
-              if (!refreshing) setSpinning(false);
-            }}
             onAnimationEnd={() => setSpinning(false)}
           />
         </button>

@@ -1,35 +1,15 @@
-.tabs {
-  composes: tabs from "../../../styles/patterns.module.css";
-}
-.tabButton {
-  composes: tab from "../../../styles/patterns.module.css";
-  padding: var(--size-6) var(--size-2);
-}
-.tabButtonActive {
-  composes: selected from "../../../styles/patterns.module.css";
-}
-.tabButtonDefault {
-  composes: idle from "../../../styles/patterns.module.css";
-}
-.divider {
-  height: var(--size-1);
-  background: var(--color-surface-cell-free);
-}
-@media (max-width: 375px) {
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.root {
-  composes: stack from "../../../styles/patterns.module.css";
-}
 .summary {
-  padding: var(--space-md);
+  flex: none;
+  padding: var(--size-12) var(--space-md);
   border-radius: var(--radius-panel);
   background: var(--color-surface-card);
   composes: between from "../../../styles/patterns.module.css";
   flex-wrap: wrap;
+}
+.identity {
+  composes: row from "../../../styles/patterns.module.css";
+  --avatar-size: var(--size-40);
+  flex: 1 1 var(--size-150);
 }
 .summaryInfo {
   min-width: 0;
@@ -50,127 +30,41 @@
   composes: hint from "../../../styles/patterns.module.css";
   font-variant-numeric: var(--font-numbers);
 }
-.summaryTrafficTrack {
-  height: var(--size-5);
-  border-radius: var(--radius-small);
-  background: var(--color-surface-modal);
-  overflow: hidden;
-}
-.summaryTrafficFill {
-  height: 100%;
-}
-.summaryTrafficFillDanger {
-  background: var(--color-error);
-}
-.summaryTrafficFillWarning {
-  background: var(--color-weekend-dot);
-}
-.summaryTrafficFillPrimary {
-  background: var(--color-button-primary-bg);
-}
 .mainForm {
   composes: stack from "../../../styles/patterns.module.css";
 }
-.accessRoot,
-.trafficRoot {
-  display: grid;
-  gap: var(--size-12);
-  grid-template-columns: minmax(0, 1fr);
-}
-.accessRoleCard,
-.accessHyCard,
-.trafficResetCard {
-  background: var(--color-surface-card);
-  border-radius: var(--radius-panel);
-  padding: var(--size-14);
-}
-.accessRoleCard,
-.accessHyTop,
-.trafficResetCard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--size-10);
-  flex-wrap: wrap;
-}
-.accessRoleHead,
-.accessHyHead,
-.trafficResetHead {
-  display: flex;
-  align-items: center;
-  gap: var(--size-10);
-  flex: 1 1 var(--size-190);
-}
-.accessRoleIconWrap,
-.accessHyIconWrap,
-.trafficResetIconWrap {
-  width: var(--size-36);
-  height: var(--size-36);
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-round);
-  background: var(--color-surface-modal);
-}
-.accessRoleIconAdmin,
-.accessRoleValueAdmin {
-  color: var(--color-warning);
-}
-.accessRoleIconDefault,
-.accessRoleValueDefault {
-  color: var(--color-text-muted);
-}
-.accessRoleTitle,
-.accessHyTitle,
-.trafficResetTitle {
-  font: var(--font-section);
-  color: var(--color-text-section);
-  letter-spacing: var(--tracking-section);
-}
-.accessRoleHint,
-.accessHyHint,
-.trafficResetHint {
-  font: var(--font-caption);
-  color: var(--color-text-muted);
-  margin-top: var(--space-xs);
-}
-.accessRoleButton {
-  composes: accent from "../../../styles/patterns.module.css";
-}
-.accessHyButton {
-  composes: accent from "../../../styles/patterns.module.css";
-}
-.accessHyCard {
+
+.accessRoot {
   composes: stack from "../../../styles/patterns.module.css";
+}
+.actions {
+  composes: section from "../../layout/PageMenu/PageMenu.module.css";
+  padding: 0;
+}
+.actions > button {
+  padding-inline: var(--size-14);
+}
+.actions > button + button::before {
+  display: none;
+}
+.actions > button > svg {
+  flex: none;
+}
+.accessRoot .password {
+  border-radius: var(--radius-panel);
 }
 .accessNewPassWrap {
   composes: row from "../../../styles/patterns.module.css";
-  padding: var(--size-10);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-modal);
+  padding: var(--size-10) var(--space-md);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-card);
 }
 .accessNewPassCode {
   flex: 1;
   overflow-wrap: anywhere;
 }
 .accessNewPassHint {
-  composes: row from "../../../styles/patterns.module.css";
+  margin-top: var(--space-sm);
   font: var(--font-caption);
   color: var(--color-warning);
-}
-.trafficResetIconWrap {
-  color: var(--color-error);
-}
-.trafficResetButton {
-  composes: button from "../../../styles/patterns.module.css";
-  color: var(--color-error);
-  background: var(--color-error-bg);
-}
-.spinner {
-  composes: spin from "../../../styles/patterns.module.css";
-}
-.accessRoleButton,
-.accessHyButton,
-.trafficResetButton {
-  width: 100%;
 }

@@ -1,17 +1,13 @@
-import { Router } from "wouter";
-import { pageTransition } from "./pageTransition";
-import { AppShell } from "@/components/layout/AppShell";
 import { createPortal } from "react-dom";
+import { AppShell } from "@/components/layout/AppShell";
 import { AppRouter } from "@/app/AppRouter";
 import { Toaster } from "@/components/ui/Toaster";
 
 export function App() {
   return (
-    <Router aroundNav={pageTransition}>
-      <AppShell>
-        <AppRouter />
-      </AppShell>
+    <>
+      <AppShell>{(location) => <AppRouter location={location} />}</AppShell>
       {createPortal(<Toaster />, document.body)}
-    </Router>
+    </>
   );
 }

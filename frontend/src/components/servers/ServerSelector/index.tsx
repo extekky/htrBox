@@ -76,7 +76,7 @@ export function ServerSelector<T extends ServerPublicResponse>({
   const index = servers.findIndex((server) => server.id === selectedServerId);
   return (
     <div
-      className={getDetail ? s.list : `${s.list} ${s.locations}`}
+      className={`${s.list} ${s.locations}`}
       role="group"
       aria-label="Выбор сервера"
     >

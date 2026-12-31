@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   title: string;
   description?: string;
+  scrollDescription?: boolean;
   confirmLabel?: string;
   cancelLabel?: string;
   /** "destructive" (красный) | "default" */
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
+  scrollDescription,
   confirmLabel = "Подтвердить",
   cancelLabel = "Отмена",
   variant = "destructive",
@@ -32,6 +34,7 @@ export function ConfirmDialog({
   return (
     <Modal
       confirm
+      scrollDescription={scrollDescription}
       size="sm"
       open={open}
       onClose={onClose}

@@ -1,4 +1,5 @@
-import { useLayoutEffect, type ReactNode } from "react";
+import { useContentTransition } from "@/hooks/useContentTransition";
+import { useRef, useLayoutEffect, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useAuthStore, selectIsAdmin } from "@/stores/authStore";
 import { LEGAL_DOCUMENTS } from "@/lib/constants";
@@ -16,8 +17,10 @@ const sections = new Set([
 ]);
 const helpPages = new Set(["/manual", "/about", "/chekavo"]);
 
-export function AppShell({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
+export function AppShell({ children }: { children: (location: string) => ReactNode }) {
+  const [selected] = useLocation();
+  const content = useRef<HTMLElement>(null);
+  const location = useContentTransition(content, selected, true);
   const admin = useAuthStore(selectIsAdmin);
   const signedIn = useAuthStore((state) => Boolean(state.user && state.token));
   const isDocument = LEGAL_DOCUMENTS.some(({ href }) => href === location);
@@ -28,27 +31,29 @@ export function AppShell({ children }: { children: ReactNode }) {
         : "/help"
       : null;
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location]);
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    return () => { history.scrollRestoration = previous; };
+  }, []);
   if (!sections.has(location) && !(signedIn && parentTab) && !isDocument)
     return (
-      <div key={location} className={s.main}>
-        {children}
+      <div ref={(node) => { content.current = node; }} className={s.main}>
+        {children(location)}
       </div>
     );
   return (
     <div className={s.root}>
       {isDocument ? (
-        <DocumentBar location={location} parentTab={signedIn ? parentTab : null} />
+        <DocumentBar location={LEGAL_DOCUMENTS.some(({ href }) => href === selected) ? selected : location} parentTab={signedIn ? parentTab : null} />
       ) : (
         <TopBar
-          location={location}
+          location={sections.has(selected) ? selected : location}
           admin={admin}
-          parentTab={parentTab}
+          parentTab={sections.has(selected) ? null : parentTab}
         />
       )}
-      <main key={location} className={s.main}>
-        {children}
+      <main ref={content} className={s.main}>
+        {children(location)}
       </main>
     </div>
   );

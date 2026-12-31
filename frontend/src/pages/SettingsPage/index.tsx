@@ -1,4 +1,5 @@
 import { useVisibilityPreference } from "@/hooks/useVisibilityPreference";
+import { Reveal } from "@/components/ui/Reveal";
 import { TrafficPeriodSwitch } from "@/components/traffic/TrafficChart/TrafficPeriodSwitch";
 import { ToggleCard } from "@/components/ui/ToggleCard";
 import { useState } from "react";
@@ -16,7 +17,6 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { SupportAndProject } from "@/pages/HelpPage";
 import { MenuIcon } from "@/components/layout/PageMenu";
 import menu from "@/components/layout/PageMenu/PageMenu.module.css";
 import { PageCard } from "@/components/layout/PageCard";
@@ -124,13 +124,7 @@ function HysteriaSection({
   );
 }
 
-function AccountPasswordSection({
-  username,
-  isAdmin,
-}: {
-  username: string;
-  isAdmin: boolean;
-}) {
+function AccountPasswordSection({ username }: { username: string }) {
   const { mutate: changePassword, isPending } = useChangePassword();
   const { success, error: showError } = useToast();
 
@@ -156,8 +150,7 @@ function AccountPasswordSection({
     reset,
     formState: { errors },
   } = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordSchema) as any,
-    defaultValues: { apply_hy: false },
+    resolver: zodResolver(changePasswordSchema),
   });
 
   function closeEditor() {
@@ -166,20 +159,12 @@ function AccountPasswordSection({
     reset();
   }
   const onSubmit = (values: ChangePasswordFormValues) => {
-    if (!isAdmin && !values.password) {
-      setError(
-        "password",
-        { message: "Введите текущий пароль" },
-        { shouldFocus: true },
-      );
-      return;
-    }
     if (isPending) return;
     changePassword(
       {
         username,
         data: {
-          ...(!isAdmin && { password: values.password }),
+          password: values.password,
           new_password: values.new_password,
           apply_hy: false,
         },
@@ -193,7 +178,7 @@ function AccountPasswordSection({
           navigate("/login");
         },
         onError: (err) => {
-          if (!isAdmin && err.message === "Current password is incorrect") {
+          if (err.message === "Current password is incorrect") {
             setError(
               "password",
               { message: "Неверный текущий пароль" },
@@ -250,8 +235,8 @@ function AccountPasswordSection({
           </ModalActions>
         }
         loading={isPending}
-        title="Смена пароля"
-        description="После смены пароля войдите заново на всех устройствах. Ключи останутся прежними."
+        title="Смена пароля аккаунта"
+        description="После смены пароля вам придётся войти заново на этом и всех остальных устройствах."
       >
         <form
           id="change-password"
@@ -259,16 +244,14 @@ function AccountPasswordSection({
           noValidate
           className={s.accountForm}
         >
-          {!isAdmin && (
-            <FormInput
-              aria-label="Текущий пароль"
-              placeholder="Текущий пароль"
-              {...passwordProps}
-              autoComplete="current-password"
-              error={errors.password?.message}
-              {...register("password")}
-            />
-          )}
+          <FormInput
+            aria-label="Текущий пароль"
+            placeholder="Текущий пароль"
+            {...passwordProps}
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register("password")}
+          />
 
           <FormInput
             aria-label="Новый пароль"
@@ -313,7 +296,13 @@ function TrafficPeriodPicker() {
   return <TrafficPeriodSwitch value={period} onChange={select} labelledBy="chart-period" />;
 }
 
-function InterfaceSettings({ isAdmin }: { isAdmin: boolean }) {
+function InterfaceSettings({
+  isAdmin,
+  active,
+}: {
+  isAdmin: boolean;
+  active: boolean;
+}) {
   const [garland, setGarland] = useVisibilityPreference("garland");
   const [chart, setChart] = useVisibilityPreference("trafficChart");
   return (
@@ -331,24 +320,23 @@ function InterfaceSettings({ isAdmin }: { isAdmin: boolean }) {
           <ToggleCard
             icon={<MenuIcon icon={ChartLine} />}
             label="График трафика"
-            description="В профиле"
-            checked={chart}
+            description={active ? "В профиле" : "Доступно после активации"}
+            disabled={!active}
+            checked={active && chart}
             onChange={setChart}
           />
         )}
       </div>
-      {!isAdmin && (
-        <div className={s.periodReveal} inert={!chart}>
-          <div className={s.periodClip}>
-            <div className={s.periodCard}>
-              <MenuIcon icon={CalendarDays} />
-              <p className={s.periodTitle} id="chart-period">
-                Период по умолчанию, дней
-              </p>
-              <TrafficPeriodPicker />
-            </div>
+      {!isAdmin && active && (
+        <Reveal open={chart}>
+          <div className={s.periodCard}>
+            <MenuIcon icon={CalendarDays} />
+            <p className={s.periodTitle} id="chart-period">
+              Период по умолчанию, дней
+            </p>
+            <TrafficPeriodPicker />
           </div>
-        </div>
+        </Reveal>
       )}
       <p className={s.hint}>Настройки сохраняются на этом устройстве.</p>
     </section>
@@ -366,15 +354,14 @@ export function SettingsPage() {
     <PageCard>
       <section className={menu.section}>
         <h2>Безопасность</h2>
-        <AccountPasswordSection username={user.username} isAdmin={isAdmin} />
+        <AccountPasswordSection username={user.username} />
         <HysteriaSection
           username={user.username}
           active={user.active}
           isAdmin={isAdmin}
         />
       </section>
-      <InterfaceSettings isAdmin={isAdmin} />
-      {isAdmin && <SupportAndProject />}
+      <InterfaceSettings isAdmin={isAdmin} active={user.allowed && user.active} />
     </PageCard>
   );
 }

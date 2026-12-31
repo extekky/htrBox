@@ -1,17 +1,14 @@
+import { pickAvatar } from "@/components/users/Avatars";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Reveal } from "@/components/ui/Reveal";
 import { useAuthStore } from "@/stores/authStore";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  RefreshCw,
-  Shield,
-  ShieldOff,
-  KeyRound,
-  Loader2,
-  AlertTriangle,
-  RotateCcw,
-} from "lucide-react";
-
+import { ChevronRight, Shield, KeyRound } from "lucide-react";
+import { MenuIcon } from "@/components/layout/PageMenu";
+import menu from "@/components/layout/PageMenu/PageMenu.module.css";
 import { Modal } from "@/components/ui/Modal";
 import type { UseFormRegister, FieldErrors } from "react-hook-form";
 import { FormInput } from "@/components/ui/FormInput";
@@ -35,7 +32,7 @@ import {
   toGB,
 } from "@/lib/formatters";
 import { DEFAULT_TRAFFIC_LIMIT_GB } from "@/lib/constants";
-import { cn } from "@/lib/cn";
+
 import type {
   UpdateUserRequest,
   UserResponse,
@@ -111,112 +108,67 @@ function AccessTab({
 
   return (
     <div className={s.accessRoot}>
-      {/* Смена роли */}
-      <div className={s.accessRoleCard}>
-        <div className={s.accessRoleHead}>
-          <div
-            className={cn(
-              s.accessRoleIconWrap,
-              isAdmin ? s.accessRoleIconAdmin : s.accessRoleIconDefault,
-            )}
-          >
-            {isAdmin ? <Shield size={15} /> : <ShieldOff size={15} />}
-          </div>
-          <div>
-            <p className={s.accessRoleTitle}>
-              <span
-                className={cn(
-                  isAdmin ? s.accessRoleValueAdmin : s.accessRoleValueDefault,
-                )}
-              >
-                {user.role === "admin" ? "Администратор" : "Пользователь"}
-              </span>
-            </p>
-            <p className={s.accessRoleHint}>
-              {isAdmin ? "Полный доступ к панели" : "Без доступа к панели"}
-            </p>
-          </div>
-        </div>
+      <div className={s.actions}>
         {!ownAccount && (
           <button
             type="button"
-            onClick={() => setConfirmRole(true)}
+            className={menu.row}
             disabled={rolePending || isDirty}
-            className={s.accessRoleButton}
+            onClick={() => setConfirmRole(true)}
           >
-            {rolePending ? (
-              <Loader2 size={12} className={s.spinner} />
-            ) : (
-              <RefreshCw size={12} />
-            )}
-            Сменить роль
+            <MenuIcon icon={Shield} />
+            <span>
+              {isAdmin
+                ? "Снять права администратора"
+                : "Назначить администратором"}
+              {isDirty && <small>Сначала сохраните изменения</small>}
+            </span>
+            <ChevronRight size={18} aria-hidden />
           </button>
         )}
-        {!ownAccount && isDirty && (
-          <p className={s.accessRoleHint}>
-            Сохраните изменения перед сменой роли.
-          </p>
-        )}
-      </div>
-
-      {/* Регенерация Hysteria-пароля */}
-      <div className={s.accessHyCard}>
-        <div className={s.accessHyTop}>
-          <div className={s.accessHyHead}>
-            <div className={s.accessHyIconWrap}>
-              <KeyRound size={15} />
-            </div>
-            <div>
-              <p className={s.accessHyTitle}>Hysteria-пароль</p>
-              <p className={s.accessHyHint}>
-                После замены понадобится новый ключ подключения
+        <button
+          type="button"
+          className={menu.row}
+          disabled={regenPending}
+          onClick={() => setConfirmRegen(true)}
+        >
+          <MenuIcon icon={KeyRound} />
+          <span>
+            Обновить пароль Hysteria
+            <small>
+              Старые ключи перестанут работать. Пароль аккаунта не изменится.
+            </small>
+          </span>
+          <ChevronRight size={18} aria-hidden />
+        </button>
+        <Reveal open={!!newHyPass}>
+          {newHyPass && (
+            <>
+              <div className={s.accessNewPassWrap}>
+                <code className={s.accessNewPassCode}>{newHyPass}</code>
+                <CopyButton text={newHyPass} />
+              </div>
+              <p className={s.accessNewPassHint}>
+                Скопируйте пароль до перехода на другую вкладку.
               </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setConfirmRegen(true)}
-            disabled={regenPending}
-            className={s.accessHyButton}
-          >
-            {regenPending ? (
-              <Loader2 size={12} className={s.spinner} />
-            ) : (
-              <RefreshCw size={12} />
-            )}
-            Заменить пароль
-          </button>
-        </div>
-
-        {newHyPass && (
-          <>
-            <div className={s.accessNewPassWrap}>
-              <code className={s.accessNewPassCode}>{newHyPass}</code>
-              <CopyButton text={newHyPass} />
-            </div>
-            <p className={s.accessNewPassHint}>
-              <AlertTriangle size={11} />
-              Сохраните пароль — он больше не будет показан
-            </p>
-          </>
-        )}
+            </>
+          )}
+        </Reveal>
       </div>
-
       {(!isAdmin || ownAccount) && (
-        <>
-          <div className={s.divider} />
-          <FormInput
-            label="Новый пароль аккаунта"
-            type="password"
-            placeholder="Минимум 8 символов"
-            autoComplete="new-password"
-            error={errors.password?.message}
-            {...register("password")}
-          />
-        </>
+        <FormInput
+          className={s.password}
+          label="Новый пароль аккаунта"
+          type="password"
+          placeholder="Минимум 8 символов"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register("password")}
+        />
       )}
 
       <ConfirmDialog
+        scrollDescription
         open={confirmRole}
         onClose={() => setConfirmRole(false)}
         onConfirm={handleRoleToggle}
@@ -231,6 +183,7 @@ function AccessTab({
       />
 
       <ConfirmDialog
+        scrollDescription
         open={confirmRegen}
         onClose={() => setConfirmRegen(false)}
         onConfirm={handleRegen}
@@ -267,36 +220,22 @@ function TrafficTab({ user }: { user: UserResponse }) {
   }
 
   return (
-    <div className={s.trafficRoot}>
-      {/* Кнопка сброса */}
-      <div className={s.trafficResetCard}>
-        <div className={s.trafficResetHead}>
-          <div className={s.trafficResetIconWrap}>
-            <RotateCcw size={15} />
-          </div>
-          <div>
-            <p className={s.trafficResetTitle}>Сбросить счётчик</p>
-            <p className={s.trafficResetHint}>
-              Трафик обнулится. Данные на графике сохранятся.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setConfirmReset(true)}
-          disabled={isPending}
-          className={s.trafficResetButton}
-        >
-          {isPending ? (
-            <Loader2 size={12} className={s.spinner} />
-          ) : (
-            <RotateCcw size={12} />
-          )}
-          Сбросить
-        </button>
-      </div>
+    <div className={s.actions}>
+      <button
+        type="button"
+        className={menu.row}
+        onClick={() => setConfirmReset(true)}
+        disabled={isPending}
+      >
+        <span>
+          Сбросить счётчик трафика
+          <small>Счётчик обнулится. История на графике сохранится.</small>
+        </span>
+        <ChevronRight size={18} aria-hidden />
+      </button>
 
       <ConfirmDialog
+        scrollDescription
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         onConfirm={handleReset}
@@ -319,6 +258,7 @@ interface UserEditModalProps {
 }
 
 export function UserEditModal({ user, onClose }: UserEditModalProps) {
+  const Avatar = pickAvatar(user.username);
   const admin = user.role === "admin";
   const [tab, setTab] = useState<Tab>(admin ? "access" : "main");
 
@@ -380,12 +320,13 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
   const usedGb = toGB(user.usedTraffic);
   const trafficPct = Math.min(100, (usedGb / DEFAULT_TRAFFIC_LIMIT_GB) * 100);
 
-  const TABS: { id: Tab; label: string }[] = [
-    { id: "main", label: "Основное" },
-    { id: "statuses", label: "Статусы" },
-    { id: "access", label: "Доступ" },
-    { id: "traffic", label: "Трафик" },
-  ];
+  const accessTabs = [
+    ["access", "Доступ"],
+    ["traffic", "Трафик"],
+  ] as const;
+  const tabs = admin
+    ? accessTabs
+    : ([["main", "Основное"], ["statuses", "Статусы"], ...accessTabs] as const);
 
   return (
     <Modal
@@ -393,75 +334,55 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
       open
       onClose={onClose}
       title="Редактировать пользователя"
-      footer={
-        isDirty ? (
+      editor={{
+        section: tab,
+        navigation: (
+          <>
+            <SegmentedControl
+              label="Разделы профиля"
+              value={tab}
+              options={tabs}
+              onChange={setTab}
+            />
+            <div className={s.summary}>
+              <div className={s.identity}>
+                <div aria-hidden>
+                  <Avatar />
+                </div>
+                <div className={s.summaryInfo}>
+                  <p className={s.summaryName}>{user.username}</p>
+                  <p className={s.summaryRole}>
+                    {user.role === "admin" ? "Администратор" : "Пользователь"}
+                  </p>
+                </div>
+              </div>
+              <div className={s.summaryTraffic}>
+                <span className={s.summaryTrafficText}>
+                  {usedGb.toFixed(2)} / {DEFAULT_TRAFFIC_LIMIT_GB} ГБ
+                </span>
+                <ProgressBar value={trafficPct} variant="traffic" />
+              </div>
+            </div>
+          </>
+        ),
+        action: isDirty ? (
           <ModalActions
             formId="user-edit-form"
             label="Сохранить"
-            onCancel={onClose}
             loading={isPending}
           />
-        ) : null
-      }
+        ) : null,
+      }}
     >
-      <div className={s.root}>
-        {/* Карточка пользователя с мини-баром трафика */}
-        <div className={s.summary}>
-          <div className={s.summaryInfo}>
-            <p className={s.summaryName}>{user.username}</p>
-            <p className={s.summaryRole}>
-              {user.role === "admin" ? "Администратор" : "Пользователь"}
-            </p>
-          </div>
-          <div className={s.summaryTraffic}>
-            <span className={s.summaryTrafficText}>
-              {usedGb.toFixed(2)} / {DEFAULT_TRAFFIC_LIMIT_GB} GB
-            </span>
-            <div className={s.summaryTrafficTrack}>
-              <div
-                className={cn(
-                  s.summaryTrafficFill,
-                  trafficPct > 90
-                    ? s.summaryTrafficFillDanger
-                    : trafficPct > 70
-                      ? s.summaryTrafficFillWarning
-                      : s.summaryTrafficFillPrimary,
-                )}
-                style={{ width: `${trafficPct}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Вкладки */}
-        <div className={s.tabs}>
-          {TABS.filter(
-            (t) => !admin || t.id === "access" || t.id === "traffic",
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                s.tabButton,
-                tab === t.id ? s.tabButtonActive : s.tabButtonDefault,
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <FormProvider {...form}>
-          <form
-            id="user-edit-form"
-            onSubmit={handleSubmit(onSubmit, (invalid) =>
-              setTab(invalid.password ? "access" : "main"),
-            )}
-            noValidate
-            className={s.mainForm}
-          >
+      <FormProvider {...form}>
+        <form
+          id="user-edit-form"
+          onSubmit={handleSubmit(onSubmit, (invalid) =>
+            setTab(invalid.password ? "access" : "main"),
+          )}
+          noValidate
+        >
+          <div className={s.mainForm}>
             {tab === "main" && <SubscriptionFields />}
             {tab === "statuses" && (
               <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
@@ -475,11 +396,10 @@ export function UserEditModal({ user, onClose }: UserEditModalProps) {
                 errors={errors}
               />
             )}
-          </form>
-        </FormProvider>
-
-        {tab === "traffic" && <TrafficTab user={user} />}
-      </div>
+            {tab === "traffic" && <TrafficTab user={user} />}
+          </div>
+        </form>
+      </FormProvider>
     </Modal>
   );
 }

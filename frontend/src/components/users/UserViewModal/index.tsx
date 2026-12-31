@@ -1,3 +1,4 @@
+import { UserStatusList } from "@/components/users/UserStatusList";
 import { useEffect, useState } from "react";
 
 import { ModalActions } from "@/components/ui/ModalActions";
@@ -98,16 +99,15 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
       title="Профиль пользователя"
       size="lg"
       loading={updateUser.isPending}
-      footer={
-        noteChanged ? (
+      editor={{
+        action: noteChanged ? (
           <ModalActions
-            onCancel={onClose}
             onConfirm={handleSaveNote}
             label="Сохранить заметку"
             loading={updateUser.isPending}
           />
-        ) : null
-      }
+        ) : null,
+      }}
     >
       <div className={s.root}>
         {/* Шапка — аватар + имя + роль + сколько осталось */}
@@ -125,6 +125,7 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
               <div className={s.badges}>
                 <StatusBadge type="allowed" value={user.allowed} />
                 <StatusBadge type="active" value={user.active} />
+                <UserStatusList user={user} interactive />
               </div>
             </div>
             {user.expires_at ? (
@@ -153,7 +154,7 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
           <div className={s.trafficHead}>
             <span className={s.trafficLabel}>Использовано трафика</span>
             <span className={s.trafficValue}>
-              {usedGb.toFixed(2)} / {DEFAULT_TRAFFIC_LIMIT_GB} GB
+              {usedGb.toFixed(2)} / {DEFAULT_TRAFFIC_LIMIT_GB} ГБ
             </span>
           </div>
           <ProgressBar value={trafficPct} variant="traffic" />
@@ -171,20 +172,6 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
               </span>
             ) : (
               <span className={s.expiryDefault}>Нет даты</span>
-            )}
-          </InfoRow>
-          <InfoRow label="Доступ">
-            {user.allowed ? (
-              <span className={s.allowedTrue}>Ок</span>
-            ) : (
-              <span className={s.allowedFalse}>Бан</span>
-            )}
-          </InfoRow>
-          <InfoRow label="Подписка">
-            {user.active ? (
-              <span className={s.activeTrue}>Активна</span>
-            ) : (
-              <span className={s.activeFalse}> Неактивна</span>
             )}
           </InfoRow>
           <InfoRow label="Создан">
@@ -208,6 +195,7 @@ export function UserViewModal({ user, onClose }: UserViewModalProps) {
             <textarea
               readOnly={user.role === "admin"}
               aria-label="Заметка"
+              placeholder="Добавьте заметку о пользователе"
               disabled={updateUser.isPending}
               value={note}
               maxLength={MAX_NOTE_LENGTH}

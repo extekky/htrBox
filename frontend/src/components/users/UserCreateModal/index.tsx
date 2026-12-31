@@ -1,3 +1,4 @@
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +17,6 @@ import { useToast } from "@/hooks/useToast";
 import { createUserSchema, type CreateUserFormValues } from "@/lib/validators";
 import { fromInputDatetimeLocal } from "@/lib/formatters";
 import type { CreateUserResponse, UserStatusKey } from "@/api/types";
-import { cn } from "@/lib/cn";
 import s from "./UserCreateModal.module.css";
 
 type CreateTab = "main" | "statuses";
@@ -33,8 +33,7 @@ function SuccessScreen({ data }: { data: CreateUserResponse }) {
           <CheckCircle2 size={18} className={s.successIcon} />
         </div>
         <div>
-          <p className={s.successTitle}>Пользователь создан</p>
-          <p className={s.successSubtitle}>{data.username}</p>
+          <p className={s.successTitle}>{data.username}</p>
         </div>
       </div>
 
@@ -116,16 +115,12 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
     });
   }
 
-  const TABS: { id: CreateTab; label: string }[] = [
-    { id: "main", label: "Основное" },
-    { id: "statuses", label: "Статусы" },
-  ];
-
   if (created) {
     return (
       <Modal
         open
         onClose={onClose}
+        key="created"
         title="Пользователь создан"
         footer={<ModalActions label="Готово" onConfirm={onClose} />}
       >
@@ -140,70 +135,71 @@ export function UserCreateModal({ onClose }: UserCreateModalProps) {
       open
       onClose={onClose}
       title="Новый пользователь"
-      description="Hysteria url будет сгенерирован автоматически"
-      footer={
-        <ModalActions
-          formId="user-create-form"
-          label="Создать"
-          onCancel={onClose}
-          loading={isPending}
-        />
+      description={
+        tab === "main"
+          ? "После создания аккаунта скопируйте пароль Hysteria."
+          : undefined
       }
+      editor={{
+        section: tab,
+        navigation: (
+          <SegmentedControl<CreateTab>
+            label="Разделы профиля"
+            value={tab}
+            options={[
+              ["main", "Основное"],
+              ["statuses", "Статусы"],
+            ]}
+            onChange={setTab}
+          />
+        ),
+        action: (
+          <ModalActions
+            formId="user-create-form"
+            label="Создать"
+            loading={isPending}
+          />
+        ),
+      }}
     >
-      <div className={s.tabs}>
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            aria-pressed={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={cn(
-              s.tabButton,
-              tab === t.id ? s.tabButtonActive : s.tabButtonDefault,
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
       <FormProvider {...form}>
         <form
           id="user-create-form"
           onSubmit={handleSubmit(onSubmit, () => setTab("main"))}
           noValidate
-          className={s.form}
         >
-          {tab === "main" && (
-            <>
-              {/* Имя пользователя */}
-              <FormInput
-                label="Имя пользователя"
-                placeholder="username"
-                autoComplete="off"
-                error={errors.username?.message}
-                {...register("username")}
-              />
+          <div className={s.form}>
+            {tab === "main" && (
+              <>
+                {/* Имя пользователя */}
+                <FormInput
+                  label="Имя пользователя"
+                  placeholder="Логин для входа"
+                  autoComplete="off"
+                  error={errors.username?.message}
+                  {...register("username")}
+                />
 
-              {/* Пароль — глазик добавляется автоматически */}
-              <FormInput
-                label="Пароль"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="new-password"
-                error={errors.password?.message}
-                {...register("password")}
-              />
+                {/* Пароль — глазик добавляется автоматически */}
+                <FormInput
+                  label="Пароль"
+                  type="password"
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  error={errors.password?.message}
+                  {...register("password")}
+                />
 
-              <div className={s.divider} />
+                <div className={s.divider} />
 
-              <SubscriptionFields />
-            </>
-          )}
+                <SubscriptionFields />
+              </>
+            )}
 
-          {tab === "statuses" && (
-            <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
-          )}
+            {tab === "statuses" && (
+              <UserStatusPicker statuses={statuses} onToggle={toggleStatus} />
+            )}
+          </div>
         </form>
       </FormProvider>
     </Modal>

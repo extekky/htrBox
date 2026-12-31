@@ -1,7 +1,14 @@
+import { Reveal } from "@/components/ui/Reveal";
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { useFormContext } from "react-hook-form";
-import { FormInput } from "@/components/ui/FormInput";
+import { CalendarDays } from "lucide-react";
+import { useId } from "react";
 import { ToggleCard } from "@/components/ui/ToggleCard";
-import { fromInputDatetimeLocal, toInputDatetimeLocal } from "@/lib/formatters";
+import {
+  formatDateTime,
+  fromInputDatetimeLocal,
+  toInputDatetimeLocal,
+} from "@/lib/formatters";
 import type { UpdateUserFormValues } from "@/lib/validators";
 import s from "./SubscriptionFields.module.css";
 
@@ -19,6 +26,7 @@ export function SubscriptionFields() {
     "active",
     "expires_at",
   ]);
+  const expiryId = useId();
   const expiry = fromInputDatetimeLocal(expiresAt ?? "");
   const future = expiry && Date.parse(expiry) > Date.now();
 
@@ -37,7 +45,7 @@ export function SubscriptionFields() {
       <div className={s.toggles}>
         <ToggleCard
           label="Доступ к сервису"
-          description={allowed ? "Разрешён" : "Бан"}
+          description={allowed ? "Разрешён" : "Заблокирован"}
           checked={allowed}
           onChange={(v) => setValue("allowed", v, { shouldDirty: true })}
         />
@@ -47,14 +55,44 @@ export function SubscriptionFields() {
           checked={active}
           onChange={(v) => setValue("active", v, { shouldDirty: true })}
         />
+        <Reveal open={!allowed}>
+          <p className={s.hint}>
+            Пока доступ заблокирован, пользователь не сможет подключиться к VPN
+            даже с активной подпиской.
+          </p>
+        </Reveal>
       </div>
-      <FormInput
-        label="Конец подписки (МСК)"
-        type="datetime-local"
-        error={errors.expires_at?.message}
-        {...register("expires_at")}
-      />
-      <div className={s.period}>
+      <div>
+        <label className={s.expiry} htmlFor={expiryId}>
+          <span className={s.expiryLabel}>
+            Окончание подписки <span className={s.zone}>МСК</span>
+          </span>
+          <span className={s.dateControl}>
+            <input
+              id={expiryId}
+              type="datetime-local"
+              aria-invalid={!!errors.expires_at}
+              aria-describedby={
+                errors.expires_at ? expiryId + "-error" : undefined
+              }
+              {...register("expires_at")}
+            />
+            <span aria-hidden className={s.dateValue}>
+              {expiry ? formatDateTime(expiry) : "Выбрать дату и время"}
+              <CalendarDays size={20} />
+            </span>
+          </span>
+        </label>
+        {errors.expires_at && (
+          <p className={s.error} id={expiryId + "-error"}>
+            {errors.expires_at.message}
+          </p>
+        )}
+      </div>
+      <ContentTransition
+        className={s.period}
+        changeKey={future ? (active ? "extend" : "enable") : "start"}
+      >
         {future && !active ? (
           <button
             type="button"
@@ -76,7 +114,7 @@ export function SubscriptionFields() {
             : "Срок начнётся с текущего момента."}{" "}
           Изменения вступят в силу после сохранения.
         </p>
-      </div>
+      </ContentTransition>
     </div>
   );
 }

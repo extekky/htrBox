@@ -335,7 +335,7 @@ async def login(body: LoginRequest, request: Request, response: Response):
     with get_db() as conn:
         with conn.cursor(cursor_factory=DICT_CURSOR) as cur:
             cur.execute(
-                'SELECT username, password, allowed, active, role, "usedTraffic", expires_at, statuses '
+                'SELECT username, password, allowed, active, role, "usedTraffic", expires_at, statuses, awaiting_activation '
                 "FROM users WHERE username = %s",
                 (body.username,),
             )
@@ -363,6 +363,7 @@ async def login(body: LoginRequest, request: Request, response: Response):
             role        = row["role"],
             allowed     = bool(row["allowed"]),
             active      = bool(row["active"]),
+            awaiting_activation = row["awaiting_activation"],
             usedTraffic = row["usedTraffic"],
             expires_at  = row["expires_at"],
             statuses    = row["statuses"] or [],

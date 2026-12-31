@@ -1,0 +1,37 @@
+.root {
+  composes: tabs from "../../layout/TopBar/TopBar.module.css";
+  --button-height: var(--navigation-height);
+  --highlight-height: var(--navigation-highlight-height);
+  --highlight-inset: calc((var(--button-height) - var(--highlight-height)) / 2);
+  --tab-radius: calc(var(--highlight-height) / 2);
+  flex: none;
+  align-self: center;
+  max-width: 100%;
+}
+.track {
+  composes: nav from "../../layout/TopBar/TopBar.module.css";
+}
+.item {
+  composes: item from "../../layout/TopBar/TopBar.module.css";
+}
+.root .item {
+  font-size: var(--font-size-tab);
+}
+@media (max-width: 370px) {
+  .root .item {
+    font-size: var(--font-size-badge);
+  }
+}
+@media (hover: hover) {
+  .track button:hover {
+    color: var(--color-text-primary);
+  }
+}
+.periodButton {
+  composes: tabButton from "../../traffic/TrafficChart/TrafficPeriod.module.css";
+}
+[role="tablist"] .periodButton {
+  width: auto;
+  padding-inline: var(--size-12);
+  border-radius: var(--radius-pill);
+}

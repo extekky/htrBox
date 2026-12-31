@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { useToast } from "@/hooks/useToast";
 
-type Feature = "garland" | "trafficChart";
+type Feature = "garland" | "trafficChart" | `trialHint.${string}`;
 
 function subscribe(notify: () => void) {
   window.addEventListener("storage", notify);

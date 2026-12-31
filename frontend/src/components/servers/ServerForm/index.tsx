@@ -58,14 +58,11 @@ export function ServerCreateModal({ onClose }: ServerCreateModalProps) {
       title="Новый сервер"
       description="Регистрация VPN-сервера Hysteria2"
       size="lg"
-      footer={
-        <ModalActions
-          formId={formId}
-          label="Добавить"
-          onCancel={onClose}
-          loading={isPending}
-        />
-      }
+      editor={{
+        action: (
+          <ModalActions formId={formId} label="Добавить" loading={isPending} />
+        ),
+      }}
     >
       <FormProvider {...form}>
         <ServerForm
@@ -133,14 +130,11 @@ export function ServerEditModal({ server, onClose }: ServerEditModalProps) {
       title="Редактировать сервер"
       description={`${server.country} · ${server.city} · ${server.ip}`}
       size="lg"
-      footer={
-        <ModalActions
-          formId={formId}
-          label="Сохранить"
-          onCancel={onClose}
-          loading={isPending}
-        />
-      }
+      editor={{
+        action: (
+          <ModalActions formId={formId} label="Сохранить" loading={isPending} />
+        ),
+      }}
     >
       <FormProvider {...form}>
         <ServerForm

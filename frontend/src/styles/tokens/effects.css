@@ -3,15 +3,12 @@
   --shadow-toast: 0 6px 26px var(--color-shadow);
 
   --motion-spin: spin;
-  --motion-appear: appear;
   --motion-pulse: pulse;
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-pulse: 1.2s;
   --tab-easing: cubic-bezier(0.3, 0.1, 0.4, 1);
   --tab-motion: 340ms var(--tab-easing);
-  --page-motion: var(--motion-enter);
-  --page-offset: var(--space-xs);
 
   --border-width: var(--size-1);
   --outline-width: var(--size-2);

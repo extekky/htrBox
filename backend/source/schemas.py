@@ -36,6 +36,7 @@ class UserRow(TypedDict):
     role: RoleType
     allowed: bool
     active: bool
+    awaiting_activation: bool
     usedTraffic: float
     expires_at: datetime | None
     statuses: list[UserStatusType]
@@ -103,6 +104,7 @@ class UserSessionInfo(BaseModel):
     role: RoleType
     allowed: bool
     active: bool
+    awaiting_activation: bool
     usedTraffic: float
     expires_at: datetime | None
     statuses: list[UserStatusType]

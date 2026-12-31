@@ -60,9 +60,8 @@ psycopg2      TanStack Query    GitHub Container Registry
 PyJWT         Zustand           Ansible
 bcrypt        React Hook Form   Certbot + Cloudflare DNS
 httpx         Zod
-Uvicorn       Tailwind CSS v4
+Uvicorn       CSS Modules
               Radix UI
-              Recharts
               lucide-react
 ```
 
@@ -237,31 +236,31 @@ Configuration is loaded from environment variables in `backend/source/config.py`
 
 Required variables:
 
-| Variable | Description |
-| --- | --- |
-| `ADMIN_USERNAME` | Initial administrator username, used for first-run seeding. |
-| `ADMIN_PASSWORD` | Initial administrator password, used for first-run seeding. |
-| `HYSTERIA_AUTH` | Authorization header value used for Hysteria API requests. |
-| `JWT_SECRET` | Secret for signing JWT tokens. Must be at least 32 characters. |
-| `POSTGRES_USER` | PostgreSQL username. |
-| `POSTGRES_PASSWORD` | PostgreSQL password. |
-| `POSTGRES_DB` | PostgreSQL database name. |
+| Variable            | Description                                                    |
+| ------------------- | -------------------------------------------------------------- |
+| `ADMIN_USERNAME`    | Initial administrator username, used for first-run seeding.    |
+| `ADMIN_PASSWORD`    | Initial administrator password, used for first-run seeding.    |
+| `HYSTERIA_AUTH`     | Authorization header value used for Hysteria API requests.     |
+| `JWT_SECRET`        | Secret for signing JWT tokens. Must be at least 32 characters. |
+| `POSTGRES_USER`     | PostgreSQL username.                                           |
+| `POSTGRES_PASSWORD` | PostgreSQL password.                                           |
+| `POSTGRES_DB`       | PostgreSQL database name.                                      |
 
 Important optional variables:
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `POSTGRES_HOST` | `postgres` | PostgreSQL host. |
-| `POSTGRES_PORT` | `5432` | PostgreSQL port. |
-| `ALLOWED_ORIGINS` | `http://localhost:80` | Comma-separated CORS origins. |
-| `COOKIE_SECURE` | `true` | Enables secure cookies and HSTS. Use `false` for local HTTP. |
-| `COOKIE_SAMESITE` | `strict` | Cookie SameSite policy: `strict`, `lax`, or `none`. |
-| `DOCS_ENABLED` | `false` | Enables `/docs`, `/redoc`, and `/openapi.json`. |
-| `LOG_LEVEL` | `INFO` | Backend logging level. |
-| `TRAFFIC_POLL_INTERVAL` | `30` | Seconds between Hysteria traffic polls. |
-| `TRAFFIC_BUCKET_SECONDS` | `300` | Traffic aggregation bucket size. |
-| `TRAFFIC_RETENTION_DAYS` | `7` | Retention for aggregated traffic rows. |
-| `MAINTENANCE_INTERVAL` | `600` | Seconds between maintenance runs. |
+| Variable                 | Default               | Description                                                  |
+| ------------------------ | --------------------- | ------------------------------------------------------------ |
+| `POSTGRES_HOST`          | `postgres`            | PostgreSQL host.                                             |
+| `POSTGRES_PORT`          | `5432`                | PostgreSQL port.                                             |
+| `ALLOWED_ORIGINS`        | `http://localhost:80` | Comma-separated CORS origins.                                |
+| `COOKIE_SECURE`          | `true`                | Enables secure cookies and HSTS. Use `false` for local HTTP. |
+| `COOKIE_SAMESITE`        | `strict`              | Cookie SameSite policy: `strict`, `lax`, or `none`.          |
+| `DOCS_ENABLED`           | `false`               | Enables `/docs`, `/redoc`, and `/openapi.json`.              |
+| `LOG_LEVEL`              | `INFO`                | Backend logging level.                                       |
+| `TRAFFIC_POLL_INTERVAL`  | `30`                  | Seconds between Hysteria traffic polls.                      |
+| `TRAFFIC_BUCKET_SECONDS` | `300`                 | Traffic aggregation bucket size.                             |
+| `TRAFFIC_RETENTION_DAYS` | `7`                   | Retention for aggregated traffic rows.                       |
+| `MAINTENANCE_INTERVAL`   | `600`                 | Seconds between maintenance runs.                            |
 
 Rate limiting is also configurable with `RT_*` variables. See
 `backend/source/config.py` for the full list.
@@ -358,16 +357,16 @@ Workflow inputs include:
 
 Required GitHub secrets:
 
-| Secret | Purpose |
-| --- | --- |
-| `SSH_PRIVATE_KEY` | Shared SSH deployment key for application and VPN hosts. |
-| `JWT_SECRET` | Production JWT signing secret. |
-| `ADMIN_USERNAME` | Initial admin username. |
-| `ADMIN_PASSWORD` | Initial admin password. |
-| `POSTGRES_PASSWORD` | Production PostgreSQL password. |
-| `HYSTERIA_AUTH` | Shared Hysteria management API authorization value. |
-| `CF_API_TOKEN` | Cloudflare API token for DNS-based certificate issuance. |
-| `EMAIL` | Email used for Certbot registration and renewal notices. |
+| Secret              | Purpose                                                  |
+| ------------------- | -------------------------------------------------------- |
+| `SSH_PRIVATE_KEY`   | Shared SSH deployment key for application and VPN hosts. |
+| `JWT_SECRET`        | Production JWT signing secret.                           |
+| `ADMIN_USERNAME`    | Initial admin username.                                  |
+| `ADMIN_PASSWORD`    | Initial admin password.                                  |
+| `POSTGRES_PASSWORD` | Production PostgreSQL password.                          |
+| `HYSTERIA_AUTH`     | Shared Hysteria management API authorization value.      |
+| `CF_API_TOKEN`      | Cloudflare API token for DNS-based certificate issuance. |
+| `EMAIL`             | Email used for Certbot registration and renewal notices. |
 
 ### Ansible
 

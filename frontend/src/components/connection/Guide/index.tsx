@@ -127,7 +127,7 @@ export function Guide() {
         </DropDownMenu>
       </header>
 
-      <Steps key={platform.id}>
+      <Steps platform={platform.id}>
         <Step title={`Установите ${platform.clientName}`}>
           <p>
             {platform.clientNote}{" "}

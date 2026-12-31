@@ -256,7 +256,7 @@ def require_session(
     with get_db() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                'SELECT username, allowed, active, role, "usedTraffic", expires_at, statuses '
+                'SELECT username, allowed, active, role, "usedTraffic", expires_at, statuses, awaiting_activation '
                 "FROM users WHERE username = %s",
                 (current_user.username,),
             )

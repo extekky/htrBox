@@ -1,14 +1,22 @@
-import { useState } from "react";
-import { Link } from "wouter";
-import { Pencil, Search, X } from "lucide-react";
+import { ContentTransition } from "@/components/ui/ContentTransition";
+import { Spinner } from "@/components/ui/Spinner";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { CircleQuestionMark, Pencil, Search, X } from "lucide-react";
+import { OnlineList } from "./OnlineList";
 import { ActivityChart } from "./ActivityChart";
 
+import { Reveal } from "@/components/ui/Reveal";
 import { PageCard } from "@/components/layout/PageCard";
 import { ServerSelector } from "@/components/servers/ServerSelector";
-import { StatusBadge } from "@/components/users/StatusBadge";
+import { AccountStatusChip, StatusBadge } from "@/components/users/StatusBadge";
+import tones from "@/styles/tones.module.css";
 import { useAuthStore } from "@/stores/authStore";
 import { KpiCard } from "@/components/dashboard/KpiCard";
-import { SectionCard, SectionEmpty } from "@/components/dashboard/SectionCard";
+import {
+  SectionCard,
+  SectionEmpty,
+  SectionError,
+} from "@/components/dashboard/SectionCard";
 import { UserViewModal } from "@/components/users/UserViewModal";
 import { UserEditModal } from "@/components/users/UserEditModal";
 import { pickAvatar } from "@/components/users/Avatars";
@@ -16,8 +24,62 @@ import { useUsers } from "@/hooks/useUsers";
 import { useServersAdmin } from "@/hooks/useServers";
 import { useOnlineUsers } from "@/hooks/useHysteria";
 import { expiresSoon } from "@/lib/formatters";
+import profile from "@/pages/ProfilePage/ProfilePage.module.css";
 
 import s from "./AdminDashboardPage.module.css";
+
+function ExpiryHint() {
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className={s.expiryHint}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className={s.actionButton}
+        aria-label="Какие подписки здесь показаны?"
+        aria-describedby={id}
+        aria-expanded={open}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) setOpen(true);
+        }}
+        onBlur={() => setOpen(false)}
+        onClick={() => setOpen((visible) => !visible)}
+      >
+        <CircleQuestionMark size="var(--icon-size-action)" aria-hidden />
+      </button>
+      <span id={id} role="tooltip" className={s.tooltip} aria-hidden={!open}>
+        Здесь показаны подписки, которые истекают в ближайшие 7 дней.
+      </span>
+    </div>
+  );
+}
 
 function Person({ name }: { name: string }) {
   const Avatar = pickAvatar(name);
@@ -41,13 +103,31 @@ export function AdminDashboardPage() {
   const [query, setQuery] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
 
+  const searchButton = useRef<HTMLButtonElement>(null);
+
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchOpen = query !== null && online.isSuccess;
+  useLayoutEffect(() => {
+    if (searchOpen) searchInput.current?.focus({ preventScroll: true });
+  }, [searchOpen]);
+
+  function closeSearch() {
+    setQuery(null);
+    searchButton.current?.focus({ preventScroll: true });
+  }
+
   function refresh() {
     void people.refetch();
     void hosts.refetch();
     void online.refetch();
   }
 
-  if (people.isLoading) return null;
+  if (people.isLoading)
+    return (
+      <div className={s.state}>
+        <Spinner aria-label="Загружаем обзор" />
+      </div>
+    );
   if (!people.data)
     return (
       <div className={s.state} role="alert">
@@ -63,6 +143,27 @@ export function AdminDashboardPage() {
   const expiring = users
     .filter((u) => expiresSoon(u.expires_at))
     .sort((a, b) => Date.parse(a.expires_at!) - Date.parse(b.expires_at!));
+  const expiryRows = expiring.map((user) => (
+    <div className={s.expiry} key={user.username}>
+      <button
+        className={s.profile}
+        onClick={() => setDialog({ name: user.username, edit: false })}
+      >
+        <Person name={user.username} />
+        <StatusBadge type="expiry" iso={user.expires_at} />
+      </button>
+      {user.role !== "admin" && (
+        <button
+          className={s.actionButton}
+          title="Изменить подписку"
+          aria-label={`Изменить подписку ${user.username}`}
+          onClick={() => setDialog({ name: user.username, edit: true })}
+        >
+          <Pencil size="var(--icon-size-action)" aria-hidden />
+        </button>
+      )}
+    </div>
+  ));
   const connections = Object.entries(online.data ?? {}).sort(([a], [b]) =>
     a.localeCompare(b, "ru"),
   );
@@ -100,14 +201,14 @@ export function AdminDashboardPage() {
                 <Avatar />
               </div>
               <h1>{username}</h1>
-              <StatusBadge type="role" role="admin" />
+              <AccountStatusChip label="Админ" color={tones.warning} />
             </header>
             {people.isError && (
               <p role="alert">Не удалось обновить пользователей</p>
             )}
             <div className={s.summary}>
               <KpiCard
-                label="Пользователи"
+                label="Люди"
                 hint="с подпиской"
                 value={activeUsers}
                 total={users.length}
@@ -122,50 +223,25 @@ export function AdminDashboardPage() {
               />
             </div>
             <SectionCard
-              title="Подписки"
-              count={
-                expiring.length
-                  ? `Истекают в ближайшие 7 дней · ${expiring.length}`
-                  : undefined
-              }
-              action={
-                expiring.length > 0 && (
-                  <Link className={s.link} href="/users?status=expiring">
-                    Все
-                  </Link>
-                )
-              }
+              title="Истекают"
+              count={expiring.length}
+              action={<ExpiryHint />}
             >
-              {!expiring.length && (
-                <SectionEmpty label="В ближайшую неделю подписки не истекают" />
-              )}
-              <div className={s.rows}>
-                {(expanded ? expiring : expiring.slice(0, 3)).map((user) => (
-                  <div className={s.expiry} key={user.username}>
-                    <button
-                      className={s.profile}
-                      onClick={() =>
-                        setDialog({ name: user.username, edit: false })
-                      }
-                    >
-                      <Person name={user.username} />
-                      <StatusBadge type="expiry" iso={user.expires_at} />
-                    </button>
-                    {user.role !== "admin" && (
-                      <button
-                        className={s.edit}
-                        title="Изменить подписку"
-                        aria-label={`Изменить подписку ${user.username}`}
-                        onClick={() =>
-                          setDialog({ name: user.username, edit: true })
-                        }
-                      >
-                        <Pencil size={15} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <ContentTransition
+                changeKey={JSON.stringify(
+                  expiring.map((user) => user.username),
+                )}
+              >
+                {!expiring.length && (
+                  <SectionEmpty label="В ближайшую неделю подписки не истекают" />
+                )}
+                <div className={s.subscriptions}>
+                  {expiryRows.slice(0, 3)}
+                  {expiryRows.length > 3 && (
+                    <Reveal open={expanded}>{expiryRows.slice(3)}</Reveal>
+                  )}
+                </div>
+              </ContentTransition>
               {expiring.length > 3 && (
                 <button
                   className={s.more}
@@ -178,118 +254,141 @@ export function AdminDashboardPage() {
             </SectionCard>
           </div>
           <div className={s.column}>
-            <SectionCard title="Серверы">
-              {hosts.isLoading ? (
-                <SectionEmpty label="Загружаем серверы…" />
-              ) : hosts.isError ? (
-                <SectionEmpty label="Не удалось обновить серверы" />
-              ) : !servers.length ? (
-                <SectionEmpty label="Нет серверов" />
-              ) : (
-                <ServerSelector
-                  servers={servers}
-                  selectedServerId={selected?.id ?? null}
-                  onSelect={(server) =>
-                    setServerId(server.id === selected?.id ? null : server.id)
-                  }
-                  getDetail={(server) =>
-                    !server.active
-                      ? "Выключен"
-                      : !server.hysteria_url || !online.isSuccess
-                        ? "Нет данных"
-                        : `Онлайн · ${counts.get(server.id) ?? 0}`
-                  }
-                />
-              )}
-            </SectionCard>
+            <section className={profile.connectionCard}>
+              <h2>Серверы</h2>
+              <ContentTransition
+                changeKey={
+                  hosts.status +
+                  JSON.stringify(servers.map((server) => server.id))
+                }
+              >
+                {hosts.isLoading ? (
+                  <SectionEmpty label="Загружаем серверы…" />
+                ) : hosts.isError ? (
+                  <SectionError
+                    label="Не удалось обновить серверы"
+                    onRetry={() => void hosts.refetch()}
+                  />
+                ) : !servers.length ? (
+                  <SectionEmpty label="Нет серверов" />
+                ) : (
+                  <ServerSelector
+                    servers={servers}
+                    selectedServerId={selected?.id ?? null}
+                    onSelect={(server) =>
+                      setServerId(server.id === selected?.id ? null : server.id)
+                    }
+                    getDetail={(server) =>
+                      !server.active
+                        ? "Выключен"
+                        : !server.hysteria_url || !online.isSuccess
+                          ? "Нет данных"
+                          : `Онлайн · ${counts.get(server.id) ?? 0}`
+                    }
+                  />
+                )}
+              </ContentTransition>
+            </section>
             <SectionCard
               title="Онлайн сейчас"
-              count={online.isSuccess ? visible.length : undefined}
+              count={
+                online.isSuccess && visible.length > 0 ? (
+                  <span className={s.onlineCount}>{visible.length}</span>
+                ) : undefined
+              }
               action={
                 online.isSuccess &&
                 (connections.length > 0 || query !== null) && (
                   <button
                     type="button"
-                    className={s.searchButton}
+                    ref={searchButton}
+                    className={s.actionButton}
+                    aria-controls="connection-search"
+                    aria-expanded={query !== null}
                     aria-label={
                       query === null ? "Найти подключение" : "Закрыть поиск"
                     }
-                    onClick={() => setQuery(query === null ? "" : null)}
+                    onClick={() =>
+                      query === null ? setQuery("") : closeSearch()
+                    }
                   >
-                    {query === null ? <Search size={17} /> : <X size={17} />}
+                    {query === null ? (
+                      <Search size="var(--icon-size-action)" aria-hidden />
+                    ) : (
+                      <X size="var(--icon-size-action)" aria-hidden />
+                    )}
                   </button>
                 )
               }
             >
-              {selected && (
+              <Reveal open={!!selected}>
                 <button
                   className={s.filter}
                   onClick={() => setServerId(null)}
-                  aria-label="Сбросить фильтр сервера"
+                  aria-label={`Сбросить фильтр сервера ${selected?.city ?? ""}`}
                 >
-                  {selected.city} <X size={14} />
+                  {selected?.country} · {selected?.city} <X size={14} />
                 </button>
-              )}
-              {query !== null && online.isSuccess && (
+              </Reveal>
+              <Reveal id="connection-search" open={searchOpen}>
                 <input
                   className={s.search}
                   type="search"
-                  autoFocus
+                  ref={searchInput}
                   aria-label="Имя или город"
-                  placeholder="Имя или город"
-                  value={query}
+                  placeholder="Поиск по имени или городу"
+                  value={query ?? ""}
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape") setQuery(null);
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      closeSearch();
+                    }
                   }}
                 />
-              )}
-              {online.isLoading ? (
-                <SectionEmpty label="Проверяем подключения…" />
-              ) : online.isError ? (
-                <SectionEmpty
-                  label={
-                    hosts.isSuccess &&
-                    !servers.some(
-                      (server) => server.active && server.hysteria_url,
-                    )
-                      ? "Нет активных серверов с адресом управления"
-                      : "Не удалось получить список подключений"
-                  }
-                />
-              ) : !visible.length ? (
-                <SectionEmpty
-                  label={
-                    search
-                      ? "Нет совпадений"
-                      : selected
-                        ? "На этом сервере нет подключений"
-                        : "Сейчас никто не подключён"
-                  }
-                />
-              ) : (
-                <div className={s.rows} aria-label="Подключения" role="group">
-                  {visible.map(([name, info]) => (
-                    <button
-                      key={name}
-                      type="button"
-                      className={s.connection}
-                      disabled={!names.has(name)}
-                      onClick={() => setDialog({ name, edit: false })}
-                    >
-                      <Person name={name} />
-                      <span className={s.city}>
-                        {info.servers
-                          ?.map((id) => cities.get(id) ?? id)
-                          .join(", ") || "—"}
-                      </span>
-                      <span className={s.total} title="Сумма по всем серверам">
-                        {info.connections} соед.
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              </Reveal>
+              <ContentTransition
+                changeKey={
+                  online.status +
+                  JSON.stringify(
+                    visible.map(([name, info]) => [name, info.servers]),
+                  )
+                }
+              >
+                {online.isLoading ? (
+                  <SectionEmpty label="Проверяем подключения…" />
+                ) : online.isError ? (
+                  hosts.isSuccess &&
+                  !servers.some(
+                    (server) => server.active && server.hysteria_url,
+                  ) ? (
+                    <SectionEmpty label="Нет активных серверов с адресом управления" />
+                  ) : (
+                    <SectionError
+                      label="Не удалось получить список подключений"
+                      onRetry={() => void online.refetch()}
+                    />
+                  )
+                ) : !visible.length ? (
+                  <SectionEmpty
+                    label={
+                      search
+                        ? "Нет совпадений"
+                        : selected
+                          ? "На этом сервере нет подключений"
+                          : "Сейчас никто не подключён"
+                    }
+                  />
+                ) : (
+                  <OnlineList
+                    key={selected?.id ?? "all"}
+                    connections={visible}
+                    cities={cities}
+                    names={names}
+                    onView={(name) => setDialog({ name, edit: false })}
+                  />
+                )}
+              </ContentTransition>
             </SectionCard>
           </div>
           <ActivityChart
@@ -301,7 +400,11 @@ export function AdminDashboardPage() {
       </PageCard>
       {current &&
         (dialog?.edit ? (
-          <UserEditModal user={current} onClose={() => setDialog(null)} />
+          <UserEditModal
+            key={current.role}
+            user={current}
+            onClose={() => setDialog(null)}
+          />
         ) : (
           <UserViewModal user={current} onClose={() => setDialog(null)} />
         ))}

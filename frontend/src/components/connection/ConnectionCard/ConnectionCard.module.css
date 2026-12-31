@@ -5,12 +5,13 @@
 }
 .actions {
   composes: row from "../../../styles/patterns.module.css";
-  gap: var(--space-sm);
+  --actions-gap: var(--space-sm);
+  gap: var(--actions-gap);
   margin-top: var(--size-12);
 }
 @container (max-width: 280px) {
   .actions {
-    gap: var(--space-xs);
+    --actions-gap: var(--space-xs);
   }
 }
 .iconButton {
@@ -46,27 +47,24 @@
   background: var(--color-surface-cell-free);
 }
 .spin {
-  animation: halfTurn var(--duration-half-turn) linear infinite;
+  animation: halfTurn var(--duration-half-turn) ease-out;
 }
 @keyframes halfTurn {
   to {
     transform: rotate(180deg);
   }
 }
+.centeredStatus {
+  composes: caption from "../../../styles/patterns.module.css";
+  display: grid;
+  justify-items: center;
+  gap: var(--size-6);
+  flex: 1;
+  margin-left: calc(var(--button-height) + var(--actions-gap));
+  text-align: center;
+}
 .placeholder {
   composes: caption from "../../../styles/patterns.module.css";
-}
-.reveal {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.reveal[inert] {
-  grid-template-rows: 0fr;
-  visibility: hidden;
-}
-.clip {
-  min-width: 0;
-  overflow: hidden;
 }
 .urlBox {
   display: grid;
@@ -122,10 +120,5 @@
   }
   .iconButton {
     transition: background-color var(--duration-quick) ease;
-  }
-  .reveal {
-    transition:
-      grid-template-rows var(--tab-motion),
-      visibility var(--tab-motion);
   }
 }

@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/ui/Reveal";
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { Ban, ChevronDown } from "lucide-react";
 
 import { ListSearch } from "@/components/dashboard/ListSearch";
@@ -16,7 +18,11 @@ import s from "./UserTableToolbar.module.css";
 // -------------------------------------------------------------
 
 export type StatusFilter =
-  "all" | "active" | "blocked" | "inactive" | "expiring";
+  | "all"
+  | "active"
+  | "blocked"
+  | "inactive"
+  | "expiring";
 
 export const STATUS_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: "all", label: "Все" },
@@ -79,9 +85,11 @@ export function UserTableToolbar({
       <DropDownMenu>
         <DropDownMenuTrigger
           className={s.filterTrigger}
-          aria-label="Фильтр по статусу"
+          aria-label={`Фильтр по статусу: ${currentLabel}`}
         >
-          {currentLabel}
+          <ContentTransition as="span" changeKey={statusFilter}>
+            {currentLabel}
+          </ContentTransition>
           <ChevronDown size={14} className={s.filterChevron} />
         </DropDownMenuTrigger>
         <DropDownMenuContent className={s.filterContent}>
@@ -102,11 +110,11 @@ export function UserTableToolbar({
 
       {/* Правая часть: кнопка массового отключения и счетчик */}
       <div className={s.right}>
-        {selectedCount > 0 && (
+        <Reveal open={selectedCount > 0}>
           <button
             type="button"
             onClick={onKick}
-            disabled={kickPending}
+            disabled={kickPending || !selectedCount}
             className={s.kickButton}
             aria-label={`Заблокировать ${selectedCount} выбранных пользователей`}
           >
@@ -117,10 +125,10 @@ export function UserTableToolbar({
             )}
             <span>Заблокировать {selectedCount}</span>
           </button>
-        )}
+        </Reveal>
 
         {/* Счетчик результатов */}
-        <span className={s.counter}>
+        <span role="status" className={s.counter}>
           {filtered === total ? `Всего: ${total}` : `${filtered} из ${total}`}
         </span>
       </div>

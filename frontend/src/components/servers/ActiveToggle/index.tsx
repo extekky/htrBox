@@ -29,6 +29,8 @@ export function ActiveToggle({ server }: ActiveToggleProps) {
       onClick={toggle}
       disabled={isPending}
       role="switch"
+      aria-busy={isPending}
+      title={server.active ? "Выключить сервер" : "Включить сервер"}
       aria-label={`Активность сервера ${server.label || server.city}`}
       aria-checked={server.active}
       className={cn(s.root, server.active ? s.on : s.off)}

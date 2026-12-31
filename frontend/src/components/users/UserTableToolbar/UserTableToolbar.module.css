@@ -1,6 +1,9 @@
 .root {
   composes: toolbar from "../../../styles/listPage.module.css";
 }
+.root input[type="search"]:focus {
+  outline: none;
+}
 .filterTrigger {
   composes: controlText from "../../../styles/patterns.module.css";
   composes: between from "../../../styles/patterns.module.css";
@@ -43,4 +46,10 @@
   .filterTrigger {
     flex: 0 0 calc(var(--size-190) + var(--space-xl));
   }
+}
+.right > [inert] {
+  width: 0;
+}
+.kickButton:focus-visible {
+  outline-offset: calc(-1 * var(--outline-width));
 }

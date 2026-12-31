@@ -1,6 +1,7 @@
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { useVisibilityPreference } from "@/hooks/useVisibilityPreference";
 import { useMemo } from "react";
-import { AlertTriangle, Clock, Loader2 } from "lucide-react";
+import { AlertTriangle, Clock, Gift, Loader2, X } from "lucide-react";
 
 import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
@@ -13,6 +14,7 @@ import { pickAvatar } from "@/components/users/Avatars";
 import { AccountStatusChip } from "@/components/users/StatusBadge";
 import { UserStatusList } from "@/components/users/UserStatusList";
 import { PageCard } from "@/components/layout/PageCard";
+import { MenuIcon } from "@/components/layout/PageMenu";
 import { useMe } from "@/hooks/useUsers";
 import {
   useCreateSbpPayment,
@@ -33,7 +35,7 @@ import {
   toGB,
   getExpiryTier,
 } from "@/lib/formatters";
-import { DEFAULT_TRAFFIC_LIMIT_GB } from "@/lib/constants";
+import { DEFAULT_TRAFFIC_LIMIT_GB, SUPPORT_TELEGRAM_URL } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import { useLiveCountdown } from "@/hooks/useLiveCountdown";
 import {
@@ -94,6 +96,40 @@ function ErrorState() {
 // Основная страница профиля
 // -------------------------------------------------------------
 
+function TrialHint({ username }: { username: string }) {
+  const [visible, setVisible] = useVisibilityPreference(`trialHint.${username}`);
+  if (!visible) return null;
+
+  return (
+    <section className={s.trialCard}>
+      <div className={s.trialHeader}>
+        <MenuIcon icon={Gift} />
+        <h2>Пробный доступ на 7 дней</h2>
+        <button
+          type="button"
+          className={s.hideTrial}
+          aria-label="Скрыть подсказку о пробном доступе"
+          onClick={() => setVisible(false)}
+        >
+          <X size="var(--icon-size-inline)" aria-hidden="true" />
+        </button>
+      </div>
+      <p>
+        Напишите нам{" "}
+        <a
+          href={SUPPORT_TELEGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          в Telegram
+        </a>{" "}
+        и укажите логин <strong>{username}</strong>. Обычно
+        мы открываем доступ в течение дня.
+      </p>
+    </section>
+  );
+}
+
 function PaymentCard() {
   const { data: paymentPlans = [] } = usePaymentPlans();
   const { data: currentPaymentOrder } = useCurrentPaymentOrder();
@@ -151,15 +187,17 @@ function PaymentCard() {
         </div>
         <SbpLogo />
       </div>
-      {currentPaymentOrder && (
-        <p className={s.statSub}>Счёт {currentPaymentOrder.order_number}</p>
-      )}
-      {!hasPendingPayment && (
-        <p className={s.statSub}>
-          Продление доступно за {paymentPlan?.renewal_window_days ?? 7} дней до
-          конца подписки
-        </p>
-      )}
+      <ContentTransition changeKey={currentPaymentOrder?.order_number ?? "plan"}>
+        {currentPaymentOrder && (
+          <p className={s.statSub}>Счёт {currentPaymentOrder.order_number}</p>
+        )}
+        {!hasPendingPayment && (
+          <p className={s.statSub}>
+            Продление доступно за {paymentPlan?.renewal_window_days ?? 7} дней до
+            конца подписки
+          </p>
+        )}
+      </ContentTransition>
       <button
         type="button"
         className={s.paymentButton}
@@ -214,6 +252,11 @@ export function ProfilePage() {
 
   // Флаг — VPN-ссылка доступна только когда allowed И active
   const isActive = profile.allowed && profile.active;
+  const showTrial =
+    profile.role === "user" &&
+    profile.allowed &&
+    !profile.active &&
+    profile.expires_at === null;
   const showChart = isActive && chartEnabled;
 
   // Бейдж статуса (цвет + лейбл) из общей утилиты
@@ -264,7 +307,7 @@ export function ProfilePage() {
               {/* Плитка трафика */}
               <Card className={s.statCard}>
                 <h2>Трафик</h2>
-                <div className={s.statBody}>
+                <ContentTransition className={s.statBody} changeKey={usedGb.toFixed(2)}>
                   <div className={s.statPrimaryRow}>
                     <p className={s.statValue}>{usedGb.toFixed(2)}</p>
                     <span className={s.statSub}>ГБ</span>
@@ -274,14 +317,14 @@ export function ProfilePage() {
                       из {DEFAULT_TRAFFIC_LIMIT_GB} ГБ
                     </p>
                   </div>
-                </div>
+                </ContentTransition>
                 <ProgressBar value={trafficPct} variant="traffic" />
               </Card>
 
               {/* Плитка подписки — значение зависит от expiryTier */}
               <Card className={s.statCard}>
                 <h2>Подписка</h2>
-                <div className={s.statBody}>
+                <ContentTransition className={s.statBody} changeKey={`${expiresAt}:${subscriptionValue.text}`}>
                   <div className={s.statPrimaryRow}>
                     <div className={s.subValueWrap}>
                       {/* Иконка часов — только когда меньше суток */}
@@ -320,7 +363,7 @@ export function ProfilePage() {
                       )}
                     </p>
                   </div>
-                </div>
+                </ContentTransition>
                 <ProgressBar value={expiryPct} variant="expiry" />
               </Card>
             </section>
@@ -335,6 +378,7 @@ export function ProfilePage() {
                 <ConnectionCard hasServers={activeServers.length > 0} />
               </section>
             )}
+            {showTrial && <TrialHint username={profile.username} />}
             {profile.allowed && <PaymentCard />}
             {showChart && <TrafficChart vpn />}
           </div>

@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { ModalCancel } from "@/components/ui/ModalActions";
 import { cn } from "@/lib/cn";
 import s from "./Modal.module.css";
@@ -17,8 +18,14 @@ interface ModalProps {
   onClose: () => void;
   title: ReactNode;
   description?: string;
+  scrollDescription?: boolean;
   size?: "sm" | "md" | "lg";
   footer?: ReactNode;
+  editor?: {
+    action?: ReactNode;
+    navigation?: ReactNode;
+    section?: string;
+  };
   children?: ReactNode;
   loading?: boolean;
   confirm?: boolean;
@@ -36,8 +43,10 @@ function Screen({
   onClose,
   title,
   description,
+  scrollDescription,
   size = "md",
   footer,
+  editor,
   children,
   loading,
   confirm,
@@ -89,7 +98,7 @@ function Screen({
     <ParentScreen.Provider value={screen}>
       <div
         ref={screen}
-        className={s.screen}
+        className={cn(s.screen, editor && s.editorScreen)}
         role={confirm ? "alertdialog" : "dialog"}
         aria-modal="true"
         aria-labelledby={id}
@@ -143,24 +152,57 @@ function Screen({
           else onClose();
         }}
       >
-        <div className={cn(s.content, s[size])}>
-          <header className={s.header}>
-            <div>
+        {editor ? (
+          <div className={cn(s.content, s.editor, s[size])}>
+            <header className={s.editorHeader}>
+              <ModalCancel
+                loading={loading}
+                onCancel={onClose}
+                cancelLabel={editor.action ? "Отмена" : "Закрыть"}
+              />
               <h2 id={id} ref={heading} tabIndex={-1} className={s.title}>
                 {title}
               </h2>
-              {description && (
-                <p id={id + "-description"} className={s.description}>
-                  {description}
-                </p>
-              )}
-            </div>
-          </header>
-          {children}
-          <footer className={s.footer}>
-            {footer || <ModalCancel loading={loading} onCancel={onClose} />}
-          </footer>
-        </div>
+              {editor.action}
+            </header>
+            {editor.navigation}
+            <ContentTransition
+              className={s.panel}
+              changeKey={editor.section ?? "body"}
+            >
+              {/* При смене вкладки новая область прокрутки начинается сверху. */}
+              <div key={editor.section} className={s.scroll}>
+                {description && (
+                  <p id={id + "-description"} className={s.caption}>
+                    {description}
+                  </p>
+                )}
+                {children}
+              </div>
+            </ContentTransition>
+          </div>
+        ) : (
+          <div
+            className={cn(s.content, s[size], scrollDescription && s.compact)}
+          >
+            <header className={s.header}>
+              <div>
+                <h2 id={id} ref={heading} tabIndex={-1} className={s.title}>
+                  {title}
+                </h2>
+                {description && (
+                  <p id={id + "-description"} className={s.description}>
+                    {description}
+                  </p>
+                )}
+              </div>
+            </header>
+            {children}
+            <footer className={s.footer}>
+              {footer || <ModalCancel loading={loading} onCancel={onClose} />}
+            </footer>
+          </div>
+        )}
       </div>
     </ParentScreen.Provider>,
     document.body,

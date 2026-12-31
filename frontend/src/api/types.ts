@@ -24,6 +24,7 @@ export interface UserSessionInfo {
   role: Role;
   allowed: boolean;
   active: boolean;
+  awaiting_activation: boolean;
   usedTraffic: number;
   expires_at: string | null;
   statuses: UserStatusKey[];
@@ -78,7 +79,7 @@ export interface SetRoleRequest {
 }
 
 export interface ChangePasswordRequest {
-  /** Текущий пароль — обязателен для не-администраторов */
+  /** Обязателен при смене собственного пароля для любой роли */
   password?: string;
   new_password: string;
   /** Также перегенерировать и обновить Hysteria-пароль */

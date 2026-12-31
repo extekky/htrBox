@@ -1,3 +1,4 @@
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import {
   useCallback,
   useEffect,
@@ -90,10 +91,11 @@ export function TrafficChart({
   const isEmpty = !isLoading && !isError && totalGb === 0;
   const total = formatTraffic(totalGb, vpn);
   const periodLabel = days === 1 ? "день" : periodText[days];
+  const chartKey = `${days}:${isLoading}:${isError}:${total}`;
   return (
     <Card className={cn(s.root, vpn && s.vpn)}>
       <div className={s.header}>
-        <div className={s.headerBody}>
+        <ContentTransition className={s.headerBody} changeKey={chartKey}>
           <h2>
             {vpn ? "График" : "Трафик"} за {periodLabel}
           </h2>
@@ -109,7 +111,7 @@ export function TrafficChart({
             )}
           </p>
           {!vpn && isLoading && <p className={s.subtitle}>Обновляем данные</p>}
-        </div>
+        </ContentTransition>
 
         <TrafficPeriodSwitch
           value={days}
@@ -118,8 +120,9 @@ export function TrafficChart({
         />
       </div>
 
-      <div
-        ref={vpn ? undefined : chartRef}
+      <ContentTransition
+        changeKey={chartKey}
+        elementRef={vpn ? undefined : chartRef}
         className={cn(s.chartSurface, isEmpty && s.empty)}
         role="tabpanel"
         id={panelId}
@@ -134,7 +137,7 @@ export function TrafficChart({
             <p className={s.stateText}>Не удалось загрузить трафик</p>
           </div>
         ) : isEmpty ? (
-          <p className={s.stateText}>Нет трафика за {periodLabel}</p>
+          <p className={s.emptyMessage}>Нет трафика за {periodLabel}</p>
         ) : vpn ? (
           <VpnPlot key={days} data={rawData} days={days} />
         ) : (
@@ -146,7 +149,7 @@ export function TrafficChart({
             gradientId={gradientId}
           />
         )}
-      </div>
+      </ContentTransition>
     </Card>
   );
 }

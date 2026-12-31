@@ -66,6 +66,7 @@
 }
 .statCard,
 .connectionCard,
+.trialCard,
 .paymentCard {
   padding: var(--panel-padding);
   border-radius: var(--radius-panel);
@@ -135,6 +136,33 @@
   composes: stack from "../../styles/patterns.module.css";
   gap: var(--size-12);
   overflow-wrap: anywhere;
+}
+.trialHeader {
+  composes: row from "../../styles/patterns.module.css";
+  --menu-icon: var(--size-40);
+}
+.trialHeader > span {
+  background: var(--color-purple-bg);
+  color: var(--color-purple);
+}
+.hideTrial {
+  composes: icon from "../../styles/patterns.module.css";
+  margin-left: auto;
+  width: var(--size-36);
+  height: var(--size-36);
+  margin-block: calc(-1 * var(--space-sm));
+  margin-right: calc(-1 * var(--space-sm));
+}
+.trialCard p {
+  margin-top: var(--size-6);
+  overflow-wrap: anywhere;
+  font: var(--font-body);
+  color: var(--color-text-secondary);
+}
+.trialCard a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--size-2);
 }
 .paymentMain {
   composes: between from "../../styles/patterns.module.css";

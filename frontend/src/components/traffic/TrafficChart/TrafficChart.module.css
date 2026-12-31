@@ -77,17 +77,10 @@
   height: var(--profile-chart-height);
 }
 .chartSurface.empty {
-  display: grid;
-  place-items: center;
   height: auto;
-  min-height: var(--button-height);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--color-surface-card);
-  border-radius: var(--radius-panel);
-  text-align: center;
 }
-.empty .stateText {
-  color: var(--color-text-muted);
+.emptyMessage {
+  composes: emptyMessage from "../../../styles/patterns.module.css";
 }
 .vpn .stateText {
   font: var(--font-caption);

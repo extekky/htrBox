@@ -19,6 +19,10 @@
   color: var(--color-text-section);
   letter-spacing: var(--tracking-section);
 }
+.fields + .section,
+.hyWrap {
+  margin-top: var(--space-sm);
+}
 .mode {
   composes: button from "../../../styles/patterns.module.css";
 }
@@ -29,8 +33,8 @@
 }
 .tlsButton {
   composes: controlText from "../../../styles/patterns.module.css";
-  border-radius: var(--radius-control);
-  padding: var(--space-sm) var(--size-12);
+  border-radius: var(--radius-pill);
+  padding: var(--space-sm) var(--space-md);
   min-height: var(--size-40);
 }
 .tlsButtonOn {

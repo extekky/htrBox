@@ -14,6 +14,7 @@ export interface ToggleCardProps {
   description: string;
   /** Текущее состояние переключателя (включено/выключено). */
   checked: boolean;
+  disabled?: boolean;
   /** Функция обратного вызова, вызываемая при изменении состояния. */
   onChange: (v: boolean) => void;
 }
@@ -45,12 +46,14 @@ export function ToggleCard({
   label,
   description,
   checked,
+  disabled,
   onChange,
 }: ToggleCardProps) {
   return (
     <button
       type="button"
       role="switch"
+      disabled={disabled}
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={cn(s.root, checked ? s.rootChecked : s.rootUnchecked)}

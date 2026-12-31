@@ -1,32 +1,7 @@
 .root {
-  composes: stack from "../../../styles/patterns.module.css";
-  padding: var(--panel-padding);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface-modal);
-  gap: var(--size-6);
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .root:hover {
   background: var(--color-surface-period);
-}
-.label {
-  font: var(--font-section);
-  color: var(--color-text-section);
-  letter-spacing: var(--tracking-section);
-  margin-bottom: auto;
-  hyphens: auto;
-}
-.value {
-  font: var(--font-metric);
-  letter-spacing: var(--tracking-tight);
-  font-variant-numeric: var(--font-numbers);
-}
-.hint {
-  composes: caption from "../../../styles/patterns.module.css";
-  margin-bottom: var(--space-xs);
-}
-
-.unit {
-  composes: caption from "../../../styles/patterns.module.css";
-  margin-left: var(--space-sm);
 }

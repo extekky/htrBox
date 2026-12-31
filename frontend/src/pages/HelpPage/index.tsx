@@ -44,15 +44,6 @@ function ProjectLinks() {
   );
 }
 
-export function SupportAndProject() {
-  return (
-    <>
-      <SupportLinks />
-      <ProjectLinks />
-    </>
-  );
-}
-
 export function HelpPage() {
   return (
     <PageCard>

@@ -1,3 +1,4 @@
+import { ContentTransition } from "@/components/ui/ContentTransition";
 import { useState } from "react";
 import { ListSearch } from "@/components/dashboard/ListSearch";
 import list from "@/styles/listPage.module.css";
@@ -27,7 +28,7 @@ function EmptyState({ filtered }: { filtered: boolean }) {
             </p>
             <p className={s.emptyHint}>
               {filtered
-                ? "Измените поисковый запрос"
+                ? "Попробуйте город, страну, IP, домен, название или протокол"
                 : "Добавьте первый VPN-сервер"}
             </p>
           </div>
@@ -132,7 +133,7 @@ export function ServerTable({ onEdit }: ServerTableProps) {
           value={search}
           onChange={setSearch}
         />
-        <span className={list.counter}>
+        <span role="status" className={list.counter}>
           {query
             ? `${filteredServers.length} из ${servers.length}`
             : `Всего: ${servers.length}`}
@@ -140,12 +141,18 @@ export function ServerTable({ onEdit }: ServerTableProps) {
       </div>
       <div className={s.tableWrap}>
         <table className={s.table}>
-          <tbody>{renderBody()}</tbody>
+          <ContentTransition
+            as="tbody"
+            changeKey={isLoading ? "loading" : JSON.stringify(filteredServers.map((server) => server.id))}
+          >
+            {renderBody()}
+          </ContentTransition>
         </table>
       </div>
 
       {/* Диалог подтверждения удаления */}
       <ConfirmDialog
+        scrollDescription
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}

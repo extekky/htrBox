@@ -94,7 +94,7 @@ export function UserRow({
       <td className={s.tdCell}>
         <div className={s.trafficWrap}>
           <span className={s.trafficText}>
-            {usedGb.toFixed(2)} / {DEFAULT_TRAFFIC_LIMIT_GB} GB
+            {usedGb.toFixed(2)} / {DEFAULT_TRAFFIC_LIMIT_GB} ГБ
           </span>
           <ProgressBar value={trafficPercentage} variant="traffic" />
         </div>

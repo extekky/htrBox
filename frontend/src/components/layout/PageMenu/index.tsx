@@ -6,6 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "wouter";
+import { Reveal } from "@/components/ui/Reveal";
 import s from "./PageMenu.module.css";
 
 export function MenuIcon({ icon: Icon }: { icon: LucideIcon }) {
@@ -80,11 +81,9 @@ export function Question({
         {title}
         <ChevronDown className={s.chevron} size={18} aria-hidden />
       </button>
-      <div id={id} className={s.reveal} inert={!open}>
-        <div className={s.clip}>
-          <div className={s.answer}>{children}</div>
-        </div>
-      </div>
+      <Reveal id={id} open={open}>
+        <div className={s.answer}>{children}</div>
+      </Reveal>
     </div>
   );
 }

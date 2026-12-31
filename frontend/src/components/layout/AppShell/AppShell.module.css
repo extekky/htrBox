@@ -7,39 +7,6 @@
 .main {
   min-width: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .main {
-    animation: pageEnter var(--page-motion);
-  }
-  :root[data-page-transition] {
-    view-transition-name: none;
-  }
-  :root[data-page-transition="capture"] .main {
-    view-transition-name: page;
-  }
-  ::view-transition {
-    pointer-events: none;
-  }
-  ::view-transition-group(page) {
-    animation: none;
-  }
-  ::view-transition-old(page) {
-    animation: pageExit var(--duration-quick) ease-out both;
-  }
-  @keyframes pageExit {
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes pageEnter {
-    /* Сначала даём старому тексту погаснуть. */
-    0%, 38% {
-      opacity: 0;
-      transform: translateY(var(--page-offset));
-    }
-  }
-}
-
 @media (min-width: 760px) {
   .root {
     padding: var(--space-xl) var(--space-lg);
